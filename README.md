@@ -1,4 +1,4 @@
-# Dead Fresh Carlton
+# Dead Fresh Carlton Golf Balls
 
 A play-money casino (no real money, nothing to buy) with seven games: Plinko, Crash, Mines, Pool, Dice, Wheel and Table Hockey.
 It has a leaderboard for every player, per-game chat, usernames, friends, and head-to-head Hockey and Pool matches.
