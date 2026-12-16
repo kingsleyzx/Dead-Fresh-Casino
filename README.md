@@ -3,7 +3,9 @@
 A play-money casino (no real money, nothing to buy) with seven games: Plinko, Crash, Mines, Pool, Dice, Wheel and Table Hockey.
 It has a leaderboard for every player, per-game chat, usernames, friends, and head-to-head Hockey and Pool matches.
 
-Play it at **https://kingsleyzx.github.io/Dead-Fresh-Casino/**
+Play it at **https://deadfreshcarlton.vercel.app/**
+
+The site is hosted on Vercel, which redeploys automatically from every push to `main`.
 
 ## How it works
 
