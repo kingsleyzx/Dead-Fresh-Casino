@@ -10,15 +10,18 @@
 
   /* ================= odds (placeholders until the owner sets them) ================= */
   const RAR = [
-    { n: 'Common', c: '#b9d3c6', w: 55 },
+    { n: 'Common', c: '#b9d3c6', w: 54.49 },
     { n: 'Uncommon', c: '#3dffa2', w: 25 },
     { n: 'Rare', c: '#4db8ff', w: 12 },
     { n: 'Epic', c: '#c77dff', w: 6 },
-    { n: 'Legendary', c: '#ffd84d', w: 2 }
+    { n: 'Legendary', c: '#ffd84d', w: 2 },
+    { n: 'Mythic', c: '#ff3b5c', w: .5 },
+    { n: 'Secret', c: '#f4fff9', w: .01 }
   ];
+  const MYTHIC = 5, SECRET = 6;
   const CRATE_PCT = .01, CHARM_PCT = .05, CRATE_MIN = 10000, DUPE_BACK = .5;
   /* charm strength by rarity: up = extra on winnings, cut = share of a loss handed back */
-  const CHARM = [{ up: .10, cut: .05 }, { up: .25, cut: .08 }, { up: .45, cut: .12 }, { up: .70, cut: .16 }, { up: 1.00, cut: .20 }];
+  const CHARM = [{ up: .10, cut: .05 }, { up: .25, cut: .08 }, { up: .45, cut: .12 }, { up: .70, cut: .16 }, { up: 1.00, cut: .20 }, { up: 1.50, cut: .25 }, { up: 2.50, cut: .35 }];
   const CHARM_PLAYS = 10;
   const POTS = [
     { lv: 1, n: 'Luck Potion', boost: .5, pct: .2, c: '#3dffa2' },
@@ -89,7 +92,23 @@
     { id: 'hky-royal', g: 'hockey', r: 1, n: 'Royal', p: { m: ['#8e5bff', '#5d33c7', '#e3d6ff'], pk: '#24123f', pr: '#ffd84d', tr: '199,125,255' } },
     { id: 'hky-chrome', g: 'hockey', r: 2, n: 'Chrome', p: { m: ['#d8dee6', '#8a949c', '#ffffff'], pk: '#111111', pr: '#d8dee6', tr: '216,222,230', metal: 1 } },
     { id: 'hky-gold', g: 'hockey', r: 3, n: 'Gold Standard', p: { m: ['#ffd84d', '#c99a12', '#fff3c4'], pk: '#1a1405', pr: '#ffd84d', tr: '255,216,77', metal: 1, glow: '#ffd84d' } },
-    { id: 'hky-neon', g: 'hockey', r: 4, n: 'Neon Rainbow', p: { m: ['#ff5ec4', '#7d3cff', '#ffffff'], pk: '#101010', pr: '#ffffff', tr: '255,255,255', rainbow: 1, glow: '#ffffff' } }
+    { id: 'hky-neon', g: 'hockey', r: 4, n: 'Neon Rainbow', p: { m: ['#ff5ec4', '#7d3cff', '#ffffff'], pk: '#101010', pr: '#ffffff', tr: '255,255,255', rainbow: 1, glow: '#ffffff' } },
+    // mythic: the Inferno set
+    { id: 'chs-inferno', g: 'chess', r: 5, n: 'Blood Ruby & Obsidian', p: { w: { c: '#7a0014', r: .14, cc: 1, e: .7 }, b: { c: '#070203', r: .1, cc: 1, e: .4 } } },
+    { id: 'plk-inferno', g: 'plinko', r: 5, n: 'Inferno', p: { b: '#ff2e4d', h: '#ffd0d6', t: '255,46,77', glow: '#ff2e4d', pulse: 1 } },
+    { id: 'crs-inferno', g: 'crash', r: 5, n: 'Hellfire', p: { body: '#1a0508', belly: '#0a0203', fin: '#ff2e4d', win: '#ffd84d', fl: '#ff2e4d', fl2: '#ffd84d', line: '#ff2e4d', glow: '255,46,77', sp: '255,120,60', sparkle: 1 } },
+    { id: 'mns-inferno', g: 'mines', r: 5, n: 'Dragon Scale', p: { t1: '#8a1022', t2: '#3a0510', sh: '#1e0208', pat: 'radial-gradient(circle at 50% 0,transparent 58%,rgba(255,120,120,.22) 60%,transparent 66%) 0 0/16px 12px', g: ['#ff2e4d', '#a3001c', '#ffc2cc'], m: ['#ffd84d', '#fff3c4'], glow: '#ff2e4d' } },
+    { id: 'pol-inferno', g: 'pool', r: 5, n: 'Blood Moon', p: { cols: ['#ffb020', '#ff2e4d', '#b3001b', '#5c0010', '#ff6a2e', '#d4143a', '#7a0018', '#0c0203', '#ffb020', '#ff2e4d'], cue: '#fff1f1', base: '#fff1f1', glow: 1, metal: 1 } },
+    { id: 'whl-inferno', g: 'wheel', r: 5, n: 'Inferno Wheel', p: { pal: { 0: '#1a0508', 1.2: '#ff6a2e', 1.5: '#ff2e4d', 1.7: '#b3001b', 2: '#ff8a5c', 3: '#ffb020', 3.3: '#fff1f1', 29.7: '#ffd84d' }, rim: ['#ffd0d6', '#b3001b', '#ff2e4d'], on: '#ffd84d', off: '#3a0510', ink: '#1a0508', inkLight: '#fff1f1' } },
+    { id: 'hky-inferno', g: 'hockey', r: 5, n: 'Magma', p: { m: ['#ff2e4d', '#8a0018', '#ffd0d6'], pk: '#120203', pr: '#ff2e4d', tr: '255,46,77', metal: 1, glow: '#ff2e4d' } },
+    // secret: the Dead Fresh set
+    { id: 'chs-secret', g: 'chess', r: 6, n: 'Dead Fresh Diamond', p: { w: { c: '#ffffff', r: .02, cc: 1, e: 2, o: .5 }, b: { c: '#c6f42d', r: .18, m: 1, cc: .6, e: 1 } } },
+    { id: 'plk-secret', g: 'plinko', r: 6, n: 'Dead Fresh Pro V', p: { b: '#fbfbf6', h: '#ffffff', t: '198,244,45', golf: 1, glow: '#c6f42d', pulse: 1 } },
+    { id: 'crs-secret', g: 'crash', r: 6, n: 'Dead Fresh One', p: { body: '#0b0b0b', belly: '#000000', fin: '#c6f42d', win: '#3dffa2', fl: '#c6f42d', fl2: '#ffffff', line: '#c6f42d', glow: '198,244,45', sp: '61,255,162', sparkle: 1 } },
+    { id: 'mns-secret', g: 'mines', r: 6, n: 'Dead Fresh Vault', p: { t1: '#141414', t2: '#030303', sh: '#000000', pat: 'linear-gradient(rgba(198,244,45,.18) 1px,transparent 1px) 0 0/12px 12px,linear-gradient(90deg,rgba(198,244,45,.18) 1px,transparent 1px) 0 0/12px 12px', g: ['#ffffff', '#bfefff', '#ffffff'], m: ['#c6f42d', '#f4ffd0'], glow: '#c6f42d' } },
+    { id: 'pol-secret', g: 'pool', r: 6, n: 'Dead Fresh Rack', p: { cols: ['#c6f42d', '#3dffa2', '#ffffff', '#c6f42d', '#3dffa2', '#ffffff', '#c6f42d', '#050505', '#c6f42d', '#3dffa2'], cue: '#ffffff', base: '#111111', glow: 1, metal: 1 } },
+    { id: 'whl-secret', g: 'wheel', r: 6, n: 'Dead Fresh Wheel', p: { pal: { 0: '#050505', 1.2: '#3dffa2', 1.5: '#c6f42d', 1.7: '#18b46c', 2: '#e9fff4', 3: '#a7d219', 3.3: '#ffffff', 29.7: '#c6f42d' }, rim: ['#f4ffd0', '#101b16', '#c6f42d'], on: '#c6f42d', off: '#0a140f', ink: '#050505', inkLight: '#f4ffd0' } },
+    { id: 'hky-secret', g: 'hockey', r: 6, n: 'Dead Fresh', p: { m: ['#c6f42d', '#101b16', '#f4ffd0'], pk: '#050505', pr: '#c6f42d', tr: '198,244,45', metal: 1, glow: '#c6f42d' } }
   ];
   function DEFPAL() { return { 0: '#222222', 1.2: '#ff5e5e', 1.5: '#ffd84d', 1.7: '#3dffa2', 2: '#4db8ff', 3: '#c77dff', 3.3: '#ffffff', 29.7: '#ff5ec4' }; }
   const BYID = {}; SK.forEach(s => { BYID[s.id] = s; if (s.g === 'chess') s.p.srgb = 1; });
@@ -107,7 +126,7 @@
     const cnt = x => Math.max(0, Math.min(9999, Math.floor(Number(x) || 0)));
     if (!v.cr || typeof v.cr !== 'object') v.cr = {}; v.cr = { skin: cnt(v.cr.skin), charm: cnt(v.cr.charm) };
     if (!v.pt || typeof v.pt !== 'object') v.pt = {}; v.pt = { 1: cnt(v.pt[1]), 2: cnt(v.pt[2]), 3: cnt(v.pt[3]) };
-    if (!v.st || typeof v.st !== 'object') v.st = {}; v.st = { skin: cnt(v.st.skin), charm: cnt(v.st.charm), best: Math.max(-1, Math.min(4, Number.isInteger(v.st.best) ? v.st.best : -1)) };
+    if (!v.st || typeof v.st !== 'object') v.st = {}; v.st = { skin: cnt(v.st.skin), charm: cnt(v.st.charm), best: Math.max(-1, Math.min(RAR.length - 1, Number.isInteger(v.st.best) ? v.st.best : -1)) };
     if (!v.ch || typeof v.ch !== 'object') v.ch = {};
     for (const g of Object.keys(v.ch)) { if (!GNAME[g] || !Array.isArray(v.ch[g])) { delete v.ch[g]; continue; } v.ch[g] = v.ch[g].filter(c => c && CHARM[c.r] && c.left > 0).slice(0, 20); if (!v.ch[g].length) delete v.ch[g]; }
     return v;
@@ -199,10 +218,10 @@
     const rc = RAR[it.r].c;
     if (it.kind === 'charm') {
       const k = CHARM[it.r];
-      return `<div class="ritem${big ? ' big' : ''}" style="--rc:${rc}"><div class="rart charm">${CLOVER}<small>${GNAME[it.g]}</small></div><b>${GNAME[it.g]} charm</b><span>+${Math.round(k.up * 100)}% wins · ${Math.round(k.cut * 100)}% back</span><i>${RAR[it.r].n}</i></div>`;
+      return `<div class="ritem r${it.r}${big ? ' big' : ''}" style="--rc:${rc}"><div class="rart charm">${CLOVER}<small>${GNAME[it.g]}</small></div><b>${GNAME[it.g]} charm</b><span>+${Math.round(k.up * 100)}% wins · ${Math.round(k.cut * 100)}% back</span><i>${RAR[it.r].n}</i></div>`;
     }
     const s = BYID[it.id];
-    return `<div class="ritem${big ? ' big' : ''}" style="--rc:${rc}"><div class="rart">${preview(s.g, s.id)}<small>${GNAME[s.g]}</small></div><b>${s.n}</b><i>${RAR[s.r].n}</i></div>`;
+    return `<div class="ritem r${it.r}${big ? ' big' : ''}" style="--rc:${rc}"><div class="rart">${preview(s.g, s.id)}<small>${GNAME[s.g]}</small></div><b>${s.n}</b><i>${RAR[s.r].n}</i></div>`;
   }
 
   /* ================= buying (shop) ================= */
@@ -282,7 +301,7 @@
     const m = modalEl(), strip = $('rStrip'), res = $('rRes');
     $('crTitle').textContent = kind === 'skin' ? 'Opening a Lucky Crate' : 'Opening a Charm Crate';
     $('crSub').textContent = P ? `${P.n} active: +${P.boost * 100}% luck` : '';
-    m.classList.toggle('charm', kind === 'charm'); m.hidden = false; document.body.classList.add('crlock');
+    m.classList.toggle('charm', kind === 'charm'); m.classList.remove('hit'); delete m.dataset.r; m.hidden = false; document.body.classList.add('crlock');
     res.innerHTML = ''; res.className = 'rres';
     $('crBtns').innerHTML = '<button class="vsb ghost crskip" data-m="skip">Skip animation</button>';
     const N = 56, at = 48, list = [];
@@ -290,8 +309,9 @@
     strip.innerHTML = list.map(it => itemHTML(it)).join('');
     strip.style.transform = 'translate3d(0,0,0)';
     requestAnimationFrame(() => {
-      const cw = strip.children[0].getBoundingClientRect().width + 10, view = $('reel').clientWidth;
-      const target = at * cw + cw / 2 - view / 2 + (Math.random() - .5) * cw * .7;
+      /* offset sizes ignore the box's pop-in scale, so the stop lands on the prize */
+      const prize = strip.children[at], cw = strip.children[1].offsetLeft - strip.children[0].offsetLeft, view = $('reel').clientWidth;
+      const target = prize.offsetLeft + prize.offsetWidth / 2 - view / 2 + (Math.random() - .5) * prize.offsetWidth * .7;
       const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 600 : 5600, t0 = performance.now();
       let lastIdx = -1, done = false;
       const finish = () => {
@@ -334,7 +354,8 @@
     res.innerHTML = msg; res.className = 'rres on'; res.style.setProperty('--rc', rc);
     const left = v.cr[win.kind === 'skin' ? 'skin' : 'charm'];
     $('crBtns').innerHTML = eqBtn + (left ? `<button class="vsb" data-m="again">Open another (${left} left)</button>` : '') + '<button class="vsb ghost" data-m="close">Close</button>';
-    if (win.r >= 3) { d.winSound(); const b = $('reel').getBoundingClientRect(); d.burst(b.left + b.width / 2, b.top + b.height / 2, win.r === 4 ? 120 : 60, [rc, '#ffffff', '#3dffa2'], 'confetti', 420); }
+    modalEl().classList.toggle('hit', win.r >= MYTHIC); modalEl().dataset.r = win.r;
+    if (win.r >= 3) { d.winSound(); const b = $('reel').getBoundingClientRect(); d.burst(b.left + b.width / 2, b.top + b.height / 2, win.r >= MYTHIC ? 260 : win.r === 4 ? 120 : 60, win.r === SECRET ? ['#ff5e5e', '#ffd84d', '#3dffa2', '#4db8ff', '#c77dff', '#ffffff'] : [rc, '#ffffff', '#3dffa2'], 'confetti', 420); if (win.r >= MYTHIC) setTimeout(() => d.winSound(), 350); }
     else if (win.r >= 1) d.winSound(); else d.tone(520, .12, 'triangle', .05);
     pill(); refresh();
   }
@@ -344,7 +365,7 @@
   const CRATE_SVG = (a, b, c) => `<svg viewBox="0 0 160 120" aria-hidden="true"><ellipse cx="80" cy="110" rx="56" ry="7" fill="#000" opacity=".35"/><g stroke="#101b16" stroke-width="3" stroke-linejoin="round"><path d="M28 50h104v52a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6z" fill="${a}"/><path d="M22 34a8 8 0 0 1 8-8h100a8 8 0 0 1 8 8v18H22z" fill="${b}"/><path d="M28 64h104M28 84h104" stroke-width="2" opacity=".5"/><path d="M48 26v82M112 26v82" stroke="${c}" stroke-width="7"/><path d="M48 26v82M112 26v82" stroke-width="2" fill="none"/><rect x="68" y="44" width="24" height="26" rx="5" fill="${c}"/></g><circle cx="80" cy="57" r="4" fill="#101b16"/><path d="M80 57v7" stroke="#101b16" stroke-width="3"/><path d="M34 31h40" stroke="#fff" stroke-width="3" opacity=".35" stroke-linecap="round"/></svg>`;
   const LUCKY = () => CRATE_SVG('#2f7a52', '#3a9c6a', '#ffd84d'), CHARMC = () => CRATE_SVG('#4b2a8c', '#6a3fc0', '#3dffa2');
   const POT_SVG = c => `<svg viewBox="0 0 60 80" aria-hidden="true"><g stroke="#101b16" stroke-width="2.5" stroke-linejoin="round"><rect x="23" y="6" width="14" height="8" rx="2" fill="#a47148"/><path d="M25 14h10v12c9 4 15 12 15 22a20 20 0 0 1-40 0c0-10 6-18 15-22z" fill="#e9fff4" fill-opacity=".25"/><path d="M12 46a18 18 0 0 0 36 0z" fill="${c}"/></g><circle cx="22" cy="52" r="3" fill="#fff" opacity=".7"/><circle cx="33" cy="58" r="2" fill="#fff" opacity=".5"/><path d="M18 34q-3 6-3 12" stroke="#fff" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/></svg>`;
-  const oddsRow = L => odds(L).map((p, k) => `<li style="--rc:${RAR[k].c}"><i></i>${RAR[k].n}<b>${(p * 100).toFixed(p < .1 ? 2 : 1)}%</b></li>`).join('');
+  const oddsRow = L => odds(L).map((p, k) => `<li class="r${k}" style="--rc:${RAR[k].c}"><i></i>${RAR[k].n}<b>${(p * 100).toFixed(p < .1 ? 2 : 1)}%</b></li>`).join('');
   const potLine = v => v.pot ? `+${POTS[v.pot.lv - 1].boost * 100}% · ${v.pot.left} left` : 'None';
   function shopHTML(d, v) {
     const L = luck(), cp = cratePrice('skin'), hp = cratePrice('charm'), have = v.cr.skin + v.cr.charm;
@@ -373,13 +394,13 @@
   }
   function invHTML(d, v) {
     const L = luck(), owned = SK.filter(s => v.sk.includes(s.id));
-    const byR = RAR.map((r, k) => `<li style="--rc:${r.c}"><i></i>${r.n}<b>${owned.filter(s => s.r === k).length}/${SK.filter(s => s.r === k).length}</b></li>`).join('');
+    const byR = RAR.map((r, k) => `<li class="r${k}" style="--rc:${r.c}"><i></i>${r.n}<b>${owned.filter(s => s.r === k).length}/${SK.filter(s => s.r === k).length}</b></li>`).join('');
     const crateCard = (kind, art, name) => `<article class="icrate ${kind === 'charm' ? 'ch' : ''}">${art}<div><h3>${name}</h3><p class="cnt"><b>${v.cr[kind]}</b> unopened</p>${v.cr[kind] ? `<button class="go" data-open="${kind}">Open</button>` : `<a class="vsb ghost" href="#store">Buy in the shop</a>`}</div></article>`;
     const potCards = POTS.map(P => `<article class="pot ${v.pt[P.lv] ? '' : 'none'}" style="--rc:${P.c}">${POT_SVG(P.c)}<div><h3>${P.n}</h3><p><b>+${P.boost * 100}%</b> luck · ${POT_ROLLS} openings</p><p class="cnt"><b>${v.pt[P.lv]}</b> in stock</p>${v.pt[P.lv] ? `<button class="vsb ok" data-drink="${P.lv}">${v.pot && v.pot.lv === P.lv ? `Drink (+${POT_ROLLS} more)` : 'Drink'}</button>` : `<a class="vsb ghost" href="#store">Buy in the shop</a>`}</div></article>`).join('');
     const charms = CGAMES.filter(g => v.ch[g]).map(g => v.ch[g].map((c, i) => `<li style="--rc:${RAR[c.r].c}">${CLOVER}<span><b>${GNAME[g]}</b> ${RAR[c.r].n} · +${Math.round(CHARM[c.r].up * 100)}% wins · ${Math.round(CHARM[c.r].cut * 100)}% back</span><em>${i ? 'Queued · ' : 'Active · '}${c.left}/${CHARM_PLAYS} plays<u style="width:${c.left / CHARM_PLAYS * 100}%"></u></em></li>`).join('')).join('');
     const potBox = v.pot ? (() => { const P = POTS[v.pot.lv - 1]; return `<div class="boost" style="--rc:${P.c}">${POT_SVG(P.c)}<span><b>${P.n}</b> +${P.boost * 100}% luck on crate openings</span><em>${v.pot.left} openings left<u style="width:${Math.min(100, v.pot.left / POT_ROLLS * 100)}%"></u></em></div>`; })() : '';
     const list = tab === 'all' ? owned.slice().sort((a, b) => b.r - a.r) : SK.filter(s => s.g === tab);
-    const card = s => { const has = v.sk.includes(s.id), isEq = v.eq[s.g] === s.id; return `<div class="lk ${has ? '' : 'lock'} ${isEq ? 'eq' : ''}" style="--rc:${RAR[s.r].c}"><div class="rart">${preview(s.g, s.id)}${tab === 'all' ? `<small>${GNAME[s.g]}</small>` : ''}</div><b>${s.n}</b><i>${RAR[s.r].n}</i>${has ? `<button class="vsb ${isEq ? 'ok' : 'ghost'}" data-eq="${s.id}" ${isEq ? 'disabled' : ''}>${isEq ? 'Equipped' : 'Equip'}</button>` : '<span class="lkd">From the Lucky Crate</span>'}</div>`; };
+    const card = s => { const has = v.sk.includes(s.id), isEq = v.eq[s.g] === s.id; if (!has && s.r === SECRET) return `<div class="lk lock r6" style="--rc:${RAR[s.r].c}"><div class="rart"><span class="qm">?</span></div><b>???</b><i>Secret</i><span class="lkd">${RAR[SECRET].w}% from a Lucky Crate</span></div>`; return `<div class="lk r${s.r} ${has ? '' : 'lock'} ${isEq ? 'eq' : ''}" style="--rc:${RAR[s.r].c}"><div class="rart">${preview(s.g, s.id)}${tab === 'all' ? `<small>${GNAME[s.g]}</small>` : ''}</div><b>${s.n}</b><i>${RAR[s.r].n}</i>${has ? `<button class="vsb ${isEq ? 'ok' : 'ghost'}" data-eq="${s.id}" ${isEq ? 'disabled' : ''}>${isEq ? 'Equipped' : 'Equip'}</button>` : '<span class="lkd">From the Lucky Crate</span>'}</div>`; };
     const classic = tab === 'all' ? '' : (() => { const eq = v.eq[tab]; return `<div class="lk ${!eq ? 'eq' : ''}" style="--rc:#8fb3a2"><div class="rart">${preview(tab)}</div><b>Classic</b><i>Default</i><button class="vsb ${!eq ? 'ok' : 'ghost'}" data-eq="def-${tab}" ${!eq ? 'disabled' : ''}>${!eq ? 'Equipped' : 'Equip'}</button></div>`; })();
     return `
       <div class="shtop">
@@ -424,5 +445,5 @@
   function show(v) { page = v === 'store' || v === 'inventory' ? v : ''; if (!page && modal && !modal.hidden && !busy) closeModal(); refresh(); }
   function bal() { if (!busy) refresh(); else badge(); pill(); }
 
-  window.SHOP = { sk, charm, pill, show, bal, badge, gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, _odds: odds, _inv: inv };
+  window.SHOP = { sk, charm, pill, show, bal, badge, gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, _odds: odds, _inv: inv, _item: itemHTML };
 })();
