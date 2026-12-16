@@ -191,6 +191,7 @@
     R.matW = new T.MeshPhysicalMaterial({ color: 0xe2d4b8, roughness: .34, metalness: 0, clearcoat: .55, clearcoatRoughness: .2, envMapIntensity: .55 });
     R.matB = new T.MeshPhysicalMaterial({ color: 0x0b0806, roughness: .32, metalness: 0, clearcoat: .9, clearcoatRoughness: .1, envMapIntensity: .35 });
 
+    applySkin();
     // overlays
     const flat = (col, op) => new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false });
     R.fx = new T.Group(); sc.add(R.fx);
@@ -206,6 +207,15 @@
     sync(); highlights();
     $('chLoad').hidden = true; R.dirty = true;
     if (R.on) loop();
+  }
+  /* piece materials follow the chess skin equipped in the Casino Shop */
+  function applySkin() {
+    if (!R.matW || !window.SHOP) return; const s = window.SHOP.sk('chess');
+    for (const [m, p] of [[R.matW, s.w], [R.matB, s.b]]) {
+      m.color.set(p.c); if (s.srgb) m.color.convertSRGBToLinear(); m.roughness = p.r; m.metalness = p.m || 0; m.clearcoat = p.cc == null ? .6 : p.cc; m.envMapIntensity = p.e == null ? .6 : p.e;
+      m.transparent = !!p.o; m.opacity = p.o || 1; m.depthWrite = !p.o; m.needsUpdate = true;
+    }
+    R.dirty = true;
   }
   function resize() {
     if (!R.ok) return; const w = R.wrap.clientWidth, h = R.wrap.clientHeight; if (!w || !h) return;
@@ -560,5 +570,5 @@
   const reason = k => REASON[k] || '';
   /* used by the automated checks: jump to a position given as a list of moves */
   const _load = list => { const st = E.start(), sans = []; for (const u of list) { const m = E.find(st, u); if (!m) return false; sans.push(E.san(st, m)); E.play(st, m); } wid++; G.thinking = false; G.s = st; G.moves = list.slice(); G.sans = sans; G.sel = -1; G.last = null; sync(); highlights(); movesUI(); hud(); return true; };
-  window.CH = { show, go, ui, mpBegin, mpTick, mpEnd, mpAbort, reason, _load, get busy() { return G.state === 'play'; }, _G: G, _R: R };
+  window.CH = { show, go, ui, skin: applySkin, mpBegin, mpTick, mpEnd, mpAbort, reason, _load, get busy() { return G.state === 'play'; }, _G: G, _R: R };
 })();
