@@ -1,4 +1,4 @@
-/* Dead Fresh Casino: connects the casino page to Supabase.
+/* Dead Fresh Carlton: connects the casino page to Supabase.
    It provides the same small interface the page used on claude.ai
    (window.claude.use('user' | 'db' | 'room')), backed by:
    - Supabase Auth anonymous sign-in: every browser gets its own player id
@@ -27,7 +27,7 @@
     try { await sb.realtime.setAuth(session.access_token); } catch (e) { /* older clients set it themselves */ }
     return uid;
   })();
-  ready.catch(e => console.error('Dead Fresh Casino sign-in failed:', e && e.message || e));
+  ready.catch(e => console.error('Dead Fresh Carlton sign-in failed:', e && e.message || e));
 
   const lastSeg = p => p.slice(p.lastIndexOf('/') + 1);
   const colOf = p => p.slice(0, p.lastIndexOf('/'));
