@@ -209,11 +209,32 @@
     if (R.on) loop();
   }
   /* piece materials follow the chess skin equipped in the Casino Shop */
+  /* glowing lava veins for the Mythic set: a crack texture used as the emissive map */
+  let lava = null;
+  function lavaTex() {
+    if (lava) return lava;
+    const cv = document.createElement('canvas'); cv.width = cv.height = 512; const c = cv.getContext('2d');
+    c.fillStyle = '#000'; c.fillRect(0, 0, 512, 512); c.lineCap = 'round'; c.lineJoin = 'round';
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < 34; k++) {
+      let x = rnd() * 512, y = rnd() * 512, a = rnd() * 6.28; const w = 2.6 + rnd() * 4.5;
+      c.beginPath(); c.moveTo(x, y);
+      for (let j = 0; j < 9; j++) { a += (rnd() - .5) * 1.4; x += Math.cos(a) * 18; y += Math.sin(a) * 18; c.lineTo(x, y); }
+      c.shadowColor = '#ffffff'; c.shadowBlur = 10; c.strokeStyle = `rgba(255,255,255,${.55 + rnd() * .45})`; c.lineWidth = w; c.stroke();
+      c.shadowBlur = 0; c.strokeStyle = '#ffffff'; c.lineWidth = w * .4; c.stroke();
+    }
+    const T = window.THREE; lava = new T.CanvasTexture(cv); lava.wrapS = lava.wrapT = T.RepeatWrapping; lava.repeat.set(2, 1.5);
+    if (T.sRGBEncoding) lava.encoding = T.sRGBEncoding;
+    return lava;
+  }
   function applySkin() {
-    if (!R.matW || !window.SHOP) return; const s = window.SHOP.sk('chess');
+    if (!R.matW || !window.SHOP) return; const s = window.SHOP.sk('chess'); R.pulse = [];
     for (const [m, p] of [[R.matW, s.w], [R.matB, s.b]]) {
       m.color.set(p.c); if (s.srgb) m.color.convertSRGBToLinear(); m.roughness = p.r; m.metalness = p.m || 0; m.clearcoat = p.cc == null ? .6 : p.cc; m.envMapIntensity = p.e == null ? .6 : p.e;
-      m.transparent = !!p.o; m.opacity = p.o || 1; m.depthWrite = !p.o; m.needsUpdate = true;
+      m.transparent = !!p.o; m.opacity = p.o || 1; m.depthWrite = !p.o;
+      m.emissive.set(p.em || '#000000'); if (s.srgb && p.em) m.emissive.convertSRGBToLinear(); m.emissiveIntensity = p.ei || 0; m.emissiveMap = p.lava ? lavaTex() : null;
+      if (p.pulse) R.pulse.push([m, p.ei || 0, R.pulse.length * 1.7]);
+      m.needsUpdate = true;
     }
     R.dirty = true;
   }
@@ -283,6 +304,7 @@
       R.dirty = true;
     }
     if (G.state === 'play' && G.vs === 'mp') hud();
+    if (R.pulse && R.pulse.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) { for (const [m, e, ph] of R.pulse) m.emissiveIntensity = e * (.65 + .35 * Math.sin(t / 420 + ph)); R.dirty = true; }
     if (R.dirty) { placeCam(); R.rd.render(R.sc, R.cam); R.dirty = false; }
     raf = requestAnimationFrame(frame);
   }

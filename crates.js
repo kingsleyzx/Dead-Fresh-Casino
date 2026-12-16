@@ -94,13 +94,13 @@
     { id: 'hky-gold', g: 'hockey', r: 3, n: 'Gold Standard', p: { m: ['#ffd84d', '#c99a12', '#fff3c4'], pk: '#1a1405', pr: '#ffd84d', tr: '255,216,77', metal: 1, glow: '#ffd84d' } },
     { id: 'hky-neon', g: 'hockey', r: 4, n: 'Neon Rainbow', p: { m: ['#ff5ec4', '#7d3cff', '#ffffff'], pk: '#101010', pr: '#ffffff', tr: '255,255,255', rainbow: 1, glow: '#ffffff' } },
     // mythic: the Inferno set
-    { id: 'chs-inferno', g: 'chess', r: 5, n: 'Blood Ruby & Obsidian', p: { w: { c: '#7a0014', r: .14, cc: 1, e: .7 }, b: { c: '#070203', r: .1, cc: 1, e: .4 } } },
-    { id: 'plk-inferno', g: 'plinko', r: 5, n: 'Inferno', p: { b: '#ff2e4d', h: '#ffd0d6', t: '255,46,77', glow: '#ff2e4d', pulse: 1 } },
-    { id: 'crs-inferno', g: 'crash', r: 5, n: 'Hellfire', p: { body: '#1a0508', belly: '#0a0203', fin: '#ff2e4d', win: '#ffd84d', fl: '#ff2e4d', fl2: '#ffd84d', line: '#ff2e4d', glow: '255,46,77', sp: '255,120,60', sparkle: 1 } },
-    { id: 'mns-inferno', g: 'mines', r: 5, n: 'Dragon Scale', p: { t1: '#8a1022', t2: '#3a0510', sh: '#1e0208', pat: 'radial-gradient(circle at 50% 0,transparent 58%,rgba(255,120,120,.22) 60%,transparent 66%) 0 0/16px 12px', g: ['#ff2e4d', '#a3001c', '#ffc2cc'], m: ['#ffd84d', '#fff3c4'], glow: '#ff2e4d' } },
-    { id: 'pol-inferno', g: 'pool', r: 5, n: 'Blood Moon', p: { cols: ['#ffb020', '#ff2e4d', '#b3001b', '#5c0010', '#ff6a2e', '#d4143a', '#7a0018', '#0c0203', '#ffb020', '#ff2e4d'], cue: '#fff1f1', base: '#fff1f1', glow: 1, metal: 1 } },
-    { id: 'whl-inferno', g: 'wheel', r: 5, n: 'Inferno Wheel', p: { pal: { 0: '#1a0508', 1.2: '#ff6a2e', 1.5: '#ff2e4d', 1.7: '#b3001b', 2: '#ff8a5c', 3: '#ffb020', 3.3: '#fff1f1', 29.7: '#ffd84d' }, rim: ['#ffd0d6', '#b3001b', '#ff2e4d'], on: '#ffd84d', off: '#3a0510', ink: '#1a0508', inkLight: '#fff1f1' } },
-    { id: 'hky-inferno', g: 'hockey', r: 5, n: 'Magma', p: { m: ['#ff2e4d', '#8a0018', '#ffd0d6'], pk: '#120203', pr: '#ff2e4d', tr: '255,46,77', metal: 1, glow: '#ff2e4d' } },
+    { id: 'chs-inferno', g: 'chess', r: 5, n: 'Blood Ruby & Obsidian', p: { w: { c: '#6a0010', r: .12, cc: 1, e: .75, em: '#ff1a2e', ei: .22, pulse: 1 }, b: { c: '#0a0304', r: .22, cc: 1, e: .4, em: '#ff6a1a', ei: 5, lava: 1, pulse: 1 } } },
+    { id: 'plk-inferno', g: 'plinko', r: 5, n: 'Inferno', p: { b: '#ff2e4d', h: '#fff4c2', t: '255,46,77', fire: 1 } },
+    { id: 'crs-inferno', g: 'crash', r: 5, n: 'Hellfire', p: { body: '#1a0508', belly: '#0a0203', fin: '#ff2e4d', win: '#ffd84d', fl: '#ff2e4d', fl2: '#ffd84d', line: '#ff2e4d', glow: '255,46,77', sp: '255,120,60', fire: 1 } },
+    { id: 'mns-inferno', g: 'mines', r: 5, n: 'Dragon Scale', p: { t1: '#8a1022', t2: '#3a0510', sh: '#1e0208', pat: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><g fill='none' stroke='%23ff8a3d' stroke-linecap='round' stroke-linejoin='round' opacity='.85'><path d='M4 10l9 6 4 11 12 3 6 10' stroke-width='1.6'/><path d='M40 4l-3 9 8 8 13 1' stroke-width='1.3'/><path d='M50 30l-6 9 3 10 11 6' stroke-width='1.5'/><path d='M8 46l10-2 6 8' stroke-width='1.2'/></g></svg>") 0 0/64px 64px,radial-gradient(circle at 50% 0,transparent 58%,rgba(255,120,120,.2) 60%,transparent 66%) 0 0/16px 12px`, g: ['#ff2e4d', '#a3001c', '#ffc2cc'], m: ['#ff6a2e', '#ffe0a3'], glow: '#ff5a14', fire: 1 } },
+    { id: 'pol-inferno', g: 'pool', r: 5, n: 'Blood Moon', p: { cols: ['#ffb020', '#ff2e4d', '#b3001b', '#5c0010', '#ff6a2e', '#d4143a', '#7a0018', '#0c0203', '#ffb020', '#ff2e4d'], cue: '#fff1f1', base: '#2a0509', fire: 1 } },
+    { id: 'whl-inferno', g: 'wheel', r: 5, n: 'Inferno Wheel', p: { pal: { 0: '#1a0508', 1.2: '#ff6a2e', 1.5: '#ff2e4d', 1.7: '#b3001b', 2: '#ff8a5c', 3: '#ffb020', 3.3: '#fff1f1', 29.7: '#ffd84d' }, rim: ['#ffd0d6', '#b3001b', '#ff2e4d'], on: '#ffd84d', off: '#3a0510', ink: '#1a0508', inkLight: '#fff1f1', fire: 1 } },
+    { id: 'hky-inferno', g: 'hockey', r: 5, n: 'Magma', p: { m: ['#ff2e4d', '#8a0018', '#ffd0d6'], pk: '#120203', pr: '#ff2e4d', tr: '255,46,77', glow: '#ff5a14', fire: 1 } },
     // secret: the Dead Fresh set
     { id: 'chs-secret', g: 'chess', r: 6, n: 'Dead Fresh Diamond', p: { w: { c: '#ffffff', r: .02, cc: 1, e: 2, o: .5 }, b: { c: '#c6f42d', r: .18, m: 1, cc: .6, e: 1 } } },
     { id: 'plk-secret', g: 'plinko', r: 6, n: 'Dead Fresh Pro V', p: { b: '#fbfbf6', h: '#ffffff', t: '198,244,45', golf: 1, glow: '#c6f42d', pulse: 1 } },
@@ -185,6 +185,7 @@
   const RAINBOW = 'conic-gradient(#ff5e5e,#ffd84d,#3dffa2,#4db8ff,#c77dff,#ff5ec4,#ff5e5e)';
   function preview(g, id) {
     const p = id ? merge(DEF[g], BYID[id].p) : DEF[g];
+    if (p.fire) return firePreview(g, p);
     if (g === 'plinko') {
       const bg = p.rainbow ? RAINBOW : p.golf ? 'radial-gradient(circle at 35% 30%,#fff,#e6e6dc 70%,#bdbdb0)' : `radial-gradient(circle at 35% 30%,${p.h},${p.b} 60%)`;
       return `<i class="pv ball${p.golf ? ' golf' : ''}" style="background:${bg};${p.glow ? `box-shadow:0 0 18px ${p.glow}` : ''}"></i>`;
@@ -211,6 +212,26 @@
     if (g === 'chess') {
       const pawn = (q, cls) => `<svg viewBox="0 0 30 40" class="${cls}" aria-hidden="true"><path d="M7 38h16l-1.5-4h-13zM9.5 34c1-5 2-9 3-13h5c1 4 2 8 3 13zM9.5 21h11l-1.6-2.5h-7.8z" fill="${q.c}" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" ${q.o ? 'fill-opacity=".7"' : ''}/><circle cx="15" cy="13" r="5.6" fill="${q.c}" stroke="#101b16" stroke-width="1.6" ${q.o ? 'fill-opacity=".7"' : ''}/><circle cx="13.2" cy="11.2" r="1.6" fill="#fff" opacity="${q.m ? .9 : .5}"/></svg>`;
       return `<span class="pv chess">${pawn(p.w, 'a')}${pawn(p.b, 'b')}</span>`;
+    }
+    return '';
+  }
+  const MOLT = 'radial-gradient(circle at 36% 32%,#fff4c2,#ffb020 26%,#ff2e4d 60%,#6a0012)';
+  function firePreview(g, p) {
+    if (g === 'plinko') return `<span class="pv fire fball"><i class="fl"></i><i class="pv ball" style="background:${MOLT}"></i></span>`;
+    if (g === 'crash') return `<svg class="pv fire" viewBox="0 0 80 60" aria-hidden="true"><defs><linearGradient id="ftr" x1="0" x2="1"><stop offset="0" stop-color="#5a0010"/><stop offset=".55" stop-color="#ff2e4d"/><stop offset="1" stop-color="#ffd27a"/></linearGradient><radialGradient id="ffl" cx=".85" cy=".5" r=".9"><stop offset="0" stop-color="#fffbe8"/><stop offset=".3" stop-color="#ffd27a"/><stop offset=".65" stop-color="#ff6a2e"/><stop offset="1" stop-color="#c4001f" stop-opacity="0"/></radialGradient></defs><path d="M6 54 Q36 50 52 22" fill="none" stroke="url(#ftr)" stroke-width="5" stroke-linecap="round"/><g fill="#ffb020"><circle cx="20" cy="50" r="1.3"/><circle cx="33" cy="44" r="1.1"/><circle cx="41" cy="38" r="1.5" fill="#ff6a2e"/><circle cx="27" cy="53" r="1"/></g><g transform="translate(55 18) rotate(-52)"><path class="fx" d="M-13 -7 Q-26 -6 -34 0 Q-26 6 -13 7Z" fill="url(#ffl)"/><g stroke="#101b16" stroke-width="2" stroke-linejoin="round"><path d="M-11 -5 L-19 -13 L-4 -6Z M-11 5 L-19 13 L-4 6Z" fill="#ff2e4d"/><ellipse rx="15" ry="7" fill="#1a0508"/><path d="M9 -5.6 Q21 0 9 5.6Z" fill="#ff2e4d"/></g><path d="M-11 -1 L-7 1.5 L-3 -2.5 L1 2 M-5 4 L-1 1 L4 4 M5 -4 L7 -1 L11 -2.5" fill="none" stroke="#ff8a3d" stroke-width="1.3" stroke-linecap="round"/><circle cx="2" cy="-1" r="2.6" fill="#ffd84d"/></g></svg>`;
+    if (g === 'mines') return `<i class="pv tile fire" style="background:${(p.pat ? p.pat + ',' : '').replace(/"/g, '&quot;')}linear-gradient(${p.t1},${p.t2});box-shadow:inset 0 -5px 0 ${p.sh},inset 0 0 14px rgba(255,90,20,.6)">${gemSvg(p)}</i>`;
+    if (g === 'pool') {
+      const ball = (col, n) => `<i class="pb" style="background:radial-gradient(circle at 35% 30%,#ffe9a8,${col} 45%,#2a0005);box-shadow:0 0 10px #ff3a1a"><b>${n}</b></i>`;
+      return `<span class="pv pool fire"><i class="pb" style="background:radial-gradient(circle at 36% 32%,#fffbe8,#ffe08a 28%,#ff8a3d 62%,#c4280f);box-shadow:0 0 12px #ffb020"></i>${ball(p.cols[2], 3)}${ball(p.cols[0], 9)}</span>`;
+    }
+    if (g === 'wheel') {
+      const ks = [0, 1.5, 0, 2, 0, 1.2, 0, 3, 0, 1.7, 0, 29.7], seg = 100 / ks.length;
+      return `<span class="pv fire fwheel"><i class="pv wheel" style="background:radial-gradient(circle,rgba(20,0,4,.55),transparent 55%),conic-gradient(${ks.map((k, i) => `${p.pal[k]} ${i * seg}% ${(i + 1) * seg}%`).join(',')});border-color:${p.rim[1]}"></i></span>`;
+    }
+    if (g === 'hockey') return `<span class="pv hk fire"><i style="background:radial-gradient(circle,#fff4c2 0 8%,#ffb020 16%,#ff2e4d 30%,#6a0012 42%,#8a0018 58%,#ff2e4d 59%,#5c0010)"></i><u style="background:#120203;border-color:#ff6a2e"></u></span>`;
+    if (g === 'chess') {
+      const pawn = (q, cls, veins) => `<svg viewBox="0 0 30 40" class="${cls}" aria-hidden="true"><path d="M7 38h16l-1.5-4h-13zM9.5 34c1-5 2-9 3-13h5c1 4 2 8 3 13zM9.5 21h11l-1.6-2.5h-7.8z" fill="${q}" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15" cy="13" r="5.6" fill="${q}" stroke="#101b16" stroke-width="1.6"/>${veins ? '<path d="M12 15l3-2 2 3M11 30l3-4 2 2 2-5M10 36l4-2 3 2" fill="none" stroke="#ff8a3d" stroke-width="1.1" stroke-linecap="round"/>' : '<circle cx="13.2" cy="11.2" r="1.6" fill="#fff" opacity=".7"/>'}</svg>`;
+      return `<span class="pv chess fire">${pawn('#b0002a', 'a')}${pawn('#0a0304', 'b', 1)}</span>`;
     }
     return '';
   }
