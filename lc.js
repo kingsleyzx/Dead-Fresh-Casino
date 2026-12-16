@@ -1,7 +1,8 @@
-/* Dead Fresh Carlton Golf Balls: connects the casino page to Supabase.
+/* Dead Fresh Carlton: connects the casino page to Supabase.
    It provides the same small interface the page used on claude.ai
    (window.claude.use('user' | 'db' | 'room')), backed by:
-   - Supabase Auth anonymous sign-in: every browser gets its own player id
+   - Supabase Auth: every browser starts with an anonymous player id, which can be
+     upgraded to a Google account (same id, so chips and name carry over)
    - the lc_docs table: leaderboard, chat, usernames, friends, wallets, admin grants
    - Supabase Realtime: who's online, challenges and live head-to-head matches */
 (function () {
@@ -11,13 +12,48 @@
 
   if (!window.supabase || !window.supabase.createClient) { console.error('Supabase library missing'); return; }
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lucky-chips-auth' },
+    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lucky-chips-auth', flowType: 'pkce', detectSessionInUrl: true },
     realtime: { params: { eventsPerSecond: 40 } },
   });
+
+  /* ---------- coming back from Google ---------- */
+  const AUTH_KEY = 'dfc-auth';
+  const qs = new URLSearchParams(location.search);
+  const hp = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const param = k => qs.get(k) || hp.get(k) || '';
+  const authBack = !!(qs.get('code') || param('error') || param('error_code'));
+  let authMode = null;
+  try { authMode = JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null'); } catch (e) { /* ignore */ }
+  let authError = '';
+  if (authBack && authMode) {
+    // signing in to an existing account replaces this browser's player, so drop its local copy
+    if (authMode.mode === 'signin' && qs.get('code')) {
+      ['lucky-chips', 'lucky-chips-name'].forEach(k => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } });
+    }
+    if (param('error') || param('error_code')) authError = param('error_code') || param('error');
+    history.replaceState(null, '', location.pathname + location.search + '#account');
+  }
+  const redirectTo = () => location.origin + location.pathname;
+  const remember = mode => { try { sessionStorage.setItem(AUTH_KEY, JSON.stringify({ mode, t: Date.now() })); } catch (e) { /* ignore */ } };
+  async function googleSignIn() {
+    remember('signin');
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectTo() } });
+    if (error) throw error;
+  }
 
   let uid = null;
   const ready = (async () => {
     let { data: { session } } = await sb.auth.getSession();
+    if (authBack) {
+      try { sessionStorage.removeItem(AUTH_KEY); } catch (e) { /* ignore */ }
+      history.replaceState(null, '', location.pathname + location.hash);
+      // that Google account already belongs to another player: sign in to it instead
+      if (authMode && authMode.mode === 'link' && /identity_already_exists|already linked|already exists/i.test(authError + ' ' + param('error_description'))) {
+        authError = '';
+        await googleSignIn();
+        return new Promise(() => {}); // the page is leaving for Google
+      }
+    }
     if (!session) {
       const r = await sb.auth.signInAnonymously();
       if (r.error) throw r.error;
@@ -27,7 +63,7 @@
     try { await sb.realtime.setAuth(session.access_token); } catch (e) { /* older clients set it themselves */ }
     return uid;
   })();
-  ready.catch(e => console.error('Dead Fresh Carlton Golf Balls sign-in failed:', e && e.message || e));
+  ready.catch(e => console.error('Dead Fresh Carlton sign-in failed:', e && e.message || e));
 
   const lastSeg = p => p.slice(p.lastIndexOf('/') + 1);
   const colOf = p => p.slice(0, p.lastIndexOf('/'));
@@ -239,6 +275,32 @@
       return (data || []).map(x => lastSeg(x.path));
     },
     watch(col, fn) { return watchCol(col, debounce(fn, 200)); },
+    async account() {
+      await ready;
+      const { data: { session } } = await sb.auth.getSession();
+      const u = session && session.user;
+      if (!u) return { google: false };
+      const m = u.user_metadata || {};
+      const google = (u.identities || []).some(i => i.provider === 'google') || (u.app_metadata && u.app_metadata.provider === 'google');
+      return { google: !!google, email: u.email || m.email || '', name: m.full_name || m.name || '', avatar: m.avatar_url || m.picture || '', error: authError };
+    },
+    async google() {
+      await ready;
+      // don't send people to Supabase's raw error page while Google is switched off
+      const st = await fetch(SUPABASE_URL + '/auth/v1/settings', { headers: { apikey: SUPABASE_KEY } }).then(r => r.json()).catch(() => null);
+      if (st && st.external && st.external.google === false) throw new Error('Unsupported provider: provider is not enabled');
+      // keep the same player id (chips, name, stats) by linking Google to it
+      remember('link');
+      const { error } = await sb.auth.linkIdentity({ provider: 'google', options: { redirectTo: redirectTo() } });
+      if (!error) return;
+      if (/manual linking/i.test(error.message || '')) return googleSignIn();
+      try { sessionStorage.removeItem(AUTH_KEY); } catch (e) { /* ignore */ }
+      throw error;
+    },
+    async signOut() {
+      await sb.auth.signOut();
+      ['lucky-chips', 'lucky-chips-name', 'dfc-un-asked'].forEach(k => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } });
+    },
     async claimAdmin(pass) {
       await ready;
       const { data, error } = await sb.rpc('lc_claim_admin', { pass });
