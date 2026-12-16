@@ -27,10 +27,18 @@ button{cursor:pointer}
 .lab2{font-size:13px;color:var(--mut);padding:14px 12px 4px;font-weight:700}
 #tabs a{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;color:var(--mut);text-decoration:none;font-weight:700;min-height:44px}
 #tabs a svg{flex:none;width:24px;height:24px}
+.casb{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;color:var(--mut);background:none;border:0;font:inherit;font-weight:700;min-height:44px;cursor:pointer;text-align:left;width:100%}
+.casb svg{flex:none;width:24px;height:24px}
+.casb:hover{color:#ffffff;background:rgba(255,255,255,.05)}
+.casb.on{color:#ffffff;box-shadow:inset 0 0 0 1px rgba(198,244,45,.3)}
+.casb .chev{margin-left:auto;font-size:13px;transition:transform .2s}
+.casb[aria-expanded=true] .chev{transform:rotate(180deg)}
+.casm{display:flex;flex-direction:column;gap:3px;margin:2px 0 4px 22px;padding-left:8px;border-left:2px solid var(--line)}
+.casm[hidden]{display:none}
 #tabs a:hover{color:#ffffff;background:rgba(255,255,255,.05)}
 #tabs a[aria-current=page]{color:#ffffff;background:linear-gradient(90deg,rgba(198,244,45,.22),rgba(65,221,148,.04));box-shadow:inset 0 0 0 1px rgba(198,244,45,.45),0 0 18px rgba(198,244,45,.16)}
 .sfoot{margin-top:auto;font-size:13px;color:var(--mut);padding:14px 10px 4px}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;flex-direction:row;align-items:center;padding:6px 10px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}#tabs{flex-direction:row}#tabs a{white-space:nowrap;flex:none;padding:8px 10px}.lab2,.sfoot{display:none}.logo{padding:4px 8px;flex:none;font-size:18px}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;flex-direction:row;align-items:center;padding:6px 10px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}#tabs{flex-direction:row}#tabs a{white-space:nowrap;flex:none;padding:8px 10px}.casb{width:auto;flex:none;white-space:nowrap;padding:8px 10px}.casm{position:fixed;z-index:30;margin:0;padding:8px;background:var(--p2);border:2px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.6);min-width:210px}.lab2,.sfoot{display:none}.logo{padding:4px 8px;flex:none;font-size:18px}}
 .top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px 14px;padding:10px max(3vw,16px);background:rgba(14,27,21,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .who{font:700 14px Rubik,sans-serif;color:var(--ink);margin-right:auto;background:var(--p2);border:2px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
 .who:hover{border-color:var(--cyan);box-shadow:0 0 12px rgba(198,244,45,.35)}
@@ -256,8 +264,10 @@ kbd{font:700 13px Rubik,sans-serif;background:var(--p1);border:1px solid var(--l
     <a href="#home" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 3.5l9 8V20a1 1 0 0 1-1 1h-5.2v-6h-5.6v6H4a1 1 0 0 1-1-1z" fill="#c6f42d" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Home</a>
     <a href="#games" data-v="games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="8.5" height="8.5" rx="2.5" fill="#f08e4c" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="13" y="2.5" width="8.5" height="8.5" rx="2.5" fill="#c6f42d" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="2.5" y="13" width="8.5" height="8.5" rx="2.5" fill="#ffd84d" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="13" y="13" width="8.5" height="8.5" rx="2.5" fill="#3dffa2" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>All games</a>
     <a href="#stats" data-v="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="12" width="5" height="9" rx="1.5" fill="#f08e4c" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="9.5" y="7" width="5" height="14" rx="1.5" fill="#ffd84d" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="16" y="3" width="5" height="18" rx="1.5" fill="#3dffa2" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Stats</a>
-    <span class="lab2">Games</span>
+    <button class="casb" id="casb" type="button" aria-expanded="false" aria-controls="casm"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#101b16" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="12" r="10" fill="#f08e4c"/><circle cx="12" cy="12" r="6" fill="#ffd84d"/></g><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4" stroke="#fcfaf5" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="#c6f42d" stroke="#101b16" stroke-width="1.2"/></svg>Casino<span class="chev" aria-hidden="true">▾</span></button>
+    <div class="casm" id="casm" hidden>
     <a href="#plinko" data-v="plinko"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#faf7ee" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="4" r="2"/><circle cx="7.5" cy="10" r="2"/><circle cx="16.5" cy="10" r="2"/><circle cx="3.5" cy="16" r="2"/><circle cx="20.5" cy="16" r="2"/></g><circle cx="12" cy="16.5" r="4" fill="#f08e4c" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="6" y="21" width="12" height="2" rx="1" fill="#ffd84d"/></svg>Plinko</a><a href="#crash" data-v="crash"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12.5 11.5) rotate(-45) scale(1.25)" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M-7 -2.5 L-12 0 L-7 2.5Z" fill="#ffd84d"/><path d="M-4 -3 L-8 -7 L-1 -3.5Z M-4 3 L-8 7 L-1 3.5Z" fill="#f08e4c"/><ellipse rx="8" ry="4" fill="#fdfbf6"/><path d="M4 -3.3 Q10 0 4 3.3Z" fill="#f08e4c"/><circle cx="-.5" cy="0" r="1.8" fill="#c6f42d"/></g></svg>Crash</a><a href="#mines" data-v="mines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 7.5 3.5h9L21 9l-9 12z" fill="#c6f42d" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 9h18M7.5 3.5 6.5 9 12 21l5.5-12-1-5.5" fill="none" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Mines</a><a href="#pool" data-v="pool"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#1d3128" stroke="#a3cdb9" stroke-width="1.6"/><circle cx="12" cy="11" r="4.4" fill="#ffffff"/><text x="12" y="13.2" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="6.5" fill="#101b16">8</text><ellipse cx="8" cy="6.5" rx="2" ry="1.2" fill="#ffffff" opacity=".6"/></svg>Pool</a><a href="#dice" data-v="dice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#fdfbf6" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><g fill="#f08e4c"><circle cx="8" cy="8" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="16" cy="16" r="1.9"/></g></svg>Dice</a><a href="#wheel" data-v="wheel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="9.5" fill="#ffd84d" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 13V4.5A8.5 8.5 0 0 1 20.5 13z" fill="#f08e4c" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 13H3.5A8.5 8.5 0 0 1 12 4.5z" fill="#c6f42d" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 13v8.5A8.5 8.5 0 0 1 3.5 13z" fill="#3dffa2" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 1.5h6L12 6z" fill="#f08e4c" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Wheel</a><a href="#hockey" data-v="hockey"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="9" cy="11" r="7.5" fill="#c6f42d"/><circle cx="9" cy="11" r="4.2" fill="#a2cc19"/><circle cx="9" cy="10.5" r="2.2" fill="#e5fa9f"/><circle cx="18.5" cy="18" r="4" fill="#ffd84d"/><path d="M12 21.5h-3M13 18.5h-2.5" stroke="#f08e4c"/></g></svg>Table Hockey</a>
+    </div>
   </nav>
   <div class="sfoot">Play chips only. No real money, nothing to buy.<span id="admHint" hidden> Press <kbd>`</kbd> or tap the logo five times for the admin console.</span></div>
 </aside>
@@ -1330,6 +1340,7 @@ function show(v){
   const pg=V[v]?'play':v;
   ['home','games','stats','play'].forEach(k=>{$(k+'V').hidden=k!==pg;});
   document.querySelectorAll('#tabs a,.switch a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  $('casb').classList.toggle('on',!!V[v]);
   if(view!==v)scrollTo(0,0);
   if(pg!=='play'){view=v;say('');if(v==='stats')statsUI();return;}
   view=v;
@@ -1384,6 +1395,18 @@ $('reset').onclick=e=>{const b=e.currentTarget;if(!ADMIN)return;
 addEventListener('keydown',e=>{if(e.key===' '&&document.activeElement===document.body){e.preventDefault();$('go').click();}});
 addEventListener('hashchange',()=>{show(location.hash.slice(1));lobbyPresence();});
 
+
+/* ================= casino menu ================= */
+const casb=$('casb'),casm=$('casm'),narrow=matchMedia('(max-width:900px)');
+function casSet(o){casm.hidden=!o;casb.setAttribute('aria-expanded',String(o));
+  if(o&&narrow.matches){const r=casb.getBoundingClientRect();casm.style.top=(r.bottom+6)+'px';casm.style.left=Math.max(8,Math.min(r.left,innerWidth-226))+'px';}
+  else{casm.style.top='';casm.style.left='';}}
+casb.addEventListener('click',e=>{e.stopPropagation();casSet(casm.hidden);});
+casm.addEventListener('click',e=>{if(e.target.closest('a')&&narrow.matches)casSet(false);});
+document.addEventListener('click',e=>{if(narrow.matches&&!casm.hidden&&!casm.contains(e.target))casSet(false);});
+document.querySelector('.side').addEventListener('scroll',()=>{if(!narrow.matches||casm.hidden)return;const r=casb.getBoundingClientRect();if(r.right<0||r.left>innerWidth)casSet(false);else casSet(true);});
+addEventListener('resize',()=>{if(!casm.hidden)casSet(!narrow.matches);});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!casm.hidden){casSet(false);casb.focus();}});
 
 /* ================= friends ================= */
 const FR={mine:[],added:[],names:new Map(),ok:false,html:''};const frIgnored=new Set();
