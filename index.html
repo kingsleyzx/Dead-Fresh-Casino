@@ -242,7 +242,8 @@ body.shopmode .top,body.shopmode .sfoot,body.shopmode .main>footer{display:none}
 #cmsg{margin-top:18px}
 .lfoot{display:none;flex-direction:column;align-items:center;gap:16px;text-align:center;margin:10px max(3vw,16px) 0;padding:38px 16px 30px;border-top:1px solid rgba(61,255,162,.22);position:relative;z-index:1}
 body.shopmode .lfoot{display:flex}
-body.shopmode #tabs a[data-v=games]{display:none}
+body.shopmode:not(.cunlock) #tabs a[data-v=games]{display:none}
+.lfoot .cfl{display:none}body.cunlock .lfoot .cfl{display:inline}
 #heroImg{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 body.unlock .hfig{animation:unlock .7s ease}
 @keyframes unlock{30%{transform:scale(1.06) rotate(-2deg);filter:drop-shadow(0 0 30px #3dffa2)}100%{transform:none}}
@@ -744,7 +745,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 
 <div class="lfoot" role="contentinfo">
   <div class="lfb"><b>Dead Fresh <em class="neon-t">Carlton</em></b><span>Golf balls · Country club · Est. 2026</span></div>
-  <nav aria-label="Footer"><a href="#home">Home</a><a href="#shop">Shop</a><a href="#club">Country Club</a><a href="#account">Account</a></nav>
+  <nav aria-label="Footer"><a href="#home">Home</a><a href="#shop">Shop</a><a href="#club">Country Club</a><a href="#account">Account</a><a class="cfl" href="#games">Casino</a></nav>
   <p>© 2026 Dead Fresh Carlton</p>
 </div>
 <footer>
@@ -1477,6 +1478,8 @@ $('who').addEventListener('click',unOpen);
 let unReady=false;
 function autoUN(){let v,n=0;do{v='Player'+Math.floor(1000+Math.random()*9000);}while(unTaken(v)&&++n<20);setUN(v,true);}
 const SITEV=['home','shop','club','account'];
+let casinoOpen=false; // unlocked by the secret; resets on reload or close
+function openCasino(){casinoOpen=true;document.body.classList.add('cunlock');}
 function unAsked(){try{return localStorage.getItem('dfc-un-asked')==='1';}catch(e){return true;}}
 function unCheck(vv){if(UN||SITEV.includes(vv||view))return;if(unAsked())autoUN();else{try{localStorage.setItem('dfc-un-asked','1');}catch(e){}unOpen();}}
 function unInit(){unReady=true;whoUI();unCheck();}
@@ -1542,14 +1545,14 @@ async function startMatch(o){
   if(MP.on||!R)return;
   if(S.bal<o.bet){say('Not enough chips for that match.','l');myInv=null;myAcc=null;lobbyPresence();vsUI();return;}
   Object.assign(MP,{on:true,g:o.g,id:o.id,host:o.host,room:null,opp:o.opp.peer,oppBy:o.opp.by,oppName:pname(o.opp),bet:o.bet,st:'join',res:null,t0:performance.now(),seen:performance.now(),o:{},key:''});
-  if(view!==o.g){location.hash='#'+o.g;show(o.g);}
+  if(view!==o.g){openCasino();location.hash='#'+o.g;show(o.g);}
   lobbyPresence();vsUI();hUI();qUI();say(`Connecting to ${MP.oppName}…`);
   try{const rm=await R.join('vs-'+o.id);if(!MP.on||MP.id!==o.id){rm.leave().catch(()=>{});return;}MP.room=rm;}
   catch(e){mpAbort('Could not open the match. No chips were taken.');}
 }
 function mpBegin(){
   if(S.bal<MP.bet){mpAbort('Not enough chips for that match.');return;}
-  if(view!==MP.g){location.hash='#'+MP.g;show(MP.g);}
+  if(view!==MP.g){openCasino();location.hash='#'+MP.g;show(MP.g);}
   MP.st='play';MP.seen=performance.now();take(MP.bet);myInv=null;myAcc=null;lobbyPresence();
   if(MP.g==='hockey'){Object.assign(HK,{state:'play',bet:MP.bet,you:0,cpu:0,pause:1.1,banner:'Face off!',won:0,over:null,opp:MP.oppName.slice(0,14)});hReset('you');hUI();}
   else{qRack();Object.assign(Q,{state:'aim',bet:MP.bet,potted:0,miss:3,cueIn:false,shot:0,aim:null,over:null});Object.assign(MP,{turn:'h',sc:[0,0],shotN:0,lastShot:0,waitShot:0});qUI();}
@@ -1655,6 +1658,7 @@ const V={
 let view='plinko';
 function show(v){
   let toStats=false;if(v==='stats'){v='games';toStats=true;}
+  if((v==='games'||V[v])&&!casinoOpen){v='home';toStats=false;history.replaceState(null,'',location.pathname+location.search+'#home');}
   if(!['home','shop','club','account','games'].includes(v)&&!V[v])v='home';
   const pg=V[v]?'play':v;
   const shopish=SITEV.includes(v);if(v==='account')acctUI();if(shopish)$('unm').hidden=true;document.body.classList.toggle('shopmode',shopish);if(shopish)shopArt();document.body.classList.toggle('homebg',v==='home');if(v==='home')ytBanner();
@@ -1843,7 +1847,7 @@ $('clubV').addEventListener('click',e=>{if(!e.target.closest('[data-invite]'))re
 (()=>{if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.documentElement.classList.add('rvon');
   const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
   document.querySelectorAll('.rv').forEach(el=>io.observe(el));})();
-(()=>{const enter=()=>{document.body.classList.add('unlock');setTimeout(()=>{document.body.classList.remove('unlock');location.hash='#games';},500);};
+(()=>{const enter=()=>{openCasino();document.body.classList.add('unlock');setTimeout(()=>{document.body.classList.remove('unlock');location.hash='#games';},500);};
   let taps=[];$('heroImg').addEventListener('click',()=>{const n=performance.now();taps=taps.filter(t=>n-t<1200);taps.push(n);if(taps.length>=3){taps=[];enter();}});
   const code='deadfresh';let buf='';addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement&&document.activeElement.tagName))return;
     buf=(buf+e.key.toLowerCase()).slice(-code.length);if(buf===code&&document.body.classList.contains('shopmode')){buf='';enter();}});})();
@@ -1885,7 +1889,7 @@ async function frSave(ids){ids=[...new Set(ids)];try{await LC.saveFriends(ids);F
 function frChallenge(id,g){
   const p=frPeer(id);if(!p||!VSG[g])return;
   if(MP.on||myInv){say('Finish your current challenge first.','l');return;}
-  location.hash='#'+g;show(g);
+  openCasino();location.hash='#'+g;show(g);
   const bet=readBet();if(!bet)return;
   myInv={to:p.peer,g,bet,id:Math.random().toString(36).slice(2,12).replace(/[^a-z0-9]/g,'')+'x',t:performance.now()};
   lobbyPresence();vsUI();setTimeout(()=>say(`Challenge sent to @${frName(id)} for ${fmt(bet)} chips each.`,'w'),50);
