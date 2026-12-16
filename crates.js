@@ -16,7 +16,7 @@
     { n: 'Epic', c: '#c77dff', w: 6 },
     { n: 'Legendary', c: '#ffd84d', w: 2 },
     { n: 'Mythic', c: '#ff3b5c', w: .5 },
-    { n: 'Secret', c: '#f4fff9', w: .01 }
+    { n: 'Secret', c: '#c6f42d', w: .01 }
   ];
   const MYTHIC = 5, SECRET = 6;
   const CRATE_PCT = .01, CHARM_PCT = .05, CRATE_MIN = 10000, DUPE_BACK = .5;
@@ -355,7 +355,7 @@
     const left = v.cr[win.kind === 'skin' ? 'skin' : 'charm'];
     $('crBtns').innerHTML = eqBtn + (left ? `<button class="vsb" data-m="again">Open another (${left} left)</button>` : '') + '<button class="vsb ghost" data-m="close">Close</button>';
     modalEl().classList.toggle('hit', win.r >= MYTHIC); modalEl().dataset.r = win.r;
-    if (win.r >= 3) { d.winSound(); const b = $('reel').getBoundingClientRect(); d.burst(b.left + b.width / 2, b.top + b.height / 2, win.r >= MYTHIC ? 260 : win.r === 4 ? 120 : 60, win.r === SECRET ? ['#ff5e5e', '#ffd84d', '#3dffa2', '#4db8ff', '#c77dff', '#ffffff'] : [rc, '#ffffff', '#3dffa2'], 'confetti', 420); if (win.r >= MYTHIC) setTimeout(() => d.winSound(), 350); }
+    if (win.r >= 3) { d.winSound(); const b = $('reel').getBoundingClientRect(); d.burst(b.left + b.width / 2, b.top + b.height / 2, win.r >= MYTHIC ? 260 : win.r === 4 ? 120 : 60, win.r === SECRET ? ['#c6f42d', '#3dffa2', '#ffffff', '#0b0b0b', '#18b46c'] : [rc, '#ffffff', '#3dffa2'], 'confetti', 420); if (win.r >= MYTHIC) setTimeout(() => d.winSound(), 350); }
     else if (win.r >= 1) d.winSound(); else d.tone(520, .12, 'triangle', .05);
     pill(); refresh();
   }
