@@ -356,7 +356,7 @@
     const left = v.cr[win.kind === 'skin' ? 'skin' : 'charm'];
     $('crBtns').innerHTML = eqBtn + (left ? `<button class="vsb" data-m="again">Open another (${left} left)</button>` : '') + '<button class="vsb ghost" data-m="close">Close</button>';
     modalEl().classList.toggle('hit', win.r >= MYTHIC); modalEl().dataset.r = win.r;
-    if (win.r >= 3) { d.winSound(); const b = $('reel').getBoundingClientRect(); d.burst(b.left + b.width / 2, b.top + b.height / 2, win.r >= MYTHIC ? 260 : win.r === 4 ? 120 : 60, win.r === SECRET ? ['#c6f42d', '#3dffa2', '#ffffff', '#0b0b0b', '#18b46c'] : [rc, '#ffffff', '#3dffa2'], 'confetti', 420); if (win.r >= MYTHIC) setTimeout(() => d.winSound(), 350); }
+    if (win.r >= 3) { d.winSound(); const b = $('reel').getBoundingClientRect(); d.burst(b.left + b.width / 2, b.top + b.height / 2, win.r >= MYTHIC ? 260 : win.r === 4 ? 120 : 60, win.r === SECRET ? ['#c6f42d', '#3dffa2', '#ffffff', '#0b0b0b', '#18b46c'] : win.r === MYTHIC ? ['#ff2e4d', '#ffb020', '#ff6a2e', '#ffd27a', '#1a0204'] : [rc, '#ffffff', '#3dffa2'], 'confetti', 420); if (win.r >= MYTHIC) setTimeout(() => d.winSound(), 350); }
     else if (win.r >= 1) d.winSound(); else d.tone(520, .12, 'triangle', .05);
     pill(); refresh();
   }
@@ -383,6 +383,7 @@
       const each = kind === 'skin' && k !== SECRET ? ` · ${(o[k] * 100 / SK.filter(s => s.r === k).length).toFixed(o[k] < .1 ? 3 : 2)}% each` : '';
       return `<section class="cvt r${k}" style="--rc:${r.c}"><h3><i></i>${r.n}<b>${pct(k)}</b><small>${each}</small></h3><div class="cvgrid">${cards}</div></section>`;
     }).join('');
+    const charmRow = kind !== 'charm' ? '' : RAR.map((r, k) => `<div class="cvcol r${k}" style="--rc:${r.c}"><h3><i></i>${r.n}<b>${pct(k)}</b></h3>${k === SECRET ? MYSTERY('+???% wins · ???% back') : `<div class="ritem r${k}" style="--rc:${r.c}"><div class="rart charm">${CLOVER}<small>Any game</small></div><b>${r.n} charm</b><span>+${Math.round(CHARM[k].up * 100)}% wins · ${Math.round(CHARM[k].cut * 100)}% back</span><i>${r.n}</i></div>`}</div>`).join('');
     const owned = SK.filter(s => s.r !== SECRET && v.sk.includes(s.id)).length, shown = SK.filter(s => s.r !== SECRET).length;
     viewer.classList.toggle('charm', kind === 'charm');
     viewer.innerHTML = `<div class="crbox cvbox">
@@ -390,7 +391,7 @@
       <h2 id="cvTitle">${kind === 'skin' ? 'Lucky Crate' : 'Charm Crate'}: what's inside</h2>
       <div class="cvsw"><button data-vkind="skin" aria-pressed="${kind === 'skin'}">Lucky Crate</button><button data-vkind="charm" aria-pressed="${kind === 'charm'}">Charm Crate</button></div>
       <p class="crsub">${kind === 'skin' ? `One skin per crate, for any of the 7 tables. You own ${owned} of the ${shown} you can see. Duplicates pay ${d.fmt(Math.floor(CRATE_MIN * DUPE_BACK))} chips.` : `One charm per crate. Its game is picked at random from: ${CGAMES.map(g => GNAME[g]).join(', ')}. It lasts ${CHARM_PLAYS} bets there.`}<br>${L ? `Odds include your ${POTS[v.pot.lv - 1].n} (+${L * 100}% luck).` : 'Odds without a luck potion. A potion raises the rarer tiers.'}</p>
-      <div class="cvbody">${tiers}</div>
+      <div class="cvbody">${kind === 'charm' ? `<div class="cvrow">${charmRow}</div>` : tiers}</div>
       <div class="crbtns"><button class="vsb ghost" data-vclose>Close</button></div></div>`;
     if (viewer.hidden) { viewBack = document.activeElement; viewer.hidden = false; document.body.classList.add('crlock'); }
     const x = viewer.querySelector('.cvx'); x && x.focus();

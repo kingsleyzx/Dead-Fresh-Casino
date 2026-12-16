@@ -509,9 +509,29 @@ body.crlock{overflow:hidden}
 .crbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
 .crbtns .vsb{padding:10px 22px;font-size:15px}
 .crm .rres:empty{display:none}
-.ritem.r5,.lk.r5{border-color:#ff3b5c;box-shadow:0 0 18px rgba(255,59,92,.55),inset 0 0 22px rgba(255,59,92,.18);animation:myth 1.6s ease-in-out infinite}
-@keyframes myth{50%{box-shadow:0 0 30px rgba(255,59,92,.85),inset 0 0 26px rgba(255,59,92,.3)}}
-.ritem.r5>i{background:linear-gradient(90deg,#8a0018,#ff3b5c,#ffb020,#ff3b5c,#8a0018);background-size:200% 100%;animation:shim 2s linear infinite;color:#fff}
+@property --mang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes mspin{to{--mang:360deg}}
+@keyframes mrise{from{background-position:0 0,0 0}to{background-position:0 -140px,0 -90px}}
+@keyframes mflick{0%,100%{opacity:.85;transform:scaleY(1)}30%{opacity:1;transform:scaleY(1.12)}55%{opacity:.7;transform:scaleY(.94)}80%{opacity:.95;transform:scaleY(1.06)}}
+@keyframes mbeat{0%,100%{box-shadow:0 0 0 1px rgba(255,59,92,.3),0 0 22px rgba(255,46,77,.55),0 0 50px -10px rgba(255,120,40,.55)}50%{box-shadow:0 0 0 1px rgba(255,176,32,.4),0 0 34px rgba(255,46,77,.85),0 0 70px -8px rgba(255,120,40,.75)}}
+.ritem.r5,.lk.r5{position:relative;overflow:hidden;border:2px solid transparent;
+  background:radial-gradient(ellipse 90% 55% at 50% 108%,rgba(255,120,40,.55),rgba(255,46,77,.25) 45%,transparent 72%) padding-box,radial-gradient(circle at 50% 30%,rgba(255,46,77,.22),transparent 55%) padding-box,linear-gradient(170deg,#1a0306,#2a0509 40%,#0a0102 75%,#2b0508) padding-box,conic-gradient(from var(--mang),#ff2e4d,#1a0204 18%,#ffb020 34%,#ff2e4d 50%,#1a0204 68%,#ff6a2e 84%,#ff2e4d) border-box;
+  animation:mspin 3.2s linear infinite,mbeat 1.4s ease-in-out infinite}
+.ritem.r5>*,.lk.r5>*{position:relative;z-index:1}
+.ritem.r5::before,.lk.r5::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(2px 2px at 14% 20%,#ffd27a,transparent),radial-gradient(1.6px 1.6px at 38% 62%,#ff8a3d,transparent),radial-gradient(2.2px 2.2px at 71% 34%,#ffb020,transparent),radial-gradient(1.4px 1.4px at 86% 78%,#ffd27a,transparent),radial-gradient(1.8px 1.8px at 55% 92%,#ff6a2e,transparent),
+    radial-gradient(1.4px 1.4px at 25% 45%,#fff1c9,transparent),radial-gradient(2px 2px at 62% 12%,#ff8a3d,transparent),radial-gradient(1.6px 1.6px at 90% 50%,#ffb020,transparent);
+  background-size:100% 140px,100% 90px;background-repeat:repeat;animation:mrise 2.6s linear infinite;filter:drop-shadow(0 0 3px #ff6a2e)}
+.ritem.r5::after,.lk.r5::after{content:'';position:absolute;left:-10%;right:-10%;bottom:18px;height:62%;pointer-events:none;transform-origin:50% 100%;
+  background:radial-gradient(ellipse 22% 60% at 20% 100%,rgba(255,176,32,.55),transparent 70%),radial-gradient(ellipse 26% 80% at 50% 100%,rgba(255,90,40,.6),transparent 70%),radial-gradient(ellipse 22% 55% at 80% 100%,rgba(255,46,77,.55),transparent 70%);
+  mix-blend-mode:screen;filter:blur(3px);animation:mflick .9s ease-in-out infinite}
+.ritem.r5 .rart,.lk.r5 .rart{filter:drop-shadow(0 0 10px rgba(255,90,40,.85))}
+.ritem.r5>b,.lk.r5>b{color:#fff1e6;text-shadow:0 0 10px rgba(255,90,40,.8),0 1px 0 #000}
+.ritem.r5>i{background:linear-gradient(90deg,#3a0008,#b3001b 20%,#ff6a2e 40%,#ffd27a 50%,#ff6a2e 60%,#b3001b 80%,#3a0008);background-size:250% 100%;animation:shim 2.2s linear infinite;color:#fff;text-shadow:0 0 6px #3a0008,0 1px 0 #3a0008;letter-spacing:.12em}
+.lk.r5>i{color:#ff6a3d;text-shadow:0 0 10px #ff2e4d}
+.odds li.r5{border-color:#ff3b5c;background:linear-gradient(90deg,#1a0306,#4a0812,#1a0306);box-shadow:0 0 10px rgba(255,46,77,.45)}
+.odds li.r5 b{color:#ff8a5c;text-shadow:0 0 6px #ff2e4d}
+.odds li.r5 i{background:radial-gradient(circle,#ffd27a,#ff2e4d 60%);box-shadow:0 0 8px #ff2e4d}
 @keyframes shim{to{background-position:300% 0}}
 @property --sang{syntax:'<angle>';initial-value:0deg;inherits:false}
 @keyframes sspin{to{--sang:360deg}}
@@ -536,7 +556,10 @@ body.crlock{overflow:hidden}
 .crm[data-r="6"] h2{color:#c6f42d;text-shadow:0 0 18px rgba(198,244,45,.7)}
 .lk .qm{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;font:800 34px Rubik,sans-serif;color:#fff;background:#0a0a0a;border:2px dashed rgba(255,255,255,.4)}
 .crm.hit .crbox{animation:crpop .3s cubic-bezier(.2,1.3,.4,1),crshake .5s .1s}
-.crm[data-r="5"] .crbox{border-color:#ff3b5c;box-shadow:0 0 90px rgba(255,59,92,.6),0 40px 80px -30px #000}
+.crm[data-r="5"]{background:radial-gradient(ellipse at 50% 45%,rgba(70,6,14,.85),rgba(0,0,0,.97) 70%)}
+.crm[data-r="5"] .crbox{border:3px solid transparent;background:radial-gradient(ellipse 80% 50% at 50% 110%,rgba(255,90,40,.28),transparent 70%) padding-box,linear-gradient(170deg,#1a0306,#2a0509 45%,#0a0102) padding-box,conic-gradient(from var(--mang),#ff2e4d,#1a0204 20%,#ffb020 35%,#ff2e4d 50%,#1a0204 70%,#ff6a2e 85%,#ff2e4d) border-box;animation:crpop .3s cubic-bezier(.2,1.3,.4,1),crshake .5s .1s,mspin 3.2s linear infinite;box-shadow:0 0 120px rgba(255,46,77,.55),0 40px 80px -30px #000}
+.crm[data-r="5"] h2{color:#ff8a5c;text-shadow:0 0 18px rgba(255,46,77,.8)}
+.crm[data-r="5"] .rres{border-color:#ff3b5c;background:rgba(40,4,8,.6)}
 @keyframes crshake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 .cview-b{width:100%;margin-top:8px}
 .icbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -554,6 +577,14 @@ body.crlock{overflow:hidden}
 .cvt h3 b{color:var(--ink);letter-spacing:0}.cvt h3 small{color:var(--mut);font-weight:600;letter-spacing:0;text-transform:none}
 .cvt.r6 h3 i{background:conic-gradient(#c6f42d,#000,#3dffa2,#000,#c6f42d)}
 .cvgrid{display:flex;flex-wrap:wrap;gap:10px}
+.cvrow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding-top:10px}
+.cvcol{display:grid;grid-template-rows:auto 1fr;justify-items:center;gap:6px}
+.cvcol h3{display:grid;justify-items:center;gap:2px;margin:0;font:800 12px Rubik,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--rc)}
+.cvcol h3 i{width:9px;height:9px;border-radius:50%;background:var(--rc);box-shadow:0 0 8px var(--rc)}
+.cvcol h3 b{color:var(--ink);font-size:14px;letter-spacing:0}
+.cvcol.r6 h3 i{background:conic-gradient(#c6f42d,#000,#3dffa2,#000,#c6f42d)}
+.cvcol .ritem{width:132px}
+@media(max-width:600px){.cvcol{width:calc(50% - 5px)}.cvcol .ritem{width:100%}}
 .cvgrid .ritem{position:relative}
 .cvgrid .ritem.owned::after{content:'Owned';position:absolute;top:6px;left:6px;padding:1px 7px;border-radius:999px;background:#3dffa2;color:#101b16;font:800 10px Rubik,sans-serif;letter-spacing:.04em}
 .ritem .qm{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;font:800 34px Rubik,sans-serif;background:radial-gradient(circle at 35% 30%,#1c5a32,#020604 70%);border:2px solid #c6f42d;color:#c6f42d;text-shadow:0 0 12px #c6f42d;box-shadow:0 0 18px rgba(198,244,45,.5)}
@@ -923,9 +954,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
       </div>
 
       <div id="o-mines" hidden>
-        <label for="mcount">Mines</label>
-        <select id="mcount"></select>
-        <div class="kv" style="margin-top:12px">
+        <div class="kv">
           <div><b id="mNow">1.00×</b><span>Current payout</span></div>
           <div><b id="mNext">–</b><span>Next gem pays</span></div>
         </div>
@@ -1255,12 +1284,12 @@ const M={state:'idle',mines:3,bet:0,set:new Set(),open:new Set(),boom:-1};
 const mMult=n=>n?.99*Cn(25,n)/Cn(25-M.mines,n):1;
 const GEM='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 15 14 6h12l7 9-13 20z" fill="#c6f42d"/><path d="M7 15h26L20 35z" fill="#a7d219"/><path d="M14 6l-2 9h16l-2-9z" fill="#e2f995"/><path d="M12 15l8 20 8-20z" fill="#c6f42d"/><g fill="none" stroke="#101b16" stroke-width="2.2" stroke-linejoin="round"><path d="M7 15 14 6h12l7 9-13 20z"/><path d="M7 15h26M14 6l-2 9 8 20 8-20-2-9"/></g><path d="M15.5 8.5l-1.2 4" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>';
 const MINE='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3v7M20 30v7M3 20h7M30 20h7M8 8l5 5M27 27l5 5M8 32l5-5M27 13l5-5" stroke="#101b16" stroke-width="5.5" stroke-linecap="round"/><path d="M20 3v7M20 30v7M3 20h7M30 20h7M8 8l5 5M27 27l5 5M8 32l5-5M27 13l5-5" stroke="#f08e4c" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="11" fill="#f08e4c" stroke="#101b16" stroke-width="2.4"/><circle cx="16" cy="16" r="3.4" fill="#fadbc7"/></svg>';
-$('mcount').innerHTML=Array.from({length:24},(_,i)=>`<option value="${i+1}"${i+1===3?' selected':''}>${i+1}</option>`).join('');
+
 $('mg').innerHTML=Array.from({length:25},(_,i)=>`<button data-i="${i}" aria-label="Tile ${i+1}"></button>`).join('');
 const tiles=[...$('mg').children];
 function mStart(){
   wake();const b=readBet();if(!b)return;take(b);
-  M.mines=Number($('mcount').value);M.bet=b;M.state='play';M.open=new Set();M.boom=-1;M.set=new Set();
+  M.mines=3;M.bet=b;M.state='play';M.open=new Set();M.boom=-1;M.set=new Set();
   while(M.set.size<M.mines)M.set.add(Math.floor(Math.random()*25));
   tiles.forEach(t=>{t.innerHTML='';t.className='';});say('Pick a tile.');mUI();
 }
@@ -1287,7 +1316,6 @@ function mUI(popped){
   const n=M.open.size,play=M.state==='play';
   $('mNow').textContent=fx(play?mMult(n):1);
   $('mNext').textContent=play&&n<25-M.mines?fx(mMult(n+1)):'–';
-  $('mcount').disabled=play;
   if(view==='mines'){const g=$('go');
     if(play){g.textContent=n?`Cash out ${fmt(M.bet*mMult(n))}`:'Pick a tile first';g.className=n?'go cash':'go';g.disabled=!n;}
     else{g.textContent='Start game';g.className='go';g.disabled=false;}
@@ -1297,7 +1325,7 @@ function mSkin(){const ms=SHOP.sk('mines'),g=$('mg');g.style.setProperty('--mbg'
   tiles.forEach(t=>{if(t.innerHTML)t.innerHTML='';});mUI();}
 window.SHOPHOOK={mines:mSkin};
 $('mg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)mPick(Number(b.dataset.i));});
-$('mcount').addEventListener('change',()=>{if(M.state!=='play'){M.mines=Number($('mcount').value);mUI();}});
+
 $('alt').addEventListener('click',()=>{const c=tiles.map((_,i)=>i).filter(i=>!M.open.has(i));if(c.length)mPick(c[Math.floor(Math.random()*c.length)]);});
 
 /* ================= DICE ================= */
@@ -1920,7 +1948,7 @@ $('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(
 const V={
   plinko:{t:'Plinko',s:'Drop a ball through the pegs. Every bounce is a coin flip, and the bucket it lands in multiplies your bet. Drop as many balls as you like at once.'},
   crash:{t:'Crash',s:'Place a bet and watch the CHIP index climb. Your payout is the multiplier when you cash out, but if the line crashes first, the bet is gone.'},
-  mines:{t:'Mines',s:'Pick the number of hidden mines, then flip tiles. Every gem raises your payout. Cash out any time, but hit a mine and you lose the bet.'},
+  mines:{t:'Mines',s:'Three mines are hidden on the board. Flip tiles and every gem raises your payout. Cash out any time, but hit a mine and you lose the bet.'},
   pool:{t:'Pool',s:'Bet, rack up ten balls and start shooting. The more you pot before you run out of misses, the bigger the payout.'},
   dice:{t:'Dice',s:'Set a target, pick over or under, and roll a number from 0 to 100. The narrower your odds, the bigger the payout.'},
   wheel:{t:'Wheel',s:'Spin the prize wheel. Pick a risk level: low pays small and often, high pays almost never but big.'},
