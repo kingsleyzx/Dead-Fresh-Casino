@@ -1,4 +1,4 @@
--- Lucky Chips: database setup.
+-- Dead Fresh Casino: database setup.
 -- Paste all of this into Supabase > SQL Editor and press Run. Running it again is safe.
 -- BEFORE YOU RUN IT: change CHANGE-ME on the last line to your own admin password
 -- (at least 8 characters). You type that password in the site to unlock the admin console.
