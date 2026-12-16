@@ -538,6 +538,27 @@ body.crlock{overflow:hidden}
 .crm.hit .crbox{animation:crpop .3s cubic-bezier(.2,1.3,.4,1),crshake .5s .1s}
 .crm[data-r="5"] .crbox{border-color:#ff3b5c;box-shadow:0 0 90px rgba(255,59,92,.6),0 40px 80px -30px #000}
 @keyframes crshake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.cview-b{width:100%;margin-top:8px}
+.icbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cvbox{position:relative;max-height:min(92vh,1000px);display:flex;flex-direction:column;text-align:left}
+.cvbox h2{text-align:center;padding:0 40px}.cvbox .crsub{text-align:center;color:var(--mut);font-weight:500;line-height:1.5}
+.cvx{position:absolute;top:12px;right:14px;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:#0b1711;color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+.cvsw{display:flex;justify-content:center;gap:8px;margin:10px 0 4px}
+.cvsw button{border:2px solid var(--line);background:var(--p2);border-radius:999px;padding:6px 14px;font-weight:700;color:var(--mut);cursor:pointer}
+.cvsw button[aria-pressed=true]{color:var(--o);background:var(--cyan);border-color:var(--o)}
+.cvbox>*{flex-shrink:0}
+.cvbox>.cvbody{flex:1 1 auto;min-height:0;overflow:auto;padding:4px 6px 6px;margin:0 -6px;overscroll-behavior:contain}
+.cvt{margin-top:14px}
+.cvt h3{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font:800 14px Rubik,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--rc)}
+.cvt h3 i{align-self:center;width:10px;height:10px;border-radius:50%;background:var(--rc);box-shadow:0 0 8px var(--rc)}
+.cvt h3 b{color:var(--ink);letter-spacing:0}.cvt h3 small{color:var(--mut);font-weight:600;letter-spacing:0;text-transform:none}
+.cvt.r6 h3 i{background:conic-gradient(#c6f42d,#000,#3dffa2,#000,#c6f42d)}
+.cvgrid{display:flex;flex-wrap:wrap;gap:10px}
+.cvgrid .ritem{position:relative}
+.cvgrid .ritem.owned::after{content:'Owned';position:absolute;top:6px;left:6px;padding:1px 7px;border-radius:999px;background:#3dffa2;color:#101b16;font:800 10px Rubik,sans-serif;letter-spacing:.04em}
+.ritem .qm{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;font:800 34px Rubik,sans-serif;background:radial-gradient(circle at 35% 30%,#1c5a32,#020604 70%);border:2px solid #c6f42d;color:#c6f42d;text-shadow:0 0 12px #c6f42d;box-shadow:0 0 18px rgba(198,244,45,.5)}
+.ritem.mys>span{color:#c6f42d;position:relative;z-index:1}
+@media(max-width:600px){.cvgrid .ritem{width:calc(50% - 5px)}.cvbox{padding:18px 12px 14px}.cvbox h2{font-size:24px;padding:0 46px}.cvbox .crsub{font-size:13px}.cvx{top:10px;right:10px}}
 .ltabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
 .ltabs button{border:2px solid var(--line);background:var(--p2);border-radius:999px;padding:7px 14px;font-weight:700;color:var(--mut);cursor:pointer}
 .ltabs button small{opacity:.75}

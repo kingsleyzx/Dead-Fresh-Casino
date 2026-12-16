@@ -285,6 +285,7 @@
   }
   function closeModal() { if (busy) return; const m = modalEl(); m.hidden = true; document.body.classList.remove('crlock'); refresh(); }
   addEventListener('keydown', e => {
+    if (e.key === 'Escape' && viewer && !viewer.hidden) { closeView(); return; }
     if (!modal || modal.hidden) return;
     if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') { if (busy) { e.preventDefault(); skipFn && skipFn(); } else if (e.key === 'Escape') closeModal(); }
   });
@@ -360,6 +361,42 @@
     pill(); refresh();
   }
 
+
+  /* ================= crate contents viewer (Secret stays hidden) ================= */
+  let viewer = null, viewBack = null;
+  const MYSTERY = sub => `<div class="ritem r${SECRET} mys" style="--rc:${RAR[SECRET].c}"><div class="rart"><span class="qm">?</span></div><b>???</b><span>${sub}</span><i>${RAR[SECRET].n}</i></div>`;
+  function viewCrate(kind) {
+    const d = D(); if (!d) return;
+    const v = inv(), L = luck(), o = odds(L);
+    if (!viewer) {
+      viewer = document.createElement('div'); viewer.id = 'crView'; viewer.className = 'crm cview'; viewer.hidden = true;
+      viewer.setAttribute('role', 'dialog'); viewer.setAttribute('aria-modal', 'true'); viewer.setAttribute('aria-labelledby', 'cvTitle');
+      document.body.appendChild(viewer);
+      viewer.addEventListener('click', e => { if (e.target === viewer || e.target.closest('[data-vclose]')) closeView(); else { const sw = e.target.closest('[data-vkind]'); if (sw) viewCrate(sw.dataset.vkind); } });
+    }
+    const pct = k => { const p = o[k] * 100; return (p < 10 ? p.toFixed(2) : p.toFixed(1)) + '%'; };
+    const tiers = RAR.map((r, k) => {
+      let cards;
+      if (k === SECRET) cards = kind === 'skin' ? MYSTERY('Hidden until pulled') : MYSTERY('+???% wins · ???% back');
+      else if (kind === 'skin') cards = SK.filter(s => s.r === k).map(s => itemHTML({ kind: 'skin', r: k, id: s.id }).replace('<div class="ritem', `<div class="ritem${v.sk.includes(s.id) ? ' owned' : ''}`)).join('');
+      else cards = `<div class="ritem r${k}" style="--rc:${r.c}"><div class="rart charm">${CLOVER}<small>Any game</small></div><b>${r.n} charm</b><span>+${Math.round(CHARM[k].up * 100)}% wins · ${Math.round(CHARM[k].cut * 100)}% back</span><i>${r.n}</i></div>`;
+      const each = kind === 'skin' && k !== SECRET ? ` · ${(o[k] * 100 / SK.filter(s => s.r === k).length).toFixed(o[k] < .1 ? 3 : 2)}% each` : '';
+      return `<section class="cvt r${k}" style="--rc:${r.c}"><h3><i></i>${r.n}<b>${pct(k)}</b><small>${each}</small></h3><div class="cvgrid">${cards}</div></section>`;
+    }).join('');
+    const owned = SK.filter(s => s.r !== SECRET && v.sk.includes(s.id)).length, shown = SK.filter(s => s.r !== SECRET).length;
+    viewer.classList.toggle('charm', kind === 'charm');
+    viewer.innerHTML = `<div class="crbox cvbox">
+      <button class="cvx" data-vclose aria-label="Close">×</button>
+      <h2 id="cvTitle">${kind === 'skin' ? 'Lucky Crate' : 'Charm Crate'}: what's inside</h2>
+      <div class="cvsw"><button data-vkind="skin" aria-pressed="${kind === 'skin'}">Lucky Crate</button><button data-vkind="charm" aria-pressed="${kind === 'charm'}">Charm Crate</button></div>
+      <p class="crsub">${kind === 'skin' ? `One skin per crate, for any of the 7 tables. You own ${owned} of the ${shown} you can see. Duplicates pay ${d.fmt(Math.floor(CRATE_MIN * DUPE_BACK))} chips.` : `One charm per crate. Its game is picked at random from: ${CGAMES.map(g => GNAME[g]).join(', ')}. It lasts ${CHARM_PLAYS} bets there.`}<br>${L ? `Odds include your ${POTS[v.pot.lv - 1].n} (+${L * 100}% luck).` : 'Odds without a luck potion. A potion raises the rarer tiers.'}</p>
+      <div class="cvbody">${tiers}</div>
+      <div class="crbtns"><button class="vsb ghost" data-vclose>Close</button></div></div>`;
+    if (viewer.hidden) { viewBack = document.activeElement; viewer.hidden = false; document.body.classList.add('crlock'); }
+    const x = viewer.querySelector('.cvx'); x && x.focus();
+  }
+  function closeView() { if (!viewer) return; viewer.hidden = true; if (!modal || modal.hidden) document.body.classList.remove('crlock'); if (viewBack && viewBack.isConnected) viewBack.focus(); }
+
   /* ================= pages ================= */
   let page = '', tab = 'all';
   const CRATE_SVG = (a, b, c) => `<svg viewBox="0 0 160 120" aria-hidden="true"><ellipse cx="80" cy="110" rx="56" ry="7" fill="#000" opacity=".35"/><g stroke="#101b16" stroke-width="3" stroke-linejoin="round"><path d="M28 50h104v52a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6z" fill="${a}"/><path d="M22 34a8 8 0 0 1 8-8h100a8 8 0 0 1 8 8v18H22z" fill="${b}"/><path d="M28 64h104M28 84h104" stroke-width="2" opacity=".5"/><path d="M48 26v82M112 26v82" stroke="${c}" stroke-width="7"/><path d="M48 26v82M112 26v82" stroke-width="2" fill="none"/><rect x="68" y="44" width="24" height="26" rx="5" fill="${c}"/></g><circle cx="80" cy="57" r="4" fill="#101b16"/><path d="M80 57v7" stroke="#101b16" stroke-width="3"/><path d="M34 31h40" stroke="#fff" stroke-width="3" opacity=".35" stroke-linecap="round"/></svg>`;
@@ -379,11 +416,11 @@
       <div class="crates">
         <article class="crate">${LUCKY()}
           <div><h2>Lucky Crate</h2><p>One random skin for Chess, Plinko, Crash, Mines, Pool, Wheel or Table Hockey. Already own it? You get ${d.fmt(Math.floor(CRATE_MIN * DUPE_BACK))} chips instead.</p>
-          <ul class="odds">${oddsRow(L)}</ul>${buyBtn('skin', cp)}${v.cr.skin ? `<p class="own">You have ${v.cr.skin} unopened</p>` : ''}</div>
+          <ul class="odds">${oddsRow(L)}</ul>${buyBtn('skin', cp)}<button class="vsb ghost cview-b" data-view="skin">See what's inside</button>${v.cr.skin ? `<p class="own">You have ${v.cr.skin} unopened</p>` : ''}</div>
         </article>
         <article class="crate ch">${CHARMC()}
           <div><h2>Charm Crate</h2><p>A charm for one game. For your next ${CHARM_PLAYS} bets there it adds 10–100% to your winnings and hands back 5–20% of what you lose. Head-to-head matches don't count.</p>
-          <ul class="odds">${oddsRow(L)}</ul>${buyBtn('charm', hp)}${v.cr.charm ? `<p class="own">You have ${v.cr.charm} unopened</p>` : ''}</div>
+          <ul class="odds">${oddsRow(L)}</ul>${buyBtn('charm', hp)}<button class="vsb ghost cview-b" data-view="charm">See what's inside</button>${v.cr.charm ? `<p class="own">You have ${v.cr.charm} unopened</p>` : ''}</div>
         </article>
       </div>
       <p class="note" style="margin-top:10px">Odds shown ${L ? `include your ${POTS[v.pot.lv - 1].n} (+${L * 100}% luck)` : 'without a luck potion'}. Luck counts when you open a crate, not when you buy it.</p>
@@ -395,7 +432,7 @@
   function invHTML(d, v) {
     const L = luck(), owned = SK.filter(s => v.sk.includes(s.id));
     const byR = RAR.map((r, k) => `<li class="r${k}" style="--rc:${r.c}"><i></i>${r.n}<b>${owned.filter(s => s.r === k).length}/${SK.filter(s => s.r === k).length}</b></li>`).join('');
-    const crateCard = (kind, art, name) => `<article class="icrate ${kind === 'charm' ? 'ch' : ''}">${art}<div><h3>${name}</h3><p class="cnt"><b>${v.cr[kind]}</b> unopened</p>${v.cr[kind] ? `<button class="go" data-open="${kind}">Open</button>` : `<a class="vsb ghost" href="#store">Buy in the shop</a>`}</div></article>`;
+    const crateCard = (kind, art, name) => `<article class="icrate ${kind === 'charm' ? 'ch' : ''}">${art}<div><h3>${name}</h3><p class="cnt"><b>${v.cr[kind]}</b> unopened</p><div class="icbtns">${v.cr[kind] ? `<button class="go" data-open="${kind}">Open</button>` : `<a class="vsb ghost" href="#store">Buy in the shop</a>`}<button class="vsb ghost" data-view="${kind}">What's inside</button></div></div></article>`;
     const potCards = POTS.map(P => `<article class="pot ${v.pt[P.lv] ? '' : 'none'}" style="--rc:${P.c}">${POT_SVG(P.c)}<div><h3>${P.n}</h3><p><b>+${P.boost * 100}%</b> luck · ${POT_ROLLS} openings</p><p class="cnt"><b>${v.pt[P.lv]}</b> in stock</p>${v.pt[P.lv] ? `<button class="vsb ok" data-drink="${P.lv}">${v.pot && v.pot.lv === P.lv ? `Drink (+${POT_ROLLS} more)` : 'Drink'}</button>` : `<a class="vsb ghost" href="#store">Buy in the shop</a>`}</div></article>`).join('');
     const charms = CGAMES.filter(g => v.ch[g]).map(g => v.ch[g].map((c, i) => `<li style="--rc:${RAR[c.r].c}">${CLOVER}<span><b>${GNAME[g]}</b> ${RAR[c.r].n} · +${Math.round(CHARM[c.r].up * 100)}% wins · ${Math.round(CHARM[c.r].cut * 100)}% back</span><em>${i ? 'Queued · ' : 'Active · '}${c.left}/${CHARM_PLAYS} plays<u style="width:${c.left / CHARM_PLAYS * 100}%"></u></em></li>`).join('')).join('');
     const potBox = v.pot ? (() => { const P = POTS[v.pot.lv - 1]; return `<div class="boost" style="--rc:${P.c}">${POT_SVG(P.c)}<span><b>${P.n}</b> +${P.boost * 100}% luck on crate openings</span><em>${v.pot.left} openings left<u style="width:${Math.min(100, v.pot.left / POT_ROLLS * 100)}%"></u></em></div>`; })() : '';
@@ -433,7 +470,7 @@
   }
   document.addEventListener('click', e => {
     if (!page) return;
-    const t = e.target.closest('[data-buy],[data-buypot],[data-open],[data-drink],[data-eq],[data-tab]'); if (!t) return;
+    const t = e.target.closest('[data-buy],[data-buypot],[data-open],[data-drink],[data-eq],[data-tab],[data-view]'); if (!t) return;
     const host = page === 'store' ? $('storeV') : $('invV'); if (!host || !host.contains(t)) return;
     if (t.dataset.buy) buyCrate(t.dataset.buy);
     else if (t.dataset.buypot) buyPot(Number(t.dataset.buypot));
@@ -441,8 +478,9 @@
     else if (t.dataset.drink) drink(Number(t.dataset.drink));
     else if (t.dataset.eq !== undefined) equip(t.dataset.eq);
     else if (t.dataset.tab) { tab = t.dataset.tab; refresh(); }
+    else if (t.dataset.view) viewCrate(t.dataset.view);
   });
-  function show(v) { page = v === 'store' || v === 'inventory' ? v : ''; if (!page && modal && !modal.hidden && !busy) closeModal(); refresh(); }
+  function show(v) { page = v === 'store' || v === 'inventory' ? v : ''; if (!page) closeView(); if (!page && modal && !modal.hidden && !busy) closeModal(); refresh(); }
   function bal() { if (!busy) refresh(); else badge(); pill(); }
 
   window.SHOP = { sk, charm, pill, show, bal, badge, gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, _odds: odds, _inv: inv, _item: itemHTML };
