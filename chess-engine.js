@@ -212,7 +212,7 @@
     return ms.sort((a, b) => b.o - a.o);
   }
   function think(s, level) {
-    const L = { easy: { d: 1, noise: 70, rnd: .22, t: 400 }, mid: { d: 2, noise: 18, rnd: 0, t: 900 }, hard: { d: 4, noise: 0, rnd: 0, t: 1600 } }[level] || { d: 2, noise: 18, rnd: 0, t: 900 };
+    const L = { easy: { d: 1, noise: 70, rnd: .22, t: 400 }, mid: { d: 1, noise: 40, rnd: .06, slip: .22, slipMax: 220, t: 600 }, hard: { d: 4, noise: 0, rnd: 0, t: 1600 } }[level] || { d: 2, noise: 18, rnd: 0, t: 900 };
     const root = order(legal(s));
     if (!root.length) return null;
     if (L.rnd && Math.random() < L.rnd) return root[Math.floor(Math.random() * root.length)];
@@ -242,7 +242,7 @@
       }
       return alpha;
     }
-    let best = root[0];
+    let best = root[0], last = null;
     for (let d = 1; d <= L.d && !stop; d++) {
       try {
         let bestV = -Infinity, bm = null; const scored = [];
@@ -256,10 +256,15 @@
           if (v > bestV) { bestV = v; bm = m; }
         }
         best = bm;
-        scored.sort((a, b) => b[0] - a[0]);
+        scored.sort((a, b) => b[0] - a[0]); last = scored;
         root.length = 0; for (const x of scored) root.push(x[1]);
         if (bestV > MATE - 100) break;
       } catch (e) { if (e === STOP) stop = true; else throw e; }
+    }
+    // Medium sometimes plays a slightly worse move (never one far worse than the best)
+    if (L.slip && last && last.length > 1 && last[0][0] < MATE - 100 && Math.random() < L.slip) {
+      const ok = last.slice(1, 4).filter(x => x[0] >= last[0][0] - L.slipMax);
+      if (ok.length) best = ok[Math.floor(Math.random() * ok.length)][1];
     }
     return best;
   }

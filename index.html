@@ -243,7 +243,7 @@ body.shopmode .top,body.shopmode .sfoot,body.shopmode .main>footer{display:none}
 #cmsg{margin-top:18px}
 .lfoot{display:none;flex-direction:column;align-items:center;gap:16px;text-align:center;margin:10px max(3vw,16px) 0;padding:38px 16px 30px;border-top:1px solid rgba(61,255,162,.22);position:relative;z-index:1}
 body.shopmode .lfoot{display:flex}
-body.shopmode:not(.cunlock) #tabs a[data-v=games],body.shopmode:not(.cunlock) #tabs a[data-v=store],body.shopmode:not(.cunlock) #tabs a[data-v=inventory]{display:none}
+body.shopmode:not(.cunlock) #tabs a[data-v=games],body.shopmode:not(.cunlock) #tabs a[data-v=store],body.shopmode:not(.cunlock) #tabs a[data-v=inventory],body.shopmode:not(.cunlock) #tabs a[data-v=profile]{display:none}
 .lfoot .cfl{display:none}body.cunlock .lfoot .cfl{display:inline}
 #heroImg{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 body.unlock .hfig{animation:unlock .7s ease}
@@ -483,6 +483,33 @@ svg.pv{width:80px;height:60px}
 .invb b[hidden]{display:none}
 .invb.boost{box-shadow:0 0 0 2px #3dffa2,0 0 18px #3dffa2}
 @media(max-width:600px){.invb span{display:none}.invb{padding:5px 8px}}
+.pfb{background:linear-gradient(135deg,#c6f42d,#3dffa2);box-shadow:0 0 16px rgba(61,255,162,.3)}
+.pfl{all:unset;cursor:pointer;border-radius:4px}.pfl:hover{text-decoration:underline;text-decoration-color:#3dffa2;text-underline-offset:3px;color:#d8f54a}.pfl:focus-visible{outline:2px solid #3dffa2;outline-offset:2px}
+.pfhead{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:18px 24px;padding:22px 24px;border-radius:22px;border:2px solid color-mix(in srgb,var(--rc) 75%,#000);background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--rc) 22%,transparent),transparent 60%),linear-gradient(180deg,#183127,#0f1c16);box-shadow:0 0 30px color-mix(in srgb,var(--rc) 22%,transparent),inset 0 1px 0 rgba(255,255,255,.06)}
+.pfav{flex:none;width:96px;height:96px;border-radius:50%;padding:4px;background:conic-gradient(from 0deg,var(--rc),#3dffa2,#ffd84d,var(--rc));animation:pfspin 6s linear infinite;box-shadow:0 0 26px color-mix(in srgb,var(--rc) 55%,transparent)}
+.pfav span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#24503b,#0b1611 75%);font:italic 800 44px "Playfair Display",Georgia,serif;color:#f8f3e6;animation:pfspin 6s linear infinite reverse}
+@keyframes pfspin{to{transform:rotate(360deg)}}
+.pfid{flex:1 1 260px;min-width:0}
+.pfid h1{font:italic 800 clamp(30px,4.2vw,46px) "Playfair Display",Georgia,serif;margin:0;overflow-wrap:anywhere}
+.pfid p{color:var(--mut);margin:4px 0 10px}
+.pftags{display:flex;flex-wrap:wrap;gap:8px}
+.pftags span{padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:rgba(0,0,0,.25);font-size:13px;color:var(--mut)}
+.pftags span b{color:var(--ink)}.pftags span[style]{border-color:var(--rc)}.pftags span[style] b{color:var(--rc)}
+.pfback{position:absolute;top:14px;right:14px}
+.pfshow{display:flex;flex-wrap:wrap;gap:12px}
+.pfshow .ritem{position:relative;width:150px}
+.pfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.pft{display:grid;align-content:start;gap:2px;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:linear-gradient(180deg,#1a2f25,#11201a)}
+.pft small{color:var(--mut);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.pft b{font:700 24px Rubik,sans-serif;overflow-wrap:anywhere}
+.pft span{font-size:12px;color:var(--mut)}
+.pft.pos{border-color:rgba(61,255,162,.45)}.pft.pos b{color:#3dffa2}
+.pft.neg{border-color:rgba(255,77,109,.45)}.pft.neg b{color:#ff6b86}
+.pfnote{margin-top:12px}
+@media(max-width:600px){.pfhead{padding:18px 16px}.pfav{width:72px;height:72px}.pfav span{font-size:32px}.pfback{position:static}.pfshow{display:grid;grid-template-columns:repeat(2,1fr)}.pfshow .ritem{width:auto}.pfgrid{grid-template-columns:repeat(2,1fr)}.pft b{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.pfav,.pfav span{animation:none}}
+@media(max-width:900px){#tabs a[data-v=profile]{display:none}}
+
 .shopban.invban{background:linear-gradient(120deg,#203d30,#3a2f12) padding-box,linear-gradient(120deg,#ffd84d,#c6f42d 50%,#3dffa2) border-box}
 .shstat a.invlink{display:grid;padding:10px 16px;border-radius:14px;border:2px solid #ffd84d;background:linear-gradient(135deg,rgba(255,216,77,.16),rgba(198,244,45,.1));min-width:120px;text-decoration:none;color:var(--ink);box-shadow:0 0 16px rgba(255,216,77,.2)}
 .shstat a.invlink b{color:#ffd84d}
@@ -730,6 +757,7 @@ kbd{font:700 13px Rubik,sans-serif;background:var(--p1);border:1px solid var(--l
     <a href="#games" data-v="games"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="url(#lgrn)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M7 4.5h10l4 4.8-9 10.7L3 9.3z"/><path d="M3 9.3h18M9.6 4.5 8.2 9.3 12 20l3.8-10.7-1.4-4.8"/></svg>Casino</a>
     <a href="#store" data-v="store"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="url(#lgrn)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 9.5h17v9.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M2.5 6.5a1.5 1.5 0 0 1 1.5-1.5h16a1.5 1.5 0 0 1 1.5 1.5v3h-19z"/><path d="M8 5v15.5M16 5v15.5"/><rect x="10.3" y="8" width="3.4" height="4" rx=".8"/></svg><span class="lg">Casino Shop</span><span class="sml">Crates</span></a>
     <a href="#inventory" data-v="inventory"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="url(#lgrn)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M7 8V6.5a5 5 0 0 1 10 0V8"/><path d="M4.5 10a2.5 2.5 0 0 1 2.5-2.5h10a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 19z"/><path d="M8 13.5h8v4H8z"/></svg><span class="lg">Inventory</span><span class="sml">Bag</span></a>
+    <a href="#profile" data-v="profile"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="url(#lgrn)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.8-4 3.8-6.2 7.5-6.2s6.7 2.2 7.5 6.2"/><path d="m17.6 3.2.6 1.3 1.4.2-1 1 .2 1.4-1.2-.7-1.3.7.3-1.4-1-1 1.4-.2z"/></svg><span class="lg">Profile</span><span class="sml">Me</span></a>
   </nav>
   <div class="sfoot">Play chips only. No real money, nothing to buy.<span id="admHint" hidden> Press <kbd>`</kbd> or tap the logo five times for the admin console.</span></div>
 </aside>
@@ -753,6 +781,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 <header class="top">
   <button class="who" id="who" type="button" hidden aria-label="Change your username"></button>
   <span class="badge" id="admBadge" hidden>Lucky mode</span>
+  <a class="invb pfb" id="pfB" href="#profile" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="10" fill="#c6f42d"/><circle cx="12" cy="10" r="3.4" fill="#ffd84d"/><path d="M6.2 18.6c1.2-2.6 3.3-3.9 5.8-3.9s4.6 1.3 5.8 3.9"/></svg><span>Profile</span></a>
   <a class="invb" id="invB" href="#inventory" aria-label="Inventory"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7 8V6.5a5 5 0 0 1 10 0V8"/><path d="M4.5 10a2.5 2.5 0 0 1 2.5-2.5h10a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 19z" fill="#ffd84d"/><path d="M8 13.5h8v4H8z" fill="#c6f42d"/><path d="M12 13.5v1.5"/></svg><span>Inventory</span><b id="invN" hidden>0</b></a>
   <div class="bal" id="balBox"><svg width="24" height="24" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13.5" fill="#ffd84d" stroke="#101b16" stroke-width="2.2"/><circle cx="15" cy="15" r="9" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="4 3.1"/><circle cx="15" cy="15" r="5.5" fill="#ffffff" stroke="#101b16" stroke-width="1.8"/><circle cx="15" cy="15" r="2.6" fill="#ffd84d"/></svg><span class="num" id="bal">1,000</span><span>chips</span><button class="refill" id="refill" hidden>Refill</button></div>
 </header>
@@ -918,6 +947,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 
 <section class="view" id="storeV" hidden><div id="storeRoot" class="store"></div></section>
 <section class="view" id="invV" hidden><div id="invRoot" class="store"></div></section>
+<section class="view" id="profV" hidden><div id="profRoot" class="store prof"></div></section>
 
 <section class="view" id="playV" hidden>
   <div class="playhead"><a class="back" href="#games">← Casino</a><a class="back shopb" href="#store" aria-label="Casino Shop"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 9.5h17v9.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M2.5 6.5a1.5 1.5 0 0 1 1.5-1.5h16a1.5 1.5 0 0 1 1.5 1.5v3h-19z"/><path d="M8 5v15.5M16 5v15.5"/><rect x="10.3" y="8" width="3.4" height="4" rx=".8"/></svg><span>Shop</span></a><a class="back shopb" href="#inventory" aria-label="Inventory"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7 8V6.5a5 5 0 0 1 10 0V8"/><path d="M4.5 10a2.5 2.5 0 0 1 2.5-2.5h10a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 19z" fill="#ffd84d"/><path d="M8 13.5h8v4H8z" fill="#c6f42d"/><path d="M12 13.5v1.5"/></svg><span>Bag</span></a><nav class="switch" aria-label="Switch game"><a href="#plinko" data-v="plinko"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#faf7ee" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="4" r="2"/><circle cx="7.5" cy="10" r="2"/><circle cx="16.5" cy="10" r="2"/><circle cx="3.5" cy="16" r="2"/><circle cx="20.5" cy="16" r="2"/></g><circle cx="12" cy="16.5" r="4" fill="#f08e4c" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="6" y="21" width="12" height="2" rx="1" fill="#ffd84d"/></svg>Plinko</a><a href="#crash" data-v="crash"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12.5 11.5) rotate(-45) scale(1.25)" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M-7 -2.5 L-12 0 L-7 2.5Z" fill="#ffd84d"/><path d="M-4 -3 L-8 -7 L-1 -3.5Z M-4 3 L-8 7 L-1 3.5Z" fill="#f08e4c"/><ellipse rx="8" ry="4" fill="#fdfbf6"/><path d="M4 -3.3 Q10 0 4 3.3Z" fill="#f08e4c"/><circle cx="-.5" cy="0" r="1.8" fill="#c6f42d"/></g></svg>Crash</a><a href="#mines" data-v="mines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 7.5 3.5h9L21 9l-9 12z" fill="#c6f42d" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 9h18M7.5 3.5 6.5 9 12 21l5.5-12-1-5.5" fill="none" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Mines</a><a href="#pool" data-v="pool"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#1d3128" stroke="#a3cdb9" stroke-width="1.6"/><circle cx="12" cy="11" r="4.4" fill="#ffffff"/><text x="12" y="13.2" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="6.5" fill="#101b16">8</text><ellipse cx="8" cy="6.5" rx="2" ry="1.2" fill="#ffffff" opacity=".6"/></svg>Pool</a><a href="#dice" data-v="dice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#fdfbf6" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><g fill="#f08e4c"><circle cx="8" cy="8" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="16" cy="16" r="1.9"/></g></svg>Dice</a><a href="#wheel" data-v="wheel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="9.5" fill="#ffd84d" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 13V4.5A8.5 8.5 0 0 1 20.5 13z" fill="#f08e4c" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 13H3.5A8.5 8.5 0 0 1 12 4.5z" fill="#c6f42d" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 13v8.5A8.5 8.5 0 0 1 3.5 13z" fill="#3dffa2" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 1.5h6L12 6z" fill="#f08e4c" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Wheel</a><a href="#hockey" data-v="hockey"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="9" cy="11" r="7.5" fill="#c6f42d"/><circle cx="9" cy="11" r="4.2" fill="#a2cc19"/><circle cx="9" cy="10.5" r="2.2" fill="#e5fa9f"/><circle cx="18.5" cy="18" r="4" fill="#ffd84d"/><path d="M12 21.5h-3M13 18.5h-2.5" stroke="#f08e4c"/></g></svg>Table Hockey</a><a href="#chess" data-v="chess"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 21.5h12l-1-3H7z" fill="#c6f42d"/><path d="M8.2 18.5c.5-2.6 1.3-4.4 2.3-5.6-1.8-.3-3.1-1.2-3.4-2.6-.3-1.6.9-3.6 3.6-5.6l.4-2.2 1.6 1.7c3.3.6 5.5 3.3 5.4 7.4l-.3 6.9z" fill="#faf7ee"/></g><circle cx="11.7" cy="7.4" r=".9" fill="#101b16"/></svg>Chess</a></nav></div>
@@ -1103,7 +1133,7 @@ function readBet(){
   return v;
 }
 function take(b){S.bal-=b;S.wag+=b;S.rounds++;open++;S.g=S.g||{};if(GN[view]){const o=S.g[view]||(S.g[view]={bets:0,wag:0,won:0});o.bets++;o.wag+=b;}save();balUI('down');}
-function pay(b,m,g,pvp){open=Math.max(0,open-1);let w=Math.floor(b*m*100)/100;const cx=g&&!pvp&&GN[g]?SHOP.charm(g,b,w):null;if(cx){w=cx.w;if(cx.extra>0)ctoast(w>b?`Charm bonus +${fmt(cx.extra)} chips`:`Charm saved ${fmt(cx.extra)} chips`,SHOP.RAR[cx.r].c);}S.bal+=w;S.won+=w;if(g&&GN[g]){S.g=S.g||{};const o=S.g[g]||(S.g[g]={bets:0,wag:0,won:0});o.won+=w;}if(w>0&&m>S.best)S.best=m;save();balUI(w>b?'up':w<b?'down':'');
+function pay(b,m,g,pvp){open=Math.max(0,open-1);let w=Math.floor(b*m*100)/100;const cx=g&&!pvp&&GN[g]?SHOP.charm(g,b,w):null;if(cx){w=cx.w;if(cx.extra>0)ctoast(w>b?`Charm bonus +${fmt(cx.extra)} chips`:`Charm saved ${fmt(cx.extra)} chips`,SHOP.RAR[cx.r].c);}S.bal+=w;S.won+=w;{const df=Math.round((w-b)*100)/100;if(df>0){S.wins=(S.wins||0)+1;S.earned=(S.earned||0)+df;if(df>(S.bigw||0))S.bigw=df;}else if(df<0){S.losses=(S.losses||0)+1;S.lost=(S.lost||0)-df;}}if(g&&GN[g]){S.g=S.g||{};const o=S.g[g]||(S.g[g]={bets:0,wag:0,won:0});o.won+=w;}if(w>0&&m>S.best)S.best=m;save();balUI(w>b?'up':w<b?'down':'');
   if(m>=5&&w>0)bigWin(m,w);else if(w>b){const r=$('balBox').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,22,['#ffd84d','#ffffff'],'spark',170);}
   if(g)announce(g,b,w,m);
   return w;}
@@ -1590,7 +1620,7 @@ async function loadWallet(){
   wDoc=DB.doc('data/users/'+ME+'/wallet');
   try{const snap=await wDoc.get();
     if(snap.exists){const d=snap.data(),num=v=>Number(v)||0;
-      if(!open){if(okUN(d.un)&&!UN){setUN(d.un,true);$('unm').hidden=true;}Object.assign(S,{bal:num(d.bal),wag:num(d.wag),won:num(d.won),rounds:num(d.rounds),best:num(d.best),cheat:!!d.cheat,gn:num(d.gn),g:(d.g&&typeof d.g==='object')?d.g:{},inv:(d.inv&&typeof d.inv==='object')?d.inv:(S.inv||{}),spent:num(d.spent)||num(S.spent)});
+      if(!open){if(okUN(d.un)&&!UN){setUN(d.un,true);$('unm').hidden=true;}Object.assign(S,{bal:num(d.bal),wag:num(d.wag),won:num(d.won),rounds:num(d.rounds),best:num(d.best),cheat:!!d.cheat,gn:num(d.gn),g:(d.g&&typeof d.g==='object')?d.g:{},inv:(d.inv&&typeof d.inv==='object')?d.inv:(S.inv||{}),spent:num(d.spent)||num(S.spent),wins:num(d.wins),losses:num(d.losses),earned:num(d.earned),lost:num(d.lost),bigw:num(d.bigw)});
         try{localStorage.setItem('lucky-chips',JSON.stringify(S));}catch(e){}shownBal=S.bal;$('bal').textContent=fmt(S.bal);balUI();}
       synced=true;dirty=!!open;applyGrants();}
     else if(!(snap.metadata&&snap.metadata.fromCache)){synced=true;dirty=true;applyGrants();flush();}
@@ -1604,8 +1634,8 @@ async function pubName(){if(!DB||!ME||!UN||UN===pubUN||pubBusy)return;pubBusy=tr
 async function flush(){
   pubName();
   if(!synced||!dirty||writing||!DB||!ME)return;writing=true;dirty=false;
-  try{await wDoc.set({bal:S.bal,wag:S.wag,won:S.won,rounds:S.rounds,best:S.best,cheat:!!S.cheat,g:S.g||{},gn:S.gn||0,inv:S.inv||{},spent:S.spent||0,un:UN||'',ts:Date.now()});}catch(e){}
-  if(S.rounds>0&&canPost!==false){try{await DB.doc('board/'+ME).set({uid:ME,un:UN||'',net:Math.round((S.won-S.wag)*100)/100,best:S.best,rounds:S.rounds,admin:!!S.cheat,ts:Date.now()});}catch(e){canPost=false;chatRO();}}
+  try{await wDoc.set({bal:S.bal,wag:S.wag,won:S.won,rounds:S.rounds,best:S.best,cheat:!!S.cheat,g:S.g||{},gn:S.gn||0,inv:S.inv||{},spent:S.spent||0,wins:S.wins||0,losses:S.losses||0,earned:S.earned||0,lost:S.lost||0,bigw:S.bigw||0,un:UN||'',ts:Date.now()});}catch(e){}
+  if(S.rounds>0&&canPost!==false){try{await DB.doc('board/'+ME).set({uid:ME,un:UN||'',net:Math.round((S.won-S.wag)*100)/100,best:S.best,rounds:S.rounds,admin:!!S.cheat,pf:SHOP.pubProf(),ts:Date.now()});}catch(e){canPost=false;chatRO();}}
   writing=false;
 }
 setInterval(flush,3000);addEventListener('pagehide',flush);
@@ -1613,10 +1643,12 @@ function subBoard(){
   const t=setTimeout(()=>{$('lbRows').innerHTML='<p class="note">The leaderboard is taking a while to load.</p>';},10000);
   try{DB.collection('board').orderBy('net','desc').limit(25).onSnapshot(async q=>{clearTimeout(t);const rows=q.docs.map(d=>{const v=d.data();return{...v,uid:v.uid||d.id};});boardRows=rows;await nameOf(rows.map(r=>r.uid));renderBoard(rows);},()=>{clearTimeout(t);$('lbRows').innerHTML='<p class="note">Could not load the leaderboard.</p>';});}catch(e){clearTimeout(t);}
 }
+$('lbRows').addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(!b)return;const r=boardRows.find(x=>x.uid===b.dataset.prof);if(!r)return;
+  SHOP.setProf(r.uid===ME?null:{...r,un:nm(r.uid,r.un)});if(location.hash==='#profile')show('profile');else location.hash='#profile';});
 function renderBoard(rows){
   if(!rows.length){$('lbRows').innerHTML='<p class="note">Nobody is on the board yet. Place a bet to take the top spot.</p>';return;}
   const top=Math.max(1,...rows.map(r=>Math.abs(Number(r.net)||0)));
-  $('lbRows').innerHTML=rows.map((r,i)=>{const n=Number(r.net)||0;return `<div class="lrow${r.uid===ME?' me':''}"><span class="rk">${i+1}</span><span class="nm">${esc(nm(r.uid,r.un))}${r.admin?'<em>admin</em>':''}</span><span class="bar"><i class="${n<0?'neg':''}" style="width:${Math.abs(n)/top*100}%"></i></span><b class="${n>0?'pos':n<0?'neg':''}">${n>0?'+':''}${esc(fmt(n))}</b><span class="sm">Best hit ${r.best?esc(fx(Number(r.best))):'–'} · ${esc(fmt(Number(r.rounds)||0))} bets</span></div>`;}).join('');
+  $('lbRows').innerHTML=rows.map((r,i)=>{const n=Number(r.net)||0;return `<div class="lrow${r.uid===ME?' me':''}"><span class="rk">${i+1}</span><span class="nm"><button type="button" class="pfl" data-prof="${esc(r.uid)}" title="View profile">${esc(nm(r.uid,r.un))}</button>${r.admin?'<em>admin</em>':''}</span><span class="bar"><i class="${n<0?'neg':''}" style="width:${Math.abs(n)/top*100}%"></i></span><b class="${n>0?'pos':n<0?'neg':''}">${n>0?'+':''}${esc(fmt(n))}</b><span class="sm">Best hit ${r.best?esc(fx(Number(r.best))):'–'} · ${esc(fmt(Number(r.rounds)||0))} bets</span></div>`;}).join('');
 }
 let chatUnsub=null,chatGame=null;
 function subChat(g){
@@ -1684,6 +1716,15 @@ function hMove(m,tx,ty,sp,x0,x1,dt){const y0=HR.rail+HR.pad,y1=HK.H-HR.rail-HR.p
   tx=Math.max(x0,Math.min(x1,tx));ty=Math.max(y0,Math.min(y1,ty));
   let dx=tx-m.x,dy=ty-m.y;const d=Math.hypot(dx,dy),mx=sp*dt;if(d>mx){dx*=mx/d;dy*=mx/d;}
   m.vx=dt>0?dx/dt:0;m.vy=dt>0?dy/dt:0;m.x+=dx;m.y+=dy;}
+function hMoveP(dt,kx,ky){const m=HK.p,x0=HR.rail+HR.pad,x1=HK.W/2-HR.pad,y0=HR.rail+HR.pad,y1=HK.H-HR.rail-HR.pad;if(!(dt>0))return;
+  let dvx,dvy;const key=kx||ky;
+  if(key){HK.kt=(HK.kt||0)+dt;const l=Math.hypot(kx,ky),sp=300+280*Math.min(1,HK.kt/.45);dvx=kx/l*sp;dvy=ky/l*sp;HK.tx=m.x+m.vx/7;HK.ty=m.y+m.vy/7;}
+  else{HK.kt=0;const tx=Math.max(x0,Math.min(x1,HK.tx)),ty=Math.max(y0,Math.min(y1,HK.ty));dvx=(tx-m.x)*7;dvy=(ty-m.y)*7;
+    const s=Math.hypot(dvx,dvy);if(s>950){dvx*=950/s;dvy*=950/s;}}
+  const a=1-Math.exp(-(key?9:28)*dt);m.vx+=(dvx-m.vx)*a;m.vy+=(dvy-m.vy)*a;
+  m.x+=m.vx*dt;m.y+=m.vy*dt;
+  if(m.x<x0){m.x=x0;m.vx=Math.max(0,m.vx);}if(m.x>x1){m.x=x1;m.vx=Math.min(0,m.vx);}
+  if(m.y<y0){m.y=y0;m.vy=Math.max(0,m.vy);}if(m.y>y1){m.y=y1;m.vy=Math.min(0,m.vy);}}
 function hHit(m){const b=HK.puck,R=HR.puck+HR.pad;let dx=b.x-m.x,dy=b.y-m.y,d=Math.hypot(dx,dy);if(d>=R)return;
   if(d<.01){dx=m===HK.p?1:-1;dy=0;d=1;}const nx=dx/d,ny=dy/d;b.x=m.x+nx*R;b.y=m.y+ny*R;
   const rv=(b.vx-m.vx)*nx+(b.vy-m.vy)*ny;if(rv<0){b.vx-=1.9*rv*nx;b.vy-=1.9*rv*ny;
@@ -1708,11 +1749,10 @@ function hUpdate(dt){
   if((view!=='hockey'&&!mpH)||HK.state!=='play')return;
   const W=HK.W,H=HK.H,b=HK.puck,R=HR.rail,pr=HR.puck,gh=HR.goal/2;
   let kx=0,ky=0;for(const k in HK.keys){kx+=HKEYS[k][0];ky+=HKEYS[k][1];}
-  if(kx||ky){const l=Math.hypot(kx,ky);HK.tx=HK.p.x+kx/l*40;HK.ty=HK.p.y+ky/l*40;}
-  if(mpH&&!MP.host){hMove(HK.p,HK.tx,HK.ty,kx||ky?700:1500,R+HR.pad,W/2-HR.pad,dt);return;}
-  if(HK.pause>0){HK.pause-=dt;if(mpH)hMove(HK.c,HK.ct.x,HK.ct.y,1500,W/2+HR.pad,W-R-HR.pad,dt);hMove(HK.p,HK.tx,HK.ty,1500,R+HR.pad,W/2-HR.pad,dt);if(HK.pause<=0)HK.banner='';return;}
+  if(mpH&&!MP.host){hMoveP(dt,kx,ky);return;}
+  if(HK.pause>0){HK.pause-=dt;if(mpH)hMove(HK.c,HK.ct.x,HK.ct.y,1500,W/2+HR.pad,W-R-HR.pad,dt);hMoveP(dt,kx,ky);if(HK.pause<=0)HK.banner='';return;}
   const D=HD[HK.diff];if(!mpH){HK.react-=dt;if(HK.react<=0){HK.react=D.re;hCpuAim();}}
-  hMove(HK.p,HK.tx,HK.ty,kx||ky?700:1500,R+HR.pad,W/2-HR.pad,dt);
+  hMoveP(dt,kx,ky);
   hMove(HK.c,HK.ct.x,HK.ct.y,mpH?1500:A.lucky?60:D.sp,W/2+HR.pad,W-R-HR.pad,dt);
   const n=4,h=dt/n;
   for(let i=0;i<n;i++){
@@ -1989,12 +2029,12 @@ const V={
 let view='plinko';
 function show(v){
   let toStats=false;if(v==='stats'){v='games';toStats=true;}
-  if((v==='games'||v==='store'||v==='inventory'||V[v])&&!casinoOpen){v='home';toStats=false;history.replaceState(null,'',location.pathname+location.search+'#home');}
-  if(!['home','shop','club','account','games','store','inventory'].includes(v)&&!V[v])v='home';
+  if((v==='games'||v==='store'||v==='inventory'||v==='profile'||V[v])&&!casinoOpen){v='home';toStats=false;history.replaceState(null,'',location.pathname+location.search+'#home');}
+  if(!['home','shop','club','account','games','store','inventory','profile'].includes(v)&&!V[v])v='home';
   const pg=V[v]?'play':v;
   const shopish=SITEV.includes(v);if(v==='account')acctUI();if(shopish)$('unm').hidden=true;document.body.classList.toggle('shopmode',shopish);if(shopish)shopArt();document.body.classList.toggle('homebg',v==='home');if(v==='home')ytBanner();
   else if(unReady)unCheck(v);
-  const pgId={inventory:'inv'};['home','shop','club','account','games','store','inventory','play'].forEach(k=>{$((pgId[k]||k)+'V').hidden=k!==pg;});SHOP.show(v);
+  const pgId={inventory:'inv',profile:'prof'};['home','shop','club','account','games','store','inventory','profile','play'].forEach(k=>{$((pgId[k]||k)+'V').hidden=k!==pg;});SHOP.show(v);
   document.querySelectorAll('#tabs a,.switch a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   if(view!==v)scrollTo(0,0);
   if(pg!=='play'){view=v;say('');if(v==='games')statsUI();if(toStats)setTimeout(()=>$('statsBox').scrollIntoView({behavior:'smooth'}),50);return;}
@@ -2052,6 +2092,7 @@ $('reset').onclick=e=>{const b=e.currentTarget;if(!ADMIN)return;
   if(!armed){b.textContent='Tap again to wipe your balance and stats';armed=setTimeout(()=>{armed=null;b.textContent='Start over with 1,000 chips';},3000);return;}
   clearTimeout(armed);armed=null;b.textContent='Start over with 1,000 chips';S={...fresh(),gn:S.gn||0};save();balUI();say('Fresh start: 1,000 chips.','w');};
 addEventListener('keydown',e=>{if(e.key===' '&&document.activeElement===document.body){e.preventDefault();$('go').click();}});
+document.addEventListener('click',e=>{if(e.target.closest('a[href="#profile"]')){SHOP.setProf(null);if(location.hash==='#profile')show('profile');}});
 addEventListener('hashchange',()=>{show(location.hash.slice(1));lobbyPresence();});
 
 

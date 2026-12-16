@@ -479,11 +479,56 @@
       <div class="ltabs"><button data-tab="all" aria-pressed="${tab === 'all'}">All owned <small>${owned.length}</small></button>${GAMES.map(g => `<button data-tab="${g}" aria-pressed="${g === tab}">${GNAME[g]} <small>${SK.filter(s => s.g === g && v.sk.includes(s.id)).length}/${SK.filter(s => s.g === g).length}</small></button>`).join('')}</div>
       <div class="locker">${classic}${list.map(card).join('') || (tab === 'all' ? '<p class="note">No skins yet. Open a Lucky Crate to get your first one.</p>' : '')}</div>`;
   }
+  /* ================= profile ================= */
+  let profOther = null; // another player's board row, or null for your own profile
+  function setProf(row) { profOther = row || null; }
+  function rarest(ids, n) { return ids.filter(id => BYID[id]).map(id => BYID[id]).sort((a, b) => b.r - a.r || GAMES.indexOf(a.g) - GAMES.indexOf(b.g)).slice(0, n); }
+  // compact public profile, published on the leaderboard doc
+  function pubProf() {
+    const d = D(); if (!d) return null; const S = d.S, v = inv(), n = x => Math.round((Number(x) || 0) * 100) / 100;
+    return { w: Math.floor(Number(S.wins) || 0), l: Math.floor(Number(S.losses) || 0), e: n(S.earned), lo: n(S.lost), bw: n(S.bigw), c: v.st.skin + v.st.charm, b: v.st.best, n: v.sk.length, sk: rarest(v.sk, 6).map(s => s.id) };
+  }
+  function profHTML(d) {
+    const me = !profOther, num = x => Number(x) || 0;
+    let p, un, net, rounds, bestX, wag;
+    if (me) { const S = d.S; p = pubProf(); un = d.UN || 'You'; net = num(S.won) - num(S.wag); rounds = num(S.rounds); bestX = num(S.best); wag = num(S.wag); }
+    else { const r = profOther, q = (r.pf && typeof r.pf === 'object') ? r.pf : {}; un = r.un || 'Player'; net = num(r.net); rounds = num(r.rounds); bestX = num(r.best); wag = null;
+      p = { w: num(q.w), l: num(q.l), e: num(q.e), lo: num(q.lo), bw: num(q.bw), c: num(q.c), b: Number.isInteger(q.b) ? Math.max(-1, Math.min(RAR.length - 1, q.b)) : -1, n: num(q.n), sk: Array.isArray(q.sk) ? q.sk.filter(id => typeof id === 'string' && BYID[id]).slice(0, 6) : [], none: !r.pf }; }
+    const show = rarest(p.sk, 6), rc = p.b >= 0 ? RAR[p.b].c : '#8fb3a2', games = p.w + p.l, wr = games ? Math.round(p.w / games * 100) : null;
+    const tile = (k, v, cls, sub) => `<div class="pft ${cls || ''}"><small>${k}</small><b>${v}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
+    const ini = d.esc((un.replace(/^@/, '')[0] || '?').toUpperCase());
+    return `
+      <div class="pfhead r${Math.max(0, p.b)}" style="--rc:${rc}">
+        <div class="pfav"><span>${ini}</span></div>
+        <div class="pfid"><h1><em class="neon-t">@${d.esc(un)}</em></h1>
+          <p>${me ? 'Your player profile. Everyone sees your showcase and stats on the leaderboard.' : 'Player profile'}</p>
+          <div class="pftags"><span style="--rc:${rc}">Best pull · <b>${p.b >= 0 ? RAR[p.b].n : 'None yet'}</b></span><span>Skins · <b>${p.n}/${SK.length}</b></span><span>Crates opened · <b>${p.c}</b></span></div></div>
+        ${me ? '' : '<button class="vsb ghost pfback" data-pfme>My profile</button>'}
+      </div>
+      <h2 class="shh">Showcase <small>${me ? 'your rarest skins' : 'rarest skins'}</small></h2>
+      ${show.length ? `<div class="pfshow">${show.map(s => itemHTML({ kind: 'skin', id: s.id, r: s.r })).join('')}</div>` : `<p class="note">${me ? 'No skins yet. <a href="#store">Buy a Lucky Crate</a> and your rarest pulls show up here.' : 'No skins to show yet.'}</p>`}
+      <h2 class="shh">Stats</h2>
+      ${!me && p.none ? '<p class="note">This player has not played since profiles were added, so only their leaderboard numbers are shown.</p>' : ''}
+      <div class="pfgrid">
+        ${tile('Crates opened', d.fmt(p.c).replace(/\.00$/, ''), '')}
+        ${tile('Total earned', '+' + d.fmt(p.e), 'pos', 'chips won on winning bets')}
+        ${tile('Total lost', '−' + d.fmt(p.lo), 'neg', 'chips lost on losing bets')}
+        ${tile('Wins', p.w.toLocaleString(), 'pos')}
+        ${tile('Losses', p.l.toLocaleString(), 'neg')}
+        ${tile('Win rate', wr === null ? '–' : wr + '%', '', games ? `${games.toLocaleString()} decided bets` : '')}
+        ${tile('Net profit', (net > 0 ? '+' : net < 0 ? '−' : '') + d.fmt(Math.abs(net)), net > 0 ? 'pos' : net < 0 ? 'neg' : '', 'all time')}
+        ${tile('Bets placed', rounds.toLocaleString(), '', wag !== null ? `${d.fmt(wag)} chips bet` : '')}
+        ${tile('Biggest win', p.bw ? '+' + d.fmt(p.bw) : '–', p.bw ? 'pos' : '')}
+        ${tile('Best multiplier', bestX ? (Math.round(bestX * 100) / 100) + '×' : '–', '')}
+      </div>
+      <p class="note pfnote">Wins, losses, earned and lost count every bet from December 16, 2026 on. Net profit and bets placed are all time.</p>`;
+  }
   function refresh() {
     badge();
     const d = D(); if (!d || !page) return; const v = inv();
     if (page === 'store') { const r = $('storeRoot'); if (r) r.innerHTML = shopHTML(d, v); }
     if (page === 'inventory') { const r = $('invRoot'); if (r) r.innerHTML = invHTML(d, v); }
+    if (page === 'profile') { const r = $('profRoot'); if (r) r.innerHTML = profHTML(d); }
   }
   function badge() {
     const b = $('invN'); if (!b || !D()) return; const v = inv(), n = v.cr.skin + v.cr.charm;
@@ -492,6 +537,7 @@
   }
   document.addEventListener('click', e => {
     if (!page) return;
+    if (page === 'profile') { if (e.target.closest('#profV [data-pfme]')) { profOther = null; refresh(); scrollTo(0, 0); } return; }
     const t = e.target.closest('[data-buy],[data-buypot],[data-open],[data-drink],[data-eq],[data-tab],[data-view]'); if (!t) return;
     const host = page === 'store' ? $('storeV') : $('invV'); if (!host || !host.contains(t)) return;
     if (t.dataset.buy) buyCrate(t.dataset.buy);
@@ -502,8 +548,8 @@
     else if (t.dataset.tab) { tab = t.dataset.tab; refresh(); }
     else if (t.dataset.view) viewCrate(t.dataset.view);
   });
-  function show(v) { page = v === 'store' || v === 'inventory' ? v : ''; if (!page) closeView(); if (!page && modal && !modal.hidden && !busy) closeModal(); refresh(); }
+  function show(v) { page = v === 'store' || v === 'inventory' || v === 'profile' ? v : ''; if (!page) closeView(); if (!page && modal && !modal.hidden && !busy) closeModal(); refresh(); }
   function bal() { if (!busy) refresh(); else badge(); pill(); }
 
-  window.SHOP = { sk, charm, pill, show, bal, badge, gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, _odds: odds, _inv: inv, _item: itemHTML };
+  window.SHOP = { sk, charm, pill, show, bal, badge, gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, setProf, pubProf, _odds: odds, _inv: inv, _item: itemHTML };
 })();
