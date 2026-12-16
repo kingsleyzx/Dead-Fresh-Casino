@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dead Fresh Carlton Golf Balls</title>
+<title>Dead Fresh Carlton</title>
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://i.ytimg.com">
@@ -34,8 +34,23 @@ button{cursor:pointer}
 #tabs a:hover{color:#ffffff;background:rgba(255,255,255,.05)}
 #tabs a[aria-current=page]{color:#ffffff;background:linear-gradient(90deg,rgba(198,244,45,.22),rgba(65,221,148,.04));box-shadow:inset 0 0 0 1px rgba(198,244,45,.45),0 0 18px rgba(198,244,45,.16)}
 .sfoot{margin-top:auto;font-size:13px;color:var(--mut);padding:14px 10px 4px}
+/* ===== luxury sidebar ===== */
+.side{background:linear-gradient(180deg,rgba(8,18,13,.97),rgba(4,11,7,.97));border-right:1px solid rgba(212,175,95,.22)}
+.logo{font:700 19px/1.12 "Playfair Display",Georgia,serif;gap:12px;padding:8px 6px 20px;text-shadow:none;color:#fff}
+.logo .crest{filter:drop-shadow(0 0 10px rgba(212,175,95,.35))}
+.lname b{display:block;font-weight:700;letter-spacing:.005em}
+.lname small{display:block;margin-top:5px;font:600 10px Rubik,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#d4af5f}
+#tabs{gap:4px}
+#tabs a{font:600 12.5px Rubik,sans-serif;letter-spacing:.17em;text-transform:uppercase;color:#a9c2b4;border:1px solid transparent;transition:color .2s,background .2s,border-color .2s}
+#tabs a:hover{color:#fff;background:rgba(212,175,95,.07)}
+#tabs a svg{width:22px;height:22px}
+#tabs a[aria-current=page]{color:#f7e9b5;background:linear-gradient(90deg,rgba(212,175,95,.17),rgba(212,175,95,.02));border-color:rgba(212,175,95,.5);box-shadow:0 0 24px rgba(212,175,95,.12)}
+.gold-t{background:linear-gradient(90deg,#f7e9b5,#d4af5f 50%,#f7e9b5);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+html{scrollbar-color:#2f5a42 #07110c}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;flex-direction:row;align-items:center;padding:6px 10px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}#tabs{flex-direction:row}#tabs a{white-space:nowrap;flex:none;padding:8px 10px}.lab2,.sfoot{display:none}.logo{padding:4px 8px;flex:none;font-size:18px}}
 @media(max-width:600px){.side{flex-wrap:wrap;overflow-x:visible;gap:2px}.side .logo{flex:1 1 100%}#tabs{flex:1 1 100%;justify-content:space-between}#tabs a{flex:1;justify-content:center;gap:8px}}
+@media(max-width:900px){.lg{display:none}.lname small{display:none}.logo{font-size:17px}}
+@media(max-width:600px){#tabs a{flex-direction:column;gap:3px;padding:6px 2px;font-size:10px;letter-spacing:.12em;min-height:50px}}
 .top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px 14px;padding:10px max(3vw,16px);background:rgba(14,27,21,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .who{font:700 14px Rubik,sans-serif;color:var(--ink);margin-right:auto;background:var(--p2);border:2px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
 .who:hover{border-color:var(--cyan);box-shadow:0 0 12px rgba(198,244,45,.35)}
@@ -152,7 +167,6 @@ body.homebg .vbg{display:block}
 .fcard span{font-weight:700;color:#d8f54a;white-space:nowrap}
 .lband{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;padding:clamp(30px,5vw,64px) 22px;background:radial-gradient(500px 220px at 50% 0%,rgba(61,255,162,.18),transparent 70%),linear-gradient(160deg,#0d1f16,#06100b);box-shadow:0 0 60px rgba(61,255,162,.12)}
 .lband p{margin:0;color:#c9ddd1;max-width:34em}
-.sfine{margin:4px 0 0;text-align:center;font-size:12px;color:#7f9e8d}
 .shop{display:flex;flex-direction:column;gap:22px}
 .shead2{padding:clamp(24px,4vw,48px);background:radial-gradient(520px 300px at 90% 0%,rgba(61,255,162,.16),transparent 70%),linear-gradient(160deg,#0d1f16,#06100b);box-shadow:0 0 50px rgba(61,255,162,.12)}
 .shead2 p.lsub{margin:14px 0 0}
@@ -175,6 +189,70 @@ body.homebg .vbg{display:block}
 .pcard button:hover{box-shadow:0 0 28px rgba(61,255,162,.6)}
 .smsg{min-height:1.5em;margin:0;font-weight:700;color:#3dffa2;text-align:center}
 body.shopmode .top,body.shopmode .sfoot,body.shopmode .main>footer{display:none}
+.lyric{margin:26px 0 0;padding:4px 0 4px 20px;border-left:2px solid #d4af5f}
+.lyric p{margin:0;font:600 italic clamp(19px,1.8vw,24px)/1.4 "Playfair Display",Georgia,serif;color:#f7e9b5}
+.lyric p::before{content:"“";color:#3dffa2;margin-right:2px}.lyric p::after{content:"”";color:#3dffa2;margin-left:2px}
+.lyric cite{display:block;margin-top:10px;font:600 11px Rubik,sans-serif;font-style:normal;letter-spacing:.24em;text-transform:uppercase;color:#8fb3a1}
+.chero{position:relative;overflow:hidden;min-height:clamp(440px,74vh,700px);display:flex;align-items:flex-end;box-shadow:0 0 60px rgba(61,255,162,.12),0 30px 60px -30px #000}
+.chero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kenburns 26s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1.03)}to{transform:scale(1.13) translate(-1.5%,-1%)}}
+.chero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,11,7,.86),rgba(4,11,7,.45) 46%,rgba(4,11,7,0) 78%),linear-gradient(0deg,rgba(4,11,7,.75),transparent 55%)}
+.chcopy{position:relative;z-index:1;padding:clamp(24px,4.4vw,60px);max-width:640px;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+.club h1.ltitle small{font-size:.5em}
+.cfacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:24px;overflow:hidden}
+.cfacts div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 10px;text-align:center}
+.cfacts div+div{border-left:1px solid rgba(212,175,95,.25)}
+.cfacts b{font:700 clamp(32px,3.6vw,46px)/1 "Playfair Display",Georgia,serif}
+.cfacts span{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#a9c2b4}
+.orn{display:flex;align-items:center;gap:16px;color:#d4af5f;font-size:12px;margin:0 auto;width:min(100%,420px)}
+.orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,95,.7),transparent)}
+.crows{display:flex;flex-direction:column;gap:clamp(30px,5vw,70px);scroll-margin-top:20px}
+.crow{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(22px,4vw,60px);align-items:center}
+.crow:nth-child(even) .cimg{order:2}
+.cimg{margin:0;border-radius:26px;overflow:hidden;box-shadow:0 30px 60px -30px #000,0 0 40px rgba(61,255,162,.08)}
+.cimg img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.crow:hover .cimg img{transform:scale(1.05)}
+.ctext .no{display:block;margin-bottom:12px;font:700 italic 15px "Playfair Display",serif;letter-spacing:.06em;color:#d4af5f}
+.ctext p{margin:16px 0 0;font-size:16.5px;line-height:1.8;color:#cfe2d6}
+.cdet{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cdet li{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#eaf3ec}
+.cdet li::before{content:"";width:7px;height:7px;flex:none;transform:rotate(45deg);background:linear-gradient(135deg,#f7e9b5,#d4af5f);box-shadow:0 0 8px rgba(212,175,95,.6)}
+.cwide{position:relative;margin:0;border-radius:30px;overflow:hidden}
+.cwide img{display:block;width:100%;height:auto;aspect-ratio:21/9;object-fit:cover}
+.cwide::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(4,11,7,.8),rgba(4,11,7,0) 60%)}
+.cwide figcaption{position:absolute;left:0;bottom:0;z-index:1;padding:clamp(20px,4vw,48px);max-width:620px}
+.cwide figcaption p{margin:0;font:600 italic clamp(20px,2.4vw,30px)/1.35 "Playfair Display",Georgia,serif;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.thead{text-align:center;display:flex;flex-direction:column;align-items:center;margin-bottom:26px}
+.thead .lkick::after{content:"";width:36px;height:2px;flex:none;background:linear-gradient(90deg,#3dffa2,#d8f54a);box-shadow:0 0 10px #3dffa2}
+.thead .lsub{margin:14px 0 0}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.tier{position:relative;display:flex;flex-direction:column;border-radius:26px;padding:30px 26px 26px;transition:transform .25s,box-shadow .25s}
+.tier:hover{transform:translateY(-4px);box-shadow:0 0 40px rgba(61,255,162,.18)}
+.tier.feat{box-shadow:0 0 44px rgba(61,255,162,.2)}
+.tier.goldc{background:linear-gradient(#0d1a12,#08120c) padding-box,linear-gradient(135deg,#f7e9b5,#d4af5f 50%,#9c7a34) border-box;box-shadow:0 0 40px rgba(212,175,95,.15)}
+.tflag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 14px;border-radius:999px;background:linear-gradient(90deg,#d8f54a,#3dffa2);color:#06110b;font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.tier h3{font:700 28px "Playfair Display",Georgia,serif;color:#fff;margin:0}
+.tsub{margin:6px 0 0;color:#a9c2b4}
+.tprice{margin:18px 0 14px;padding-bottom:16px;border-bottom:1px solid rgba(212,175,95,.25);font:600 italic 22px "Playfair Display",serif;color:#d4af5f}
+.tier ul{list-style:none;margin:0 0 22px;padding:0;display:flex;flex-direction:column;gap:10px;flex:1}
+.tier li{display:flex;gap:10px;color:#dbeae1;font-size:15px}
+.tier li::before{content:"✓";color:#3dffa2;font-weight:700}
+.tier .btn-neon,.tier .btn-ghost{width:100%}
+#cmsg{margin-top:18px}
+.lfoot{display:none;flex-direction:column;align-items:center;gap:16px;text-align:center;margin:10px max(3vw,16px) 0;padding:38px 16px 30px;border-top:1px solid rgba(212,175,95,.25);position:relative;z-index:1}
+body.shopmode .lfoot{display:flex}
+.lfb b{display:block;font:700 26px "Playfair Display",Georgia,serif;color:#fff}
+.lfb em{font-style:italic}
+.lfb span{display:block;margin-top:6px;font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#8fb3a1}
+.lfoot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 26px}
+.lfoot nav a{color:#d9e8df;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.lfoot nav a:hover{color:#d4af5f}
+.lfoot p{margin:0;font-size:12px;color:#6f8f7e;letter-spacing:.08em}
+body.shopmode::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+.rvon .rv{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.rvon .rv.in{opacity:1;transform:none}
+@media(max-width:860px){.crow{grid-template-columns:minmax(0,1fr)}.crow:nth-child(even) .cimg{order:0}.tgrid{grid-template-columns:minmax(0,1fr);gap:26px}.cfacts{grid-template-columns:repeat(2,minmax(0,1fr))}.cfacts div:nth-child(3){border-left:0}.cfacts div:nth-child(n+3){border-top:1px solid rgba(212,175,95,.25)}.cwide img{aspect-ratio:4/3}.chero::after{background:linear-gradient(0deg,rgba(4,11,7,.92),rgba(4,11,7,.35) 70%,rgba(4,11,7,.15))}}
+@media(prefers-reduced-motion:reduce){.chero>img{animation:none}}
 @media(max-width:860px){.lhero,.about{grid-template-columns:minmax(0,1fr)}.hfig{order:-1}.hfig .himg{margin:0 auto;max-width:260px}.lspace{height:clamp(30px,22vh,200px)}.pills,.fgrid{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:561px) and (max-width:860px){.fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.fcard b{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.nb::before,.neon-t,.hfig{animation:none}}
@@ -353,11 +431,12 @@ kbd{font:700 13px Rubik,sans-serif;background:var(--p1);border:1px solid var(--l
 <body>
 <div class="app">
 <aside class="side">
-  <a class="logo" href="#home"><svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13.5" fill="#ffffff" stroke="#101b16" stroke-width="2.2"/><ellipse cx="15.0" cy="15.0" rx="1.5" ry="1.3" fill="#9fae9a" opacity=".9"/><ellipse cx="18.9" cy="16.6" rx="1.4" ry="1.2" fill="#9fae9a" opacity=".9"/><ellipse cx="15.5" cy="19.2" rx="1.4" ry="1.2" fill="#9fae9a" opacity=".9"/><ellipse cx="11.6" cy="17.5" rx="1.4" ry="1.2" fill="#9fae9a" opacity=".9"/><ellipse cx="11.1" cy="13.4" rx="1.4" ry="1.2" fill="#9fae9a" opacity=".9"/><ellipse cx="14.5" cy="10.8" rx="1.4" ry="1.2" fill="#9fae9a" opacity=".9"/><ellipse cx="18.4" cy="12.5" rx="1.4" ry="1.2" fill="#9fae9a" opacity=".9"/><ellipse cx="20.7" cy="20.9" rx="1.2" ry="1.0" fill="#9fae9a" opacity=".9"/><ellipse cx="17.0" cy="22.9" rx="1.2" ry="1.0" fill="#9fae9a" opacity=".9"/><ellipse cx="12.8" cy="22.9" rx="1.2" ry="1.0" fill="#9fae9a" opacity=".9"/><ellipse cx="9.1" cy="20.7" rx="1.2" ry="1.0" fill="#9fae9a" opacity=".9"/><ellipse cx="7.1" cy="17.0" rx="1.2" ry="1.0" fill="#9fae9a" opacity=".9"/><ellipse cx="7.1" cy="12.8" rx="1.2" ry="1.0" fill="#9fae9a" opacity=".9"/><ellipse cx="9.3" cy="9.1" rx="1.2" ry="1.0" fill="#9fae9a" opacity=".9"/><ellipse cx="13.0" cy="7.1" rx="1.2" ry="1.0" fill="#9fae9a" opacity=".9"/><ellipse cx="17.2" cy="7.1" rx="1.2" ry="1.0" fill="#9fae9a" opacity=".9"/><ellipse cx="20.9" cy="9.3" rx="1.2" ry="1.0" fill="#9fae9a" opacity=".9"/><ellipse cx="22.9" cy="13.0" rx="1.2" ry="1.0" fill="#9fae9a" opacity=".9"/><ellipse cx="22.9" cy="17.2" rx="1.2" ry="1.0" fill="#9fae9a" opacity=".9"/><ellipse cx="19.1" cy="25.4" rx="1.0" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="14.8" cy="26.2" rx="1.0" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="10.5" cy="25.2" rx="1.0" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="6.9" cy="22.7" rx="1.0" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="4.6" cy="19.1" rx="1.0" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="3.8" cy="14.8" rx="1.0" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="4.8" cy="10.5" rx="1.0" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="7.3" cy="6.9" rx="1.0" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="10.9" cy="4.6" rx="1.0" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="15.2" cy="3.8" rx="1.0" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="19.5" cy="4.8" rx="1.0" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="23.1" cy="7.3" rx="1.0" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="25.4" cy="10.9" rx="1.0" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="26.2" cy="15.2" rx="1.0" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="25.2" cy="19.5" rx="1.0" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="22.7" cy="23.1" rx="1.0" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="11" cy="9.5" rx="3.5" ry="2" fill="#fff" transform="rotate(-30 11 9.5)"/></svg>Dead Fresh Carlton Golf Balls</a>
+  <a class="logo" href="#home"><svg class="crest" width="42" height="42" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e9b5"/><stop offset=".5" stop-color="#d4af5f"/><stop offset="1" stop-color="#9c7a34"/></linearGradient></defs><circle cx="20" cy="20" r="18.6" fill="#08130d" stroke="url(#gold)" stroke-width="1.3"/><circle cx="20" cy="20" r="15.4" fill="none" stroke="url(#gold)" stroke-width=".7" stroke-dasharray="1.1 1.7"/><text x="20" y="24.4" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-style="italic" font-weight="700" font-size="12.5" fill="url(#gold)">DFC</text></svg><span class="lname"><b>Dead Fresh Carlton</b><small>Est. 2026</small></span></a>
   <nav id="tabs" aria-label="Main">
-    <a href="#home" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="20" rx="8.5" ry="2.6" fill="#3fae78" stroke="#101b16" stroke-width="1.5"/><path d="M9 20V3" stroke="#f4f1e6" stroke-width="2.2" stroke-linecap="round"/><path d="M9.8 3.3l9.2 3.5-9.2 3.5z" fill="#f08e4c" stroke="#101b16" stroke-width="1.5" stroke-linejoin="round"/></svg>Home</a>
-    <a href="#shop" data-v="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="11" r="9" fill="#ffffff" stroke="#101b16" stroke-width="1.6"/><ellipse cx="12.0" cy="11.0" rx="1.1" ry="0.9" fill="#9fae9a" opacity=".9"/><ellipse cx="14.6" cy="12.1" rx="1.0" ry="0.9" fill="#9fae9a" opacity=".9"/><ellipse cx="12.3" cy="13.8" rx="1.0" ry="0.9" fill="#9fae9a" opacity=".9"/><ellipse cx="9.8" cy="12.7" rx="1.0" ry="0.9" fill="#9fae9a" opacity=".9"/><ellipse cx="9.4" cy="9.9" rx="1.0" ry="0.9" fill="#9fae9a" opacity=".9"/><ellipse cx="11.7" cy="8.2" rx="1.0" ry="0.9" fill="#9fae9a" opacity=".9"/><ellipse cx="14.2" cy="9.3" rx="1.0" ry="0.9" fill="#9fae9a" opacity=".9"/><ellipse cx="15.8" cy="14.9" rx="0.9" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="13.3" cy="16.3" rx="0.9" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="10.5" cy="16.3" rx="0.9" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="8.1" cy="14.8" rx="0.9" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="6.7" cy="12.3" rx="0.9" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="6.7" cy="9.5" rx="0.9" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="8.2" cy="7.1" rx="0.9" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="10.7" cy="5.7" rx="0.9" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="13.5" cy="5.7" rx="0.9" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="15.9" cy="7.2" rx="0.9" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="17.3" cy="9.7" rx="0.9" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="17.3" cy="12.5" rx="0.9" ry="0.8" fill="#9fae9a" opacity=".9"/><ellipse cx="14.7" cy="17.9" rx="0.7" ry="0.6" fill="#9fae9a" opacity=".9"/><ellipse cx="11.8" cy="18.5" rx="0.7" ry="0.6" fill="#9fae9a" opacity=".9"/><ellipse cx="9.0" cy="17.8" rx="0.7" ry="0.6" fill="#9fae9a" opacity=".9"/><ellipse cx="6.6" cy="16.2" rx="0.7" ry="0.6" fill="#9fae9a" opacity=".9"/><ellipse cx="5.1" cy="13.7" rx="0.7" ry="0.6" fill="#9fae9a" opacity=".9"/><ellipse cx="4.5" cy="10.8" rx="0.7" ry="0.6" fill="#9fae9a" opacity=".9"/><ellipse cx="5.2" cy="8.0" rx="0.7" ry="0.6" fill="#9fae9a" opacity=".9"/><ellipse cx="6.8" cy="5.6" rx="0.7" ry="0.6" fill="#9fae9a" opacity=".9"/><ellipse cx="9.3" cy="4.1" rx="0.7" ry="0.6" fill="#9fae9a" opacity=".9"/><ellipse cx="12.2" cy="3.5" rx="0.7" ry="0.6" fill="#9fae9a" opacity=".9"/><ellipse cx="15.0" cy="4.2" rx="0.7" ry="0.6" fill="#9fae9a" opacity=".9"/><ellipse cx="17.4" cy="5.8" rx="0.7" ry="0.6" fill="#9fae9a" opacity=".9"/><ellipse cx="18.9" cy="8.3" rx="0.7" ry="0.6" fill="#9fae9a" opacity=".9"/><ellipse cx="19.5" cy="11.2" rx="0.7" ry="0.6" fill="#9fae9a" opacity=".9"/><ellipse cx="18.8" cy="14.0" rx="0.7" ry="0.6" fill="#9fae9a" opacity=".9"/><ellipse cx="17.2" cy="16.4" rx="0.7" ry="0.6" fill="#9fae9a" opacity=".9"/><path d="M9 21h6" stroke="#ffd84d" stroke-width="2.4" stroke-linecap="round"/></svg>Shop</a>
-    <a href="#games" data-v="games"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#101b16" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="12" r="10" fill="#f08e4c"/><circle cx="12" cy="12" r="6" fill="#ffd84d"/></g><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4" stroke="#fcfaf5" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="#c6f42d" stroke="#101b16" stroke-width="1.2"/></svg>Casino</a>
+    <a href="#home" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="url(#gold)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9.3V20h13V9.3"/><path d="M10 20v-5.2h4V20"/></svg>Home</a>
+    <a href="#shop" data-v="shop"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="url(#gold)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="9" r="5.6"/><path d="M10.2 7.4h.01M13.6 7.1h.01M12 9.6h.01M9.9 10.9h.01M14.2 10.4h.01" stroke-width="1.9"/><path d="M9.6 16.4h4.8l-1.5 1.9V21h-1.8v-2.7z"/></svg>Shop</a>
+    <a href="#club" data-v="club"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="url(#gold)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9.4 12 4l9 5.4z"/><path d="M4 20.5h16M5.2 18h13.6"/><path d="M7 11.2V18M10.3 11.2V18M13.7 11.2V18M17 11.2V18"/></svg><span class="lg">Country </span>Club</a>
+    <a href="#games" data-v="games"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="url(#gold)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M7 4.5h10l4 4.8-9 10.7L3 9.3z"/><path d="M3 9.3h18M9.6 4.5 8.2 9.3 12 20l3.8-10.7-1.4-4.8"/></svg>Casino</a>
   </nav>
   <div class="sfoot">Play chips only. No real money, nothing to buy.<span id="admHint" hidden> Press <kbd>`</kbd> or tap the logo five times for the admin console.</span></div>
 </aside>
@@ -390,16 +469,17 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
     <div class="lhero nb">
       <div>
         <p class="lkick">Est. 2026 · Carlton</p>
-        <h1 class="ltitle">Dead Fresh <em class="neon-t">Carlton</em><small>Golf Balls</small></h1>
+        <h1 class="ltitle">Dead Fresh <em class="neon-t">Carlton</em></h1>
         <p class="lsub">Tour-grade golf balls, finished by hand and sold by the dozen. Made for players who care how the ball flies, and how it looks sitting on the tee.</p>
         <div class="lcta"><a class="btn-neon" href="#shop">Shop the collection</a><button class="btn-ghost" type="button" id="storyGo">Our story</button></div>
       </div>
       <figure class="hfig"><img class="himg" id="heroImg" alt="A white Dead Fresh Carlton golf ball on a wooden tee, on a fairway"><figcaption><b>Carlton Tour</b><span>THE SIGNATURE BALL</span></figcaption></figure>
     </div>
-    <section class="about gb" id="about">
+    <section class="about gb rv" id="about">
       <div>
         <p class="lkick">About us</p>
         <h2 class="lh2">Fresh off the tee.<br><em class="neon-t">Built to be noticed.</em></h2>
+        <blockquote class="lyric"><p>Bottega cardigan (Yeah),<br>Virgin Mary flower scent</p><cite>Lil Baby, “Dead Fresh”</cite></blockquote>
       </div>
       <div>
         <p class="body">Dead Fresh Carlton started with one simple belief: the ball is the only piece of equipment you play on every single shot, so it should be the finest thing in your bag. We sweat the details most golfers never see. Dimple geometry that holds a line through the wind. A cover soft enough to check up on the green. A finish that still looks brand new on the eighteenth hole.</p>
@@ -407,18 +487,17 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
         <p class="sig">Play it fresh.<small>The Dead Fresh Carlton team</small></p>
       </div>
     </section>
-    <div class="pills"><div class="pil gb"><span class="no">01</span><svg viewBox="0 0 48 48" fill="none" stroke="#3dffa2" stroke-width="2.4"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="12.5" stroke="#d8f54a"/><circle cx="24" cy="24" r="5" fill="#d8f54a" stroke="none"/></svg><h3>Tour-grade core</h3><p>A responsive core that launches long off the tee and still lands soft into the green.</p></div><div class="pil gb"><span class="no">02</span><svg viewBox="0 0 48 48" fill="none" stroke="#3dffa2" stroke-width="2.4"><circle cx="24" cy="24" r="20"/><g fill="#d8f54a" stroke="none"><circle cx="24" cy="24" r="2.6"/><circle cx="16" cy="19" r="2.3"/><circle cx="32" cy="19" r="2.3"/><circle cx="16" cy="29" r="2.3"/><circle cx="32" cy="29" r="2.3"/><circle cx="24" cy="13" r="2.1"/><circle cx="24" cy="35" r="2.1"/></g></svg><h3>Precision dimples</h3><p>362 dimples patterned for a steady, penetrating flight that holds its line in the wind.</p></div><div class="pil gb"><span class="no">03</span><svg viewBox="0 0 48 48" fill="none" stroke="#3dffa2" stroke-width="2.4" stroke-linejoin="round"><path d="M24 4l4.6 14.4L43 24l-14.4 4.6L24 44l-4.6-15.4L5 24l14.4-5.6z" fill="rgba(216,245,74,.18)"/><path d="M38 6l1.6 4.4L44 12l-4.4 1.6L38 18l-1.6-4.4L32 12l4.4-1.6z" stroke="#d8f54a"/></svg><h3>Signature finish</h3><p>Six colours with a gloss that still looks new on the eighteenth, plus a numbered Gold Edition.</p></div></div>
-    <section>
+    <div class="pills rv"><div class="pil gb"><span class="no">01</span><svg viewBox="0 0 48 48" fill="none" stroke="#3dffa2" stroke-width="2.4"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="12.5" stroke="#d8f54a"/><circle cx="24" cy="24" r="5" fill="#d8f54a" stroke="none"/></svg><h3>Tour-grade core</h3><p>A responsive core that launches long off the tee and still lands soft into the green.</p></div><div class="pil gb"><span class="no">02</span><svg viewBox="0 0 48 48" fill="none" stroke="#3dffa2" stroke-width="2.4"><circle cx="24" cy="24" r="20"/><g fill="#d8f54a" stroke="none"><circle cx="24" cy="24" r="2.6"/><circle cx="16" cy="19" r="2.3"/><circle cx="32" cy="19" r="2.3"/><circle cx="16" cy="29" r="2.3"/><circle cx="32" cy="29" r="2.3"/><circle cx="24" cy="13" r="2.1"/><circle cx="24" cy="35" r="2.1"/></g></svg><h3>Precision dimples</h3><p>362 dimples patterned for a steady, penetrating flight that holds its line in the wind.</p></div><div class="pil gb"><span class="no">03</span><svg viewBox="0 0 48 48" fill="none" stroke="#3dffa2" stroke-width="2.4" stroke-linejoin="round"><path d="M24 4l4.6 14.4L43 24l-14.4 4.6L24 44l-4.6-15.4L5 24l14.4-5.6z" fill="rgba(216,245,74,.18)"/><path d="M38 6l1.6 4.4L44 12l-4.4 1.6L38 18l-1.6-4.4L32 12l4.4-1.6z" stroke="#d8f54a"/></svg><h3>Signature finish</h3><p>Six colours with a gloss that still looks new on the eighteenth, plus a numbered Gold Edition.</p></div></div>
+    <section class="rv">
       <div class="fhead"><div><p class="lkick">The signature collection</p><h2 class="lh2">Our <em class="neon-t">favourites</em></h2></div><a class="flink" href="#shop">View all six balls →</a></div>
       <div class="fgrid"><a class="fcard gb" href="#shop"><img data-ball="0" alt="Carlton Tour golf ball on grass"><div><b>Carlton Tour</b><span>$49.99</span></div></a><a class="fcard gb" href="#shop"><img data-ball="1" alt="Dead Fresh Neon golf ball on grass"><div><b>Dead Fresh Neon</b><span>$34.99</span></div></a><a class="fcard gb" href="#shop"><img data-ball="5" alt="Gold Edition golf ball on grass"><div><b>Gold Edition</b><span>$129.99</span></div></a></div>
     </section>
-    <div class="lband nb">
+    <div class="lband nb rv">
       <p class="lkick">Dead Fresh Carlton</p>
       <h2 class="lh2">Your next round deserves<br><em class="neon-t">a fresh ball.</em></h2>
       <p>Six signature balls, one obsession with the details. Find yours.</p>
       <a class="btn-neon" href="#shop">Shop the collection</a>
     </div>
-    <p class="sfine">Prices shown for display only. The shop isn't open yet, so nothing can be bought.</p>
   </div>
 </section>
 
@@ -432,7 +511,41 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
     <div class="sstrip"><span>Tour-grade dimples</span><span>Sold by the dozen</span><span>Six colours</span><span>Shop opening soon</span></div>
     <div class="pgrid" id="pgrid"></div>
     <p class="smsg" id="smsg" aria-live="polite"></p>
-    <p class="sfine">Prices shown for display only. The shop isn't open yet, so nothing can be bought.</p>
+  </div>
+</section>
+
+<section class="view" id="clubV" hidden>
+  <div class="lux club">
+    <div class="chero nb">
+      <img src="img/club/hero.jpg" alt="The Dead Fresh Carlton clubhouse at golden hour" width="1536" height="864">
+      <div class="chcopy">
+        <p class="lkick">The Country Club · Members only</p>
+        <h1 class="ltitle">Dead Fresh <em class="neon-t">Carlton</em><small>Country Club</small></h1>
+        <p class="lsub">Eighteen holes, a clubhouse made for long evenings, and a membership kept deliberately small.</p>
+        <div class="lcta"><button class="btn-neon" type="button" data-invite>Request an invitation</button><button class="btn-ghost" type="button" id="groundsGo">Explore the grounds</button></div>
+      </div>
+    </div>
+    <div class="cfacts gb rv"><div><b class="gold-t">18</b><span>Championship holes</span></div><div><b class="gold-t">72</b><span>Par</span></div><div><b class="gold-t">4</b><span>Grass courts</span></div><div><b class="gold-t">2026</b><span>Established</span></div></div>
+    <div class="orn" aria-hidden="true"><i></i>◆<i></i></div>
+    <div class="crows" id="grounds">
+    <article class="crow rv"><figure class="cimg gb"><img loading="lazy" src="img/club/course.jpg" alt="The championship golf course and lake at golden hour" width="1100" height="825"></figure><div class="ctext"><span class="no">01 · The Course</span><h2 class="lh2">Eighteen holes,<br><em class="neon-t">cut to perfection.</em></h2><p>Our championship course winds past still water and old oaks, with fairways mown in stripes every morning and greens that roll fast and true. Play it at first light, or chase the last of the sun on the back nine.</p><ul class="cdet"><li>Par 72 · 7,100 yards</li><li>Private caddies on request</li><li>Practice range and short-game area</li></ul></div></article>
+    <article class="crow rv"><figure class="cimg gb"><img loading="lazy" src="img/club/dining.jpg" alt="The candlelit club dining room with chandeliers" width="1100" height="825"></figure><div class="ctext"><span class="no">02 · The Dining Room</span><h2 class="lh2">Dinner,<br><em class="neon-t">by candlelight.</em></h2><p>Velvet banquettes, walnut panelling and tall arched windows over the eighteenth. A seasonal menu from the club kitchen, a cellar worth lingering over, and a table that is always ready for members.</p><ul class="cdet"><li>Seasonal tasting menu</li><li>Private dining room</li><li>Sommelier-led cellar</li></ul></div></article>
+    <article class="crow rv"><figure class="cimg gb"><img loading="lazy" src="img/club/pool.jpg" alt="The infinity pool and private cabanas at dusk" width="1100" height="825"></figure><div class="ctext"><span class="no">03 · Pool & Cabanas</span><h2 class="lh2">Long afternoons,<br><em class="neon-t">poolside.</em></h2><p>A travertine-edged infinity pool looking out over the course, with private cabanas, striped loungers and lanterns that glow as the sun goes down.</p><ul class="cdet"><li>Private cabanas</li><li>Poolside service</li><li>Sunset swim hours</li></ul></div></article>
+    <article class="crow rv"><figure class="cimg gb"><img loading="lazy" src="img/club/lounge.jpg" alt="The members’ lounge with leather chairs, bar and fireplace" width="1100" height="825"></figure><div class="ctext"><span class="no">04 · The Members’ Lounge</span><h2 class="lh2">Where the round<br><em class="neon-t">really ends.</em></h2><p>Green lacquered walls, cognac leather, a mahogany bar and a fire that stays lit from autumn to spring. Settle the day’s bets over something well aged.</p><ul class="cdet"><li>Members-only bar</li><li>Fireside library</li><li>Card room</li></ul></div></article>
+    <article class="crow rv"><figure class="cimg gb"><img loading="lazy" src="img/club/tennis.jpg" alt="Grass tennis courts and the white pavilion" width="1100" height="825"></figure><div class="ctext"><span class="no">05 · The Tennis Pavilion</span><h2 class="lh2">Grass courts,<br><em class="neon-t">crisp white lines.</em></h2><p>Four immaculate grass courts beside a white clapboard pavilion. Book a court, find a partner, and stay for lemonade on the veranda.</p><ul class="cdet"><li>Four grass courts</li><li>Club professional</li><li>Pavilion veranda</li></ul></div></article>
+    </div>
+    <figure class="cwide nb rv"><img loading="lazy" src="img/club/green.jpg" alt="A golf ball beside the cup on the eighteenth green, clubhouse behind" width="1100" height="825"><figcaption><span class="lkick">The eighteenth green</span><p>Every round here ends the same way: one last putt, and the lights coming on in the clubhouse.</p></figcaption></figure>
+    <section class="tiers rv">
+      <div class="thead"><p class="lkick">Membership</p><h2 class="lh2">Three ways <em class="neon-t">in.</em></h2><p class="lsub">Membership is by invitation only, and the list is kept short on purpose.</p></div>
+      <div class="tgrid"><div class="tier gb"><h3>Fairway</h3><p class="tsub">For the weekend golfer.</p><p class="tprice">By invitation</p><ul><li>Weekend course access</li><li>Practice range and greens</li><li>Clubhouse dining</li></ul><button class="btn-ghost" type="button" data-invite>Request an invitation</button></div><div class="tier gb feat"><span class="tflag">Most requested</span><h3>Clubhouse</h3><p class="tsub">The full run of the grounds.</p><p class="tprice">By invitation</p><ul><li>Unlimited course access</li><li>Pool, cabanas and tennis</li><li>Members’ lounge and bar</li><li>Guest privileges</li></ul><button class="btn-neon" type="button" data-invite>Request an invitation</button></div><div class="tier gb goldc"><h3>Founders’ Circle</h3><p class="tsub">The inner circle.</p><p class="tprice">By invitation</p><ul><li>Everything in Clubhouse</li><li>Reserved tee times</li><li>The private dining room</li><li>A numbered Gold Edition sleeve each season</li></ul><button class="btn-ghost" type="button" data-invite>Request an invitation</button></div></div>
+      <p class="smsg" id="cmsg" aria-live="polite"></p>
+    </section>
+    <div class="lband nb rv">
+      <p class="lkick">Dead Fresh Carlton</p>
+      <h2 class="lh2">See you on<br><em class="neon-t">the first tee.</em></h2>
+      <p>Tee times at first light, dinner at dusk, and everything in between.</p>
+      <a class="btn-neon" href="#shop">Shop the collection</a>
+    </div>
   </div>
 </section>
 
@@ -578,8 +691,13 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
   </div>
 </section>
 
+<div class="lfoot" role="contentinfo">
+  <div class="lfb"><b>Dead Fresh <em class="gold-t">Carlton</em></b><span>Golf balls · Country club · Est. 2026</span></div>
+  <nav aria-label="Footer"><a href="#home">Home</a><a href="#shop">Shop</a><a href="#club">Country Club</a><a href="#games">Casino</a></nav>
+  <p>© 2026 Dead Fresh Carlton</p>
+</div>
 <footer>
-  <span>Dead Fresh Carlton Golf Balls · play money only. Results come from your browser's random numbers.</span>
+  <span>Dead Fresh Carlton · play money only. Results come from your browser's random numbers.</span>
   <span>Signed-in players keep their chips across devices; everyone else keeps them in this browser.</span>
 </footer>
 </div>
@@ -1083,12 +1201,12 @@ function sharedOff(msg){if($('fRows'))$('fRows').innerHTML=`<p class="note">${es
 function chatRO(){$('cform').hidden=true;$('chatState').textContent='Read only';}
 async function initShared(){
   admUI();
-  if(!window.claude||typeof window.claude.use!=='function')return sharedOff('Could not reach the Dead Fresh Carlton Golf Balls server. You can still play; your chips stay in this browser.');
+  if(!window.claude||typeof window.claude.use!=='function')return sharedOff('Could not reach the Dead Fresh Carlton server. You can still play; your chips stay in this browser.');
   try{U=await window.claude.use('user');}catch(e){U=null;}
   try{ADMIN=!!(U&&await U.isOwner());}catch(e){ADMIN=false;}admUI();
   try{DB=await window.claude.use('db');}catch(e){DB=null;}
   if(U){try{ME=await U.id();}catch(e){ME=null;}}
-  if(!DB)return sharedOff('Could not connect to the Dead Fresh Carlton Golf Balls server. Refresh to try again. You can still play; your chips stay in this browser.');
+  if(!DB)return sharedOff('Could not connect to the Dead Fresh Carlton server. Refresh to try again. You can still play; your chips stay in this browser.');
   if(ME){try{if(await U.can('data.write')===false)canPost=false;}catch(e){}}
   else canPost=false;
   if(canPost===false)chatRO();
@@ -1306,7 +1424,7 @@ $('unf').addEventListener('submit',async e=>{e.preventDefault();const v=$('uni')
   $('unm').hidden=true;const changed=v!==UN;setUN(v);if(changed)say(`You're @${v}.`,'w');});
 $('who').addEventListener('click',unOpen);
 let unReady=false;
-function unInit(){unReady=true;whoUI();if(!UN&&view!=='home'&&view!=='shop')unOpen();}
+function unInit(){unReady=true;whoUI();if(!UN&&!['home','shop','club'].includes(view))unOpen();}
 
 /* ================= VERSUS: challenge people who have the page open ================= */
 let R=null,myInv=null,myAcc=null;const declined=new Set();
@@ -1482,11 +1600,11 @@ const V={
 let view='plinko';
 function show(v){
   let toStats=false;if(v==='stats'){v='games';toStats=true;}
-  if(!['home','shop','games'].includes(v)&&!V[v])v='home';
+  if(!['home','shop','club','games'].includes(v)&&!V[v])v='home';
   const pg=V[v]?'play':v;
-  const shopish=v==='home'||v==='shop';document.body.classList.toggle('shopmode',shopish);if(shopish)shopArt();document.body.classList.toggle('homebg',v==='home');if(v==='home')ytBanner();
+  const shopish=v==='home'||v==='shop'||v==='club';document.body.classList.toggle('shopmode',shopish);if(shopish)shopArt();document.body.classList.toggle('homebg',v==='home');if(v==='home')ytBanner();
   else if(unReady&&!UN&&$('unm').hidden)unOpen();
-  ['home','shop','games','play'].forEach(k=>{$(k+'V').hidden=k!==pg;});
+  ['home','shop','club','games','play'].forEach(k=>{$(k+'V').hidden=k!==pg;});
   document.querySelectorAll('#tabs a,.switch a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   if(view!==v)scrollTo(0,0);
   if(pg!=='play'){view=v;say('');if(v==='games')statsUI();if(toStats)setTimeout(()=>$('statsBox').scrollIntoView({behavior:'smooth'}),50);return;}
@@ -1651,6 +1769,11 @@ function shopArt(){if(ART.done)return;ART.done=true;
 $('pgrid').innerHTML=BALLS.map((b,i)=>`<div class="pcard gb"><div class="swatch">${b.l?`<span class="plab">${esc(b.l)}</span>`:''}<img data-ball="${i}" alt="${esc(b.n)} golf ball on grass"></div><div class="pbody"><b>${esc(b.n)}</b><p>${esc(b.d)}</p><div class="prow"><span class="price">$${b.p}<small>per dozen</small></span><button type="button" data-i="${i}">Add to cart</button></div></div></div>`).join('');
 $('pgrid').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const it=BALLS[Number(b.dataset.i)];
   const m=$('smsg');m.textContent=`${it.n} isn't for sale yet. The shop opens soon.`;});
+$('groundsGo').addEventListener('click',()=>$('grounds').scrollIntoView({behavior:'smooth'}));
+$('clubV').addEventListener('click',e=>{if(!e.target.closest('[data-invite]'))return;const m=$('cmsg');m.textContent='Invitations aren’t open yet. Check back soon.';m.scrollIntoView({behavior:'smooth',block:'center'});});
+(()=>{if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.documentElement.classList.add('rvon');
+  const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));})();
 $('storyGo').addEventListener('click',()=>$('about').scrollIntoView({behavior:'smooth'}));
 
 /* ================= friends ================= */
