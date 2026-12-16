@@ -16,7 +16,7 @@
     { n: 'Epic', c: '#c77dff', w: 6 },
     { n: 'Legendary', c: '#ffd84d', w: 2 }
   ];
-  const CRATE_PCT = .01, CHARM_PCT = .05, DUPE_BACK = .5;
+  const CRATE_PCT = .01, CHARM_PCT = .05, CRATE_MIN = 10000, DUPE_BACK = .5;
   /* charm strength by rarity: up = extra on winnings, cut = share of a loss handed back */
   const CHARM = [{ up: .10, cut: .05 }, { up: .25, cut: .08 }, { up: .45, cut: .12 }, { up: .70, cut: .16 }, { up: 1.00, cut: .20 }];
   const CHARM_PLAYS = 10;
@@ -104,6 +104,10 @@
     if (!v.eq || typeof v.eq !== 'object') v.eq = {};
     for (const g in v.eq) if (v.eq[g] && (!BYID[v.eq[g]] || !v.sk.includes(v.eq[g]))) delete v.eq[g];
     if (v.pot && !(POTS[v.pot.lv - 1] && v.pot.left > 0)) v.pot = null;
+    const cnt = x => Math.max(0, Math.min(9999, Math.floor(Number(x) || 0)));
+    if (!v.cr || typeof v.cr !== 'object') v.cr = {}; v.cr = { skin: cnt(v.cr.skin), charm: cnt(v.cr.charm) };
+    if (!v.pt || typeof v.pt !== 'object') v.pt = {}; v.pt = { 1: cnt(v.pt[1]), 2: cnt(v.pt[2]), 3: cnt(v.pt[3]) };
+    if (!v.st || typeof v.st !== 'object') v.st = {}; v.st = { skin: cnt(v.st.skin), charm: cnt(v.st.charm), best: Math.max(-1, Math.min(4, Number.isInteger(v.st.best) ? v.st.best : -1)) };
     if (!v.ch || typeof v.ch !== 'object') v.ch = {};
     for (const g of Object.keys(v.ch)) { if (!GNAME[g] || !Array.isArray(v.ch[g])) { delete v.ch[g]; continue; } v.ch[g] = v.ch[g].filter(c => c && CHARM[c.r] && c.left > 0).slice(0, 20); if (!v.ch[g].length) delete v.ch[g]; }
     return v;
@@ -127,7 +131,7 @@
     else if (w < bet) nw = w + (bet - w) * k.cut;
     nw = Math.floor(nw * 100) / 100;
     c.left--; if (c.left <= 0) { l.shift(); if (!l.length) delete v.ch[g]; }
-    setTimeout(() => { pill(); if (on) render(); }, 0);
+    setTimeout(() => { pill(); refresh(); }, 0);
     return { w: nw, extra: Math.round((nw - w) * 100) / 100, r: c.r };
   }
   function pill() {
@@ -147,6 +151,7 @@
   const pickSkin = r => { const l = SK.filter(s => s.r === r); return l[Math.floor(Math.random() * l.length)]; };
   const pickCharm = r => ({ kind: 'charm', r, g: CGAMES[Math.floor(Math.random() * CGAMES.length)] });
   const price = pct => { const d = D(); return d ? Math.max(1, Math.floor(d.S.bal * pct)) : 1; };
+  const cratePrice = kind => { const d = D(), pct = kind === 'skin' ? CRATE_PCT : CHARM_PCT; return Math.max(CRATE_MIN, d ? Math.floor(d.S.bal * pct) : 0); };
 
   /* ================= previews ================= */
   const CLOVER = '<svg class="clv" viewBox="0 0 24 24" aria-hidden="true"><g fill="#3dffa2" stroke="#101b16" stroke-width="1.3"><circle cx="8.5" cy="8.5" r="4.3"/><circle cx="15.5" cy="8.5" r="4.3"/><circle cx="8.5" cy="15.5" r="4.3"/><circle cx="15.5" cy="15.5" r="4.3"/></g><path d="M12 12l5 10" stroke="#101b16" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="#c6f42d"/></svg>';
@@ -200,42 +205,105 @@
     return `<div class="ritem${big ? ' big' : ''}" style="--rc:${rc}"><div class="rart">${preview(s.g, s.id)}<small>${GNAME[s.g]}</small></div><b>${s.n}</b><i>${RAR[s.r].n}</i></div>`;
   }
 
-  /* ================= the roll ================= */
-  let busy = false, skipFn = null;
-  function spin(kind, pct) {
-    const d = D(); if (!d || busy) return;
-    d.wake();
-    const cost = price(pct);
-    if (d.S.bal < 1 || cost > d.S.bal) { note('Not enough chips. Tap Refill on the top bar if you are out.', 'l'); return; }
-    const v = inv(), L = luck();
-    d.S.bal = Math.round((d.S.bal - cost) * 100) / 100; d.S.spent = (Number(d.S.spent) || 0) + cost;
+  /* ================= buying (shop) ================= */
+  let noteTxt = '', noteK = '', noteT = 0;
+  function note(t, k) { noteTxt = t; noteK = k || ''; document.querySelectorAll('.shmsg').forEach(n => { n.innerHTML = t; n.className = 'msg shmsg ' + noteK; }); clearTimeout(noteT); noteT = setTimeout(() => { noteTxt = ''; document.querySelectorAll('.shmsg').forEach(n => { n.textContent = ''; }); }, 7000); }
+  function spend(cost) { const d = D(); d.S.bal = Math.round((d.S.bal - cost) * 100) / 100; d.S.spent = (Number(d.S.spent) || 0) + cost; }
+  function buyCrate(kind) {
+    const d = D(); if (!d) return; d.wake();
+    const cost = cratePrice(kind);
+    if (cost > d.S.bal) { note(`You need ${d.fmt(cost)} chips for that crate.`, 'l'); return; }
+    const v = inv(); spend(cost); v.cr[kind]++;
+    d.save(); d.balUI('down'); d.tone(660, .08, 'triangle', .05); setTimeout(() => d.tone(880, .1, 'triangle', .05), 80);
+    note(`${kind === 'skin' ? 'Lucky Crate' : 'Charm Crate'} added to your inventory. <a href="#inventory">Open it →</a>`, 'w'); refresh();
+  }
+  function buyPot(lv) {
+    const d = D(); if (!d) return; d.wake();
+    const P = POTS[lv - 1], cost = price(P.pct);
+    if (d.S.bal < 1 || cost > d.S.bal) { note('Not enough chips for that potion.', 'l'); return; }
+    const v = inv(); spend(cost); v.pt[lv]++;
+    d.save(); d.balUI('down'); d.tone(520, .1, 'sine', .05);
+    note(`${P.n} added to your inventory. <a href="#inventory">Drink it there →</a>`, 'w'); refresh();
+  }
+
+  /* ================= using (inventory) ================= */
+  function drink(lv) {
+    const d = D(), v = inv(), P = POTS[lv - 1]; if (!v.pt[lv]) return;
+    if (v.pot && v.pot.lv !== lv) {
+      const b = document.querySelector(`#invV [data-drink="${lv}"]`);
+      if (b && !b.dataset.arm) { b.dataset.arm = '1'; b.textContent = `Replace your ${POTS[v.pot.lv - 1].n}?`; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; refresh(); } }, 3000); return; }
+    }
+    v.pt[lv]--;
+    if (v.pot && v.pot.lv === lv) v.pot.left += POT_ROLLS; else v.pot = { lv, left: POT_ROLLS };
+    d.save(); d.winSound();
+    note(`${P.n} active: +${P.boost * 100}% luck on your next ${v.pot.left} crate openings.`, 'w'); refresh();
+  }
+  function equip(id) {
+    const d = D(), v = inv(), s = BYID[id];
+    if (id.startsWith('def-')) { const g = id.slice(4); delete v.eq[g]; d.save(); afterEquip(g); note(`Classic look back on for ${GNAME[g]}.`, 'w'); return; }
+    if (!s || !v.sk.includes(id)) return;
+    v.eq[s.g] = id; d.save(); afterEquip(s.g); note(`${s.n} equipped for ${GNAME[s.g]}.`, 'w');
+  }
+  function afterEquip(g) { if (g === 'chess' && window.CH && CH.skin) CH.skin(); if (g === 'mines' && window.SHOPHOOK) SHOPHOOK.mines(); refresh(); }
+
+  /* ================= opening: full-screen roll ================= */
+  let modal = null, busy = false, skipFn = null, lastKind = 'skin';
+  function modalEl() {
+    if (modal) return modal;
+    modal = document.createElement('div'); modal.id = 'crModal'; modal.className = 'crm'; modal.hidden = true;
+    modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-labelledby', 'crTitle');
+    modal.innerHTML = '<div class="crbox"><h2 id="crTitle"></h2><p class="crsub" id="crSub"></p><div class="reel" id="reel"><div class="rstrip" id="rStrip"></div><i class="rmark"></i></div><div class="rres" id="rRes"></div><div class="crbtns" id="crBtns"></div></div>';
+    document.body.appendChild(modal);
+    modal.addEventListener('click', e => {
+      const t = e.target.closest('[data-m]'); if (!t) return;
+      const a = t.dataset.m;
+      if (a === 'skip') skipFn && skipFn();
+      else if (a === 'close') closeModal();
+      else if (a === 'again') openCrate(lastKind);
+      else if (a === 'eq') { equip(t.dataset.id); t.textContent = 'Equipped'; t.disabled = true; }
+    });
+    return modal;
+  }
+  function closeModal() { if (busy) return; const m = modalEl(); m.hidden = true; document.body.classList.remove('crlock'); refresh(); }
+  addEventListener('keydown', e => {
+    if (!modal || modal.hidden) return;
+    if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') { if (busy) { e.preventDefault(); skipFn && skipFn(); } else if (e.key === 'Escape') closeModal(); }
+  });
+  function openCrate(kind) {
+    const d = D(); if (!d || busy) return; d.wake();
+    const v = inv(); if (!v.cr[kind]) { note('No crates of that kind left. Buy more in the Casino Shop.', 'l'); return; }
+    const L = luck(), P = v.pot ? POTS[v.pot.lv - 1] : null;
+    v.cr[kind]--; v.st[kind]++;
     if (v.pot) { v.pot.left--; if (v.pot.left <= 0) v.pot = null; }
     const r = rollRar(L);
     const win = kind === 'skin' ? { kind: 'skin', r, id: pickSkin(r).id } : pickCharm(r);
-    d.save(); d.balUI('down'); busy = true; render();
-    // build the strip: random fillers drawn with the same odds, the prize near the end
+    if (r > v.st.best) v.st.best = r;
+    d.save(); busy = true; lastKind = kind;
+    const m = modalEl(), strip = $('rStrip'), res = $('rRes');
+    $('crTitle').textContent = kind === 'skin' ? 'Opening a Lucky Crate' : 'Opening a Charm Crate';
+    $('crSub').textContent = P ? `${P.n} active: +${P.boost * 100}% luck` : '';
+    m.classList.toggle('charm', kind === 'charm'); m.hidden = false; document.body.classList.add('crlock');
+    res.innerHTML = ''; res.className = 'rres';
+    $('crBtns').innerHTML = '<button class="vsb ghost crskip" data-m="skip">Skip animation</button>';
     const N = 56, at = 48, list = [];
-    for (let i = 0; i < N; i++) { if (i === at) { list.push(win); continue; } const rr = rollRar(L); list.push(kind === 'skin' ? { kind: 'skin', r: rr, id: pickSkin(rr).id } : pickCharm(rr)); }
-    const box = $('reelBox'), strip = $('rStrip'), res = $('rRes');
-    box.hidden = false; res.innerHTML = ''; res.className = 'rres'; box.classList.toggle('charm', kind === 'charm');
+    for (let i = 0; i < N; i++) { if (i === at) { list.push(win); continue; } const q = rollRar(L); list.push(kind === 'skin' ? { kind: 'skin', r: q, id: pickSkin(q).id } : pickCharm(q)); }
     strip.innerHTML = list.map(it => itemHTML(it)).join('');
     strip.style.transform = 'translate3d(0,0,0)';
-    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
     requestAnimationFrame(() => {
-      const card = strip.children[0], cw = card.getBoundingClientRect().width + 10, view = $('reel').clientWidth;
+      const cw = strip.children[0].getBoundingClientRect().width + 10, view = $('reel').clientWidth;
       const target = at * cw + cw / 2 - view / 2 + (Math.random() - .5) * cw * .7;
       const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 600 : 5600, t0 = performance.now();
       let lastIdx = -1, done = false;
       const finish = () => {
-        if (done) return; done = true; skipFn = null; $('rSkip').hidden = true;
+        if (done) return; done = true; skipFn = null;
         strip.style.transform = `translate3d(${-target}px,0,0)`;
         strip.children[at].classList.add('won');
-        award(win, cost);
+        award(win);
       };
-      skipFn = finish; $('rSkip').hidden = false;
+      skipFn = finish;
       const step = now => {
         if (done) return;
-        const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 4.2), x = target * e;
+        const t = Math.min(1, (now - t0) / dur), x = target * (1 - Math.pow(1 - t, 4.2));
         strip.style.transform = `translate3d(${-x}px,0,0)`;
         const idx = Math.floor((x + view / 2) / cw);
         if (idx !== lastIdx) { lastIdx = idx; d.tone(900 + Math.random() * 200, .025, 'square', .02); }
@@ -244,116 +312,117 @@
       requestAnimationFrame(step);
     });
   }
-  function award(win, cost) {
+  function award(win) {
     const d = D(), v = inv(), res = $('rRes'), rc = RAR[win.r].c;
-    let msg;
+    let msg, eqBtn = '';
     if (win.kind === 'skin') {
       const s = BYID[win.id];
       if (v.sk.includes(s.id)) {
-        const back = Math.floor(cost * DUPE_BACK * 100) / 100; d.S.bal += back;
-        msg = `<b style="color:${rc}">${RAR[s.r].n}</b> ${GNAME[s.g]} skin: <b>${s.n}</b>. You already own it, so you get <b>${d.fmt(back)}</b> chips back.`;
+        const back = Math.floor(CRATE_MIN * DUPE_BACK); d.S.bal += back;
+        msg = `<b style="color:${rc}">${RAR[s.r].n}</b> ${GNAME[s.g]} skin: <b>${s.n}</b>.<br>You already own it, so you get <b>${d.fmt(back)}</b> chips instead.`;
       } else {
         v.sk.push(s.id);
-        msg = `<b style="color:${rc}">${RAR[s.r].n}!</b> New ${GNAME[s.g]} skin: <b>${s.n}</b>. <button class="vsb ok" data-eq="${s.id}">Equip it</button>`;
+        msg = `<b style="color:${rc}">${RAR[s.r].n}!</b> New ${GNAME[s.g]} skin: <b>${s.n}</b>`;
+        eqBtn = `<button class="vsb ok" data-m="eq" data-id="${s.id}">Equip it</button>`;
       }
     } else {
       const k = CHARM[win.r], l = v.ch[win.g] || (v.ch[win.g] = []);
       l.push({ r: win.r, left: CHARM_PLAYS }); l.sort((a, b) => b.r - a.r || a.left - b.left);
-      msg = `<b style="color:${rc}">${RAR[win.r].n}</b> ${GNAME[win.g]} charm: <b>+${Math.round(k.up * 100)}%</b> on wins and <b>${Math.round(k.cut * 100)}%</b> of losses back for your next ${CHARM_PLAYS} ${GNAME[win.g]} bets.${l.length > 1 ? ' It joins your charm queue for that game; the strongest goes first.' : ''}`;
+      msg = `<b style="color:${rc}">${RAR[win.r].n}</b> ${GNAME[win.g]} charm<br><b>+${Math.round(k.up * 100)}%</b> on wins and <b>${Math.round(k.cut * 100)}%</b> of losses back for your next ${CHARM_PLAYS} ${GNAME[win.g]} bets.`;
     }
     d.save(); d.balUI(); busy = false;
     res.innerHTML = msg; res.className = 'rres on'; res.style.setProperty('--rc', rc);
+    const left = v.cr[win.kind === 'skin' ? 'skin' : 'charm'];
+    $('crBtns').innerHTML = eqBtn + (left ? `<button class="vsb" data-m="again">Open another (${left} left)</button>` : '') + '<button class="vsb ghost" data-m="close">Close</button>';
     if (win.r >= 3) { d.winSound(); const b = $('reel').getBoundingClientRect(); d.burst(b.left + b.width / 2, b.top + b.height / 2, win.r === 4 ? 120 : 60, [rc, '#ffffff', '#3dffa2'], 'confetti', 420); }
     else if (win.r >= 1) d.winSound(); else d.tone(520, .12, 'triangle', .05);
-    render();
+    pill(); refresh();
   }
-  function buyPot(lv) {
-    const d = D(); if (!d || busy) return; d.wake();
-    const P = POTS[lv - 1], cost = price(P.pct), v = inv();
-    if (d.S.bal < 1 || cost > d.S.bal) { note('Not enough chips for that potion.', 'l'); return; }
-    if (v.pot && v.pot.lv !== lv) {
-      const b = document.querySelector(`[data-pot="${lv}"]`);
-      if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = `Replace your ${POTS[v.pot.lv - 1].n}?`; setTimeout(() => { delete b.dataset.arm; render(); }, 3000); return; }
-    }
-    d.S.bal = Math.round((d.S.bal - cost) * 100) / 100; d.S.spent = (Number(d.S.spent) || 0) + cost;
-    if (v.pot && v.pot.lv === lv) v.pot.left += POT_ROLLS; else v.pot = { lv, left: POT_ROLLS };
-    d.save(); d.balUI('down'); d.winSound();
-    note(`${P.n} active: +${P.boost * 100}% luck on your next ${v.pot.left} crate openings.`, 'w');
-    render();
-  }
-  function equip(id) {
-    const d = D(), v = inv(), s = BYID[id];
-    if (id === '' || id.startsWith('def-')) { const g = id.slice(4); delete v.eq[g]; d.save(); afterEquip(g); return; }
-    if (!s || !v.sk.includes(id)) return;
-    v.eq[s.g] = id; d.save(); afterEquip(s.g);
-  }
-  function afterEquip(g) { if (g === 'chess' && window.CH && CH.skin) CH.skin(); if (g === 'mines' && window.SHOPHOOK) SHOPHOOK.mines(); render(); }
 
-  /* ================= page ================= */
-  let on = false, tab = 'chess', noteT = 0;
-  let noteTxt = '', noteK = '';
-  function note(t, k) { noteTxt = t; noteK = k || ''; const n = $('shMsg'); if (n) { n.textContent = t; n.className = 'msg ' + noteK; } clearTimeout(noteT); noteT = setTimeout(() => { noteTxt = ''; const m = $('shMsg'); if (m) m.textContent = ''; }, 6000); }
+  /* ================= pages ================= */
+  let page = '', tab = 'all';
   const CRATE_SVG = (a, b, c) => `<svg viewBox="0 0 160 120" aria-hidden="true"><ellipse cx="80" cy="110" rx="56" ry="7" fill="#000" opacity=".35"/><g stroke="#101b16" stroke-width="3" stroke-linejoin="round"><path d="M28 50h104v52a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6z" fill="${a}"/><path d="M22 34a8 8 0 0 1 8-8h100a8 8 0 0 1 8 8v18H22z" fill="${b}"/><path d="M28 64h104M28 84h104" stroke-width="2" opacity=".5"/><path d="M48 26v82M112 26v82" stroke="${c}" stroke-width="7"/><path d="M48 26v82M112 26v82" stroke-width="2" fill="none"/><rect x="68" y="44" width="24" height="26" rx="5" fill="${c}"/></g><circle cx="80" cy="57" r="4" fill="#101b16"/><path d="M80 57v7" stroke="#101b16" stroke-width="3"/><path d="M34 31h40" stroke="#fff" stroke-width="3" opacity=".35" stroke-linecap="round"/></svg>`;
+  const LUCKY = () => CRATE_SVG('#2f7a52', '#3a9c6a', '#ffd84d'), CHARMC = () => CRATE_SVG('#4b2a8c', '#6a3fc0', '#3dffa2');
   const POT_SVG = c => `<svg viewBox="0 0 60 80" aria-hidden="true"><g stroke="#101b16" stroke-width="2.5" stroke-linejoin="round"><rect x="23" y="6" width="14" height="8" rx="2" fill="#a47148"/><path d="M25 14h10v12c9 4 15 12 15 22a20 20 0 0 1-40 0c0-10 6-18 15-22z" fill="#e9fff4" fill-opacity=".25"/><path d="M12 46a18 18 0 0 0 36 0z" fill="${c}"/></g><circle cx="22" cy="52" r="3" fill="#fff" opacity=".7"/><circle cx="33" cy="58" r="2" fill="#fff" opacity=".5"/><path d="M18 34q-3 6-3 12" stroke="#fff" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/></svg>`;
-  function render() {
-    const root = $('storeRoot'); if (!root || !on) return; const d = D(); if (!d) return;
-    const v = inv(), L = luck(), o = odds(L), pot = v.pot;
-    const oddsRow = o.map((p, k) => `<li style="--rc:${RAR[k].c}"><i></i>${RAR[k].n}<b>${(p * 100).toFixed(p < .1 ? 2 : 1)}%</b></li>`).join('');
-    const cp = price(CRATE_PCT), hp = price(CHARM_PCT), broke = d.S.bal < 1;
-    const owned = SK.filter(s => s.g === tab), eq = v.eq[tab] || '';
-    const charms = CGAMES.filter(g => v.ch[g]).map(g => v.ch[g].map((c, i) => `<li style="--rc:${RAR[c.r].c}">${CLOVER}<span><b>${GNAME[g]}</b> ${RAR[c.r].n} · +${Math.round(CHARM[c.r].up * 100)}% wins · ${Math.round(CHARM[c.r].cut * 100)}% back</span><em>${i ? 'Queued · ' : 'Active · '}${c.left} ${c.left === 1 ? 'play' : 'plays'}</em></li>`).join('')).join('');
-    root.innerHTML = `
+  const oddsRow = L => odds(L).map((p, k) => `<li style="--rc:${RAR[k].c}"><i></i>${RAR[k].n}<b>${(p * 100).toFixed(p < .1 ? 2 : 1)}%</b></li>`).join('');
+  const potLine = v => v.pot ? `+${POTS[v.pot.lv - 1].boost * 100}% · ${v.pot.left} left` : 'None';
+  function shopHTML(d, v) {
+    const L = luck(), cp = cratePrice('skin'), hp = cratePrice('charm'), have = v.cr.skin + v.cr.charm;
+    const buyBtn = (kind, cost) => cost > d.S.bal ? `<button class="go" disabled>Need ${d.fmt(cost)} chips</button>` : `<button class="go" data-buy="${kind}">Buy for ${d.fmt(cost)} chips</button>`;
+    return `
       <div class="shtop">
-        <div><h1>Casino <em class="neon-t">Shop</em></h1><p>Open crates for skins and charms. Prices follow your balance: a Lucky Crate is always 1% of your chips, a Charm Crate 5%.</p></div>
-        <div class="shstat"><span><small>Your chips</small><b>${d.fmt(d.S.bal)}</b></span><span class="${pot ? 'lit' : ''}" style="--rc:${pot ? POTS[pot.lv - 1].c : 'var(--line)'}"><small>Luck</small><b>${pot ? `+${POTS[pot.lv - 1].boost * 100}% · ${pot.left} left` : 'None'}</b></span></div>
+        <div><h1>Casino <em class="neon-t">Shop</em></h1><p>Crates and potions go straight into your inventory, so you can open or drink them whenever you like. A Lucky Crate costs 1% of your chips and a Charm Crate 5%, never less than ${d.fmt(CRATE_MIN)}.</p></div>
+        <div class="shstat"><span><small>Your chips</small><b>${d.fmt(d.S.bal)}</b></span><a class="invlink" href="#inventory"><small>Inventory</small><b>${have ? `${have} crate${have === 1 ? '' : 's'} to open` : 'Open'} →</b></a></div>
       </div>
-      <div id="reelSlot"></div>
-      <p class="msg ${noteK}" id="shMsg" aria-live="polite">${noteTxt}</p>
+      <p class="msg shmsg ${noteK}" aria-live="polite">${noteTxt}</p>
       <div class="crates">
-        <article class="crate">
-          ${CRATE_SVG('#2f7a52', '#3a9c6a', '#ffd84d')}
-          <div><h2>Lucky Crate</h2><p>One random skin for Chess, Plinko, Crash, Mines, Pool, Wheel or Table Hockey. Already own it? You get half your chips back.</p>
-          <ul class="odds">${oddsRow}</ul>
-          <button class="go" data-open="skin" ${busy || broke ? 'disabled' : ''}>Open for ${d.fmt(cp)} chips</button></div>
+        <article class="crate">${LUCKY()}
+          <div><h2>Lucky Crate</h2><p>One random skin for Chess, Plinko, Crash, Mines, Pool, Wheel or Table Hockey. Already own it? You get ${d.fmt(Math.floor(CRATE_MIN * DUPE_BACK))} chips instead.</p>
+          <ul class="odds">${oddsRow(L)}</ul>${buyBtn('skin', cp)}${v.cr.skin ? `<p class="own">You have ${v.cr.skin} unopened</p>` : ''}</div>
         </article>
-        <article class="crate ch">
-          ${CRATE_SVG('#4b2a8c', '#6a3fc0', '#3dffa2')}
+        <article class="crate ch">${CHARMC()}
           <div><h2>Charm Crate</h2><p>A charm for one game. For your next ${CHARM_PLAYS} bets there it adds 10–100% to your winnings and hands back 5–20% of what you lose. Head-to-head matches don't count.</p>
-          <ul class="odds">${oddsRow}</ul>
-          <button class="go" data-open="charm" ${busy || broke ? 'disabled' : ''}>Open for ${d.fmt(hp)} chips</button></div>
+          <ul class="odds">${oddsRow(L)}</ul>${buyBtn('charm', hp)}${v.cr.charm ? `<p class="own">You have ${v.cr.charm} unopened</p>` : ''}</div>
         </article>
       </div>
+      <p class="note" style="margin-top:10px">Odds shown ${L ? `include your ${POTS[v.pot.lv - 1].n} (+${L * 100}% luck)` : 'without a luck potion'}. Luck counts when you open a crate, not when you buy it.</p>
       <h2 class="shh">Luck potions</h2>
-      <p class="note">Each potion lasts ${POT_ROLLS} crate openings (either crate) and raises the odds of the rarer tiers. One potion works at a time; buying the same one again adds ${POT_ROLLS} more openings.</p>
-      <div class="pots">${POTS.map(P => `<article class="pot" style="--rc:${P.c}">${POT_SVG(P.c)}<div><h3>${P.n}</h3><p><b>+${P.boost * 100}%</b> luck · ${P.pct * 100}% of your chips</p><button class="vsb ${pot && pot.lv === P.lv ? 'ok' : ''}" data-pot="${P.lv}" ${busy || broke ? 'disabled' : ''}>${pot && pot.lv === P.lv ? 'Add 100 more' : 'Buy'} · ${d.fmt(price(P.pct))}</button></div></article>`).join('')}</div>
-      <h2 class="shh">Your skins <small>${v.sk.length} of ${SK.length}</small></h2>
-      <div class="ltabs">${GAMES.map(g => `<button data-tab="${g}" aria-pressed="${g === tab}">${GNAME[g]} <small>${SK.filter(s => s.g === g && v.sk.includes(s.id)).length}/${SK.filter(s => s.g === g).length}</small></button>`).join('')}</div>
-      <div class="locker">
-        <div class="lk ${!eq ? 'eq' : ''}" style="--rc:#8fb3a2"><div class="rart">${preview(tab)}</div><b>Classic</b><i>Default</i><button class="vsb ${!eq ? 'ok' : 'ghost'}" data-eq="def-${tab}" ${!eq ? 'disabled' : ''}>${!eq ? 'Equipped' : 'Equip'}</button></div>
-        ${owned.map(s => { const has = v.sk.includes(s.id), isEq = eq === s.id; return `<div class="lk ${has ? '' : 'lock'} ${isEq ? 'eq' : ''}" style="--rc:${RAR[s.r].c}"><div class="rart">${preview(s.g, s.id)}</div><b>${s.n}</b><i>${RAR[s.r].n}</i>${has ? `<button class="vsb ${isEq ? 'ok' : 'ghost'}" data-eq="${s.id}" ${isEq ? 'disabled' : ''}>${isEq ? 'Equipped' : 'Equip'}</button>` : '<span class="lkd">From the Lucky Crate</span>'}</div>`; }).join('')}
-      </div>
-      <h2 class="shh">Your charms</h2>
-      ${charms ? `<ul class="chlist">${charms}</ul>` : '<p class="note">No charms yet. Open a Charm Crate to get one.</p>'}
-      <p class="note" style="margin-top:22px">Crates, potions and charms are bought with play chips only. There's no real money anywhere in the casino.</p>`;
-    // the reel lives outside the re-rendered markup so a roll keeps going while the page updates
-    $('reelSlot').replaceWith(reelEl());
+      <p class="note">Drink one from your inventory and it lasts ${POT_ROLLS} crate openings (either crate), raising the odds of the rarer tiers.</p>
+      <div class="pots">${POTS.map(P => { const c = price(P.pct); return `<article class="pot" style="--rc:${P.c}">${POT_SVG(P.c)}<div><h3>${P.n}</h3><p><b>+${P.boost * 100}%</b> luck · ${P.pct * 100}% of your chips</p><button class="vsb" data-buypot="${P.lv}" ${d.S.bal < 1 || c > d.S.bal ? 'disabled' : ''}>Buy · ${d.fmt(c)}</button>${v.pt[P.lv] ? `<small class="own">${v.pt[P.lv]} in your inventory</small>` : ''}</div></article>`; }).join('')}</div>
+      <p class="note" style="margin-top:22px">Everything here is bought with play chips. There's no real money anywhere in the casino.</p>`;
   }
-  let reel = null;
-  function reelEl() {
-    if (!reel) { reel = document.createElement('div'); reel.className = 'reelbox'; reel.id = 'reelBox'; reel.hidden = true; reel.innerHTML = '<div class="reel" id="reel"><div class="rstrip" id="rStrip"></div><i class="rmark"></i></div><div class="rres" id="rRes"></div><button class="rskip" id="rSkip" hidden>Skip</button>'; }
-    return reel;
+  function invHTML(d, v) {
+    const L = luck(), owned = SK.filter(s => v.sk.includes(s.id));
+    const byR = RAR.map((r, k) => `<li style="--rc:${r.c}"><i></i>${r.n}<b>${owned.filter(s => s.r === k).length}/${SK.filter(s => s.r === k).length}</b></li>`).join('');
+    const crateCard = (kind, art, name) => `<article class="icrate ${kind === 'charm' ? 'ch' : ''}">${art}<div><h3>${name}</h3><p class="cnt"><b>${v.cr[kind]}</b> unopened</p>${v.cr[kind] ? `<button class="go" data-open="${kind}">Open</button>` : `<a class="vsb ghost" href="#store">Buy in the shop</a>`}</div></article>`;
+    const potCards = POTS.map(P => `<article class="pot ${v.pt[P.lv] ? '' : 'none'}" style="--rc:${P.c}">${POT_SVG(P.c)}<div><h3>${P.n}</h3><p><b>+${P.boost * 100}%</b> luck · ${POT_ROLLS} openings</p><p class="cnt"><b>${v.pt[P.lv]}</b> in stock</p>${v.pt[P.lv] ? `<button class="vsb ok" data-drink="${P.lv}">${v.pot && v.pot.lv === P.lv ? `Drink (+${POT_ROLLS} more)` : 'Drink'}</button>` : `<a class="vsb ghost" href="#store">Buy in the shop</a>`}</div></article>`).join('');
+    const charms = CGAMES.filter(g => v.ch[g]).map(g => v.ch[g].map((c, i) => `<li style="--rc:${RAR[c.r].c}">${CLOVER}<span><b>${GNAME[g]}</b> ${RAR[c.r].n} · +${Math.round(CHARM[c.r].up * 100)}% wins · ${Math.round(CHARM[c.r].cut * 100)}% back</span><em>${i ? 'Queued · ' : 'Active · '}${c.left}/${CHARM_PLAYS} plays<u style="width:${c.left / CHARM_PLAYS * 100}%"></u></em></li>`).join('')).join('');
+    const potBox = v.pot ? (() => { const P = POTS[v.pot.lv - 1]; return `<div class="boost" style="--rc:${P.c}">${POT_SVG(P.c)}<span><b>${P.n}</b> +${P.boost * 100}% luck on crate openings</span><em>${v.pot.left} openings left<u style="width:${Math.min(100, v.pot.left / POT_ROLLS * 100)}%"></u></em></div>`; })() : '';
+    const list = tab === 'all' ? owned.slice().sort((a, b) => b.r - a.r) : SK.filter(s => s.g === tab);
+    const card = s => { const has = v.sk.includes(s.id), isEq = v.eq[s.g] === s.id; return `<div class="lk ${has ? '' : 'lock'} ${isEq ? 'eq' : ''}" style="--rc:${RAR[s.r].c}"><div class="rart">${preview(s.g, s.id)}${tab === 'all' ? `<small>${GNAME[s.g]}</small>` : ''}</div><b>${s.n}</b><i>${RAR[s.r].n}</i>${has ? `<button class="vsb ${isEq ? 'ok' : 'ghost'}" data-eq="${s.id}" ${isEq ? 'disabled' : ''}>${isEq ? 'Equipped' : 'Equip'}</button>` : '<span class="lkd">From the Lucky Crate</span>'}</div>`; };
+    const classic = tab === 'all' ? '' : (() => { const eq = v.eq[tab]; return `<div class="lk ${!eq ? 'eq' : ''}" style="--rc:#8fb3a2"><div class="rart">${preview(tab)}</div><b>Classic</b><i>Default</i><button class="vsb ${!eq ? 'ok' : 'ghost'}" data-eq="def-${tab}" ${!eq ? 'disabled' : ''}>${!eq ? 'Equipped' : 'Equip'}</button></div>`; })();
+    return `
+      <div class="shtop">
+        <div><h1><em class="neon-t">Inventory</em></h1><p>Your crates, potions, boosts and skins. Open crates here, drink potions, and pick the look for every table.</p></div>
+        <div class="shstat"><span><small>Skins</small><b>${owned.length}/${SK.length}</b></span><span><small>Crates opened</small><b>${v.st.skin + v.st.charm}</b></span><span><small>Best pull</small><b style="color:${v.st.best >= 0 ? RAR[v.st.best].c : 'inherit'}">${v.st.best >= 0 ? RAR[v.st.best].n : '–'}</b></span><a class="invlink" href="#store"><small>Casino Shop</small><b>Buy more →</b></a></div>
+      </div>
+      <p class="msg shmsg ${noteK}" aria-live="polite">${noteTxt}</p>
+      <h2 class="shh">Crates</h2>
+      <div class="icrates">${crateCard('skin', LUCKY(), 'Lucky Crate')}${crateCard('charm', CHARMC(), 'Charm Crate')}</div>
+      <p class="note" style="margin-top:8px">Odds right now: </p><ul class="odds">${oddsRow(L)}</ul>
+      <h2 class="shh">Active boosts</h2>
+      ${potBox || charms ? `${potBox}${charms ? `<ul class="chlist">${charms}</ul>` : ''}` : '<p class="note">Nothing active. Drink a potion below, or open a Charm Crate.</p>'}
+      <h2 class="shh">Potions</h2>
+      <div class="pots">${potCards}</div>
+      <h2 class="shh">Skins <small>${owned.length} of ${SK.length}</small></h2>
+      <ul class="odds rcount">${byR}</ul>
+      <div class="ltabs"><button data-tab="all" aria-pressed="${tab === 'all'}">All owned <small>${owned.length}</small></button>${GAMES.map(g => `<button data-tab="${g}" aria-pressed="${g === tab}">${GNAME[g]} <small>${SK.filter(s => s.g === g && v.sk.includes(s.id)).length}/${SK.filter(s => s.g === g).length}</small></button>`).join('')}</div>
+      <div class="locker">${classic}${list.map(card).join('') || (tab === 'all' ? '<p class="note">No skins yet. Open a Lucky Crate to get your first one.</p>' : '')}</div>`;
+  }
+  function refresh() {
+    badge();
+    const d = D(); if (!d || !page) return; const v = inv();
+    if (page === 'store') { const r = $('storeRoot'); if (r) r.innerHTML = shopHTML(d, v); }
+    if (page === 'inventory') { const r = $('invRoot'); if (r) r.innerHTML = invHTML(d, v); }
+  }
+  function badge() {
+    const b = $('invN'); if (!b || !D()) return; const v = inv(), n = v.cr.skin + v.cr.charm;
+    b.textContent = n > 99 ? '99+' : String(n); b.hidden = !n;
+    const bt = $('invB'); if (bt) bt.classList.toggle('boost', !!(v.pot || Object.keys(v.ch).length));
   }
   document.addEventListener('click', e => {
-    if (!on) return;
-    const t = e.target.closest('[data-open],[data-pot],[data-eq],[data-tab],#rSkip'); if (!t || !$('storeV').contains(t)) return;
-    if (t.id === 'rSkip') { skipFn && skipFn(); return; }
-    if (t.dataset.open) { const k = t.dataset.open; spin(k, k === 'skin' ? CRATE_PCT : CHARM_PCT); return; }
-    if (t.dataset.pot) { buyPot(Number(t.dataset.pot)); return; }
-    if (t.dataset.eq !== undefined) { const id = t.dataset.eq; equip(id); const s = BYID[id]; if (s) note(`${s.n} equipped for ${GNAME[s.g]}.`, 'w'); return; }
-    if (t.dataset.tab) { tab = t.dataset.tab; render(); }
+    if (!page) return;
+    const t = e.target.closest('[data-buy],[data-buypot],[data-open],[data-drink],[data-eq],[data-tab]'); if (!t) return;
+    const host = page === 'store' ? $('storeV') : $('invV'); if (!host || !host.contains(t)) return;
+    if (t.dataset.buy) buyCrate(t.dataset.buy);
+    else if (t.dataset.buypot) buyPot(Number(t.dataset.buypot));
+    else if (t.dataset.open) openCrate(t.dataset.open);
+    else if (t.dataset.drink) drink(Number(t.dataset.drink));
+    else if (t.dataset.eq !== undefined) equip(t.dataset.eq);
+    else if (t.dataset.tab) { tab = t.dataset.tab; refresh(); }
   });
-  function show(v) { on = v; if (v) render(); }
-  function bal() { if (on) render(); pill(); }
+  function show(v) { page = v === 'store' || v === 'inventory' ? v : ''; if (!page && modal && !modal.hidden && !busy) closeModal(); refresh(); }
+  function bal() { if (!busy) refresh(); else badge(); pill(); }
 
-  window.SHOP = { sk, charm, pill, show, bal, gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, _odds: odds };
+  window.SHOP = { sk, charm, pill, show, bal, badge, gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, _odds: odds, _inv: inv };
 })();
