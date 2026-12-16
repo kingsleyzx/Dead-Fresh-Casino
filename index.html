@@ -126,9 +126,6 @@ footer{padding:20px max(3vw,16px) 30px;font-size:14px;color:var(--mut);border-to
 .stage .sub{color:var(--mut);margin:6px 0 14px;max-width:64ch}
 .board{position:relative;border-radius:22px;padding:clamp(8px,1.4vw,14px);border:2px solid transparent;background:linear-gradient(#12221b,#12221b) padding-box,linear-gradient(135deg,#c6f42d,#41dd94 45%,#f08e4c) border-box;box-shadow:0 0 36px rgba(198,244,45,.22),0 34px 70px -24px rgba(0,0,0,.85)}
 canvas{display:block;width:100%;border-radius:12px}
-.bulbs{height:12px;margin:0 4px 10px;background:radial-gradient(circle at 6px 6px,#c6f42d 0 3px,transparent 4px) 0 0/24px 12px,radial-gradient(circle at 6px 6px,#f08e4c 0 3px,transparent 4px) 12px 0/24px 12px;animation:chase .8s steps(1) infinite}
-.bulbs.b{margin:10px 4px 0}
-@keyframes chase{50%{background-position:12px 0,0 0}}
 .recent{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;min-height:30px}
 .recent span{font:700 14px Rubik,sans-serif;padding:3px 10px;border-radius:999px;background:var(--p1);border:1px solid var(--line)}
 .recent .w{background:var(--lime);color:var(--o);border-color:var(--o)}.recent .l{background:#38271c;color:#f8c5a3}.recent .b{background:var(--gold);color:var(--o);border-color:var(--o);box-shadow:0 0 12px rgba(255,216,77,.6)}
@@ -248,7 +245,7 @@ kbd{font:700 13px Rubik,sans-serif;background:var(--p1);border:1px solid var(--l
 #aform{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
 #aform input{flex:1;width:100%;font-family:ui-monospace,Menlo,Consolas,monospace}
 #aform button{border:2px solid var(--o);background:var(--pink);color:#ffffff;border-radius:12px;padding:0 16px;font-weight:700;min-height:46px}
-@media(prefers-reduced-motion:reduce){.mgrid button.pop svg,.shake,.bulbs,.go::after,#win div{animation:none}.bal .num,.gcard{transition:none}}
+@media(prefers-reduced-motion:reduce){.mgrid button.pop svg,.shake,.go::after,#win div{animation:none}.bal .num,.gcard{transition:none}}
 </style>
 </head>
 <body>
@@ -315,7 +312,6 @@ kbd{font:700 13px Rubik,sans-serif;background:var(--p1);border:1px solid var(--l
       <h1 id="title">Plinko</h1>
       <p class="sub" id="sub"></p>
       <div class="board" id="board">
-        <div class="bulbs" aria-hidden="true"></div>
         <canvas id="pc" aria-label="Plinko board"></canvas>
         <canvas id="cc" aria-label="Crash chart" hidden></canvas>
         <div class="mgrid" id="mg" hidden></div>
@@ -323,7 +319,6 @@ kbd{font:700 13px Rubik,sans-serif;background:var(--p1);border:1px solid var(--l
         <canvas id="wc" aria-label="Prize wheel" hidden></canvas>
         <canvas id="hc" aria-label="Table hockey rink. Move your mouse or drag on it, or use the arrow keys, to move your mallet." tabindex="0" hidden></canvas>
         <div id="dice" hidden><div class="dnum" id="dnum">50.00</div><div class="dtrack"><div class="dzone" id="dzone"></div><div class="dmark" id="dmark"></div></div><div class="dscale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div>
-        <div class="bulbs b" aria-hidden="true"></div>
       </div>
       <div class="recent" id="recent" aria-label="Recent results"></div>
     </div>
