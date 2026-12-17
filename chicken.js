@@ -7,9 +7,9 @@
 
   // difficulty: lanes to cross and the chance of surviving each one. Payout after k lanes = 0.99 / s^k (99% return).
   const LV = {
-    easy: { n: 30, s: .95, t: 'Easy' },
-    mid: { n: 25, s: .88, t: 'Medium' },
-    hard: { n: 22, s: .80, t: 'Hard' },
+    easy: { n: 20, s: .9385, ss: [.97, .97, .97, .97, .97], t: 'Easy' },
+    mid: { n: 18, s: .841, ss: [.93, .93, .93, .93], t: 'Medium' },
+    hard: { n: 16, s: .762, ss: [.88, .88, .88], t: 'Hard' },
     dare: { n: 15, s: .65, ss: [.5, .55, .6], t: 'Daredevil' } // the first lanes are the riskiest
   };
   const sAt = (lv, i) => (LV[lv].ss && LV[lv].ss[i]) || LV[lv].s;
