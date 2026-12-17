@@ -277,14 +277,44 @@
   let noteTxt = '', noteK = '', noteT = 0;
   function note(t, k) { noteTxt = t; noteK = k || ''; document.querySelectorAll('.shmsg').forEach(n => { n.innerHTML = t; n.className = 'msg shmsg ' + noteK; }); clearTimeout(noteT); noteT = setTimeout(() => { noteTxt = ''; document.querySelectorAll('.shmsg').forEach(n => { n.textContent = ''; }); }, 7000); }
   function spend(cost) { const d = D(); d.S.bal = Math.round((d.S.bal - cost) * 100) / 100; d.S.spent = (Number(d.S.spent) || 0) + cost; }
-  function buyCrate(kind) {
-    const d = D(); if (!d) return; d.wake();
-    const cost = cratePrice(kind);
-    if (cost > d.S.bal) { note(`You need ${d.fmt(cost)} chips for that crate.`, 'l'); return; }
-    const v = inv(); spend(cost); v.cr[kind]++;
-    d.save(); d.balUI('down'); d.tone(660, .08, 'triangle', .05); setTimeout(() => d.tone(880, .1, 'triangle', .05), 80);
-    note(`${kind === 'skin' ? 'Lucky Crate' : 'Charm Crate'} added to your inventory. <a href="#inventory">Open it →</a>`, 'w'); refresh();
+  /* each crate is priced off your chips at the moment you buy it, so a bulk buy
+     costs exactly what that many single buys in a row would */
+  const qty = { skin: 1, charm: 1 };
+  function bulk(kind, n) {
+    const d = D(); if (!d) return { n: 0, total: 0 };
+    const pct = kind === 'skin' ? CRATE_PCT : CHARM_PCT; let bal = d.S.bal, total = 0, k = 0;
+    while (k < n) { const c = Math.max(CRATE_MIN, Math.floor(bal * pct)); if (c > bal) break; bal = Math.round((bal - c) * 100) / 100; total += c; k++; }
+    return { n: k, total };
   }
+  const maxBuy = kind => bulk(kind, Math.max(0, 9999 - inv().cr[kind])).n;
+  function buyCrate(kind, n) {
+    const d = D(); if (!d) return; d.wake();
+    const want = Math.max(1, Math.floor(Number(n) || 1)), cost = cratePrice(kind);
+    if (cost > d.S.bal) { note(`You need ${d.fmt(cost)} chips for that crate.`, 'l'); return; }
+    const v = inv(), r = bulk(kind, Math.min(want, 9999 - v.cr[kind]));
+    if (!r.n) { note('Your inventory is full of those crates. Open some first.', 'l'); return; }
+    spend(r.total); v.cr[kind] += r.n;
+    d.save(); d.balUI('down'); d.tone(660, .08, 'triangle', .05); setTimeout(() => d.tone(880, .1, 'triangle', .05), 80);
+    const nm = kind === 'skin' ? 'Lucky Crate' : 'Charm Crate';
+    note(`${r.n === 1 ? nm : `${r.n.toLocaleString()} ${nm}s`} added to your inventory for ${d.fmt(r.total)} chips. <a href="#inventory">Open ${r.n === 1 ? 'it' : 'them'} →</a>`, 'w');
+    qty[kind] = 1; refresh();
+  }
+  function qtyUI(kind, q, from) {
+    const box = document.querySelector(`#storeV .bulk[data-kind="${kind}"]`); if (!box) return;
+    const mx = Number(box.dataset.max) || 1; q = Math.max(1, Math.min(mx, Math.floor(Number(q) || 1))); qty[kind] = q;
+    const r = box.querySelector('[data-qr]'), nb = box.querySelector('[data-qn]');
+    if (from !== 'r') r.value = q; if (from !== 'n') nb.value = q;
+    r.style.setProperty('--p', mx > 1 ? ((q - 1) / (mx - 1) * 100) + '%' : '100%');
+    const t = bulk(kind, q); box.querySelector('[data-buy]').innerHTML = `Buy ${q.toLocaleString()} for ${D().fmt(t.total)} chips`;
+  }
+  document.addEventListener('input', e => {
+    const t = e.target; if (!t.closest || !t.closest('#storeV .bulk')) return;
+    const kind = t.closest('.bulk').dataset.kind;
+    if (t.matches('[data-qr]')) qtyUI(kind, t.value, 'r');
+    else if (t.matches('[data-qn]') && t.value !== '') qtyUI(kind, t.value, 'n');
+  });
+  document.addEventListener('change', e => { const t = e.target; if (t.matches && t.matches('#storeV .bulk [data-qn]')) qtyUI(t.closest('.bulk').dataset.kind, t.value); });
+  document.addEventListener('keydown', e => { const t = e.target; if (e.key === 'Enter' && t.matches && t.matches('#storeV .bulk [data-qn]')) { e.preventDefault(); const k = t.closest('.bulk').dataset.kind; qtyUI(k, t.value); buyCrate(k, qty[k]); } });
   function buyPot(lv) {
     const d = D(); if (!d) return; d.wake();
     const P = POTS[lv - 1], cost = price(P.pct);
@@ -524,10 +554,17 @@
   const potLine = v => v.pot ? `+${POTS[v.pot.lv - 1].boost * 100}% · ${v.pot.left} left` : 'None';
   function shopHTML(d, v) {
     const L = luck(), cp = cratePrice('skin'), hp = cratePrice('charm'), have = v.cr.skin + v.cr.charm;
-    const buyBtn = (kind, cost) => cost > d.S.bal ? `<button class="go" disabled>Need ${d.fmt(cost)} chips</button>` : `<button class="go" data-buy="${kind}">Buy for ${d.fmt(cost)} chips</button>`;
+    const buyBtn = (kind, cost) => {
+      if (cost > d.S.bal) return `<button class="go" disabled>Need ${d.fmt(cost)} chips</button>`;
+      const mx = maxBuy(kind); if (!mx) return `<button class="go" disabled>Inventory full</button>`;
+      const q = Math.max(1, Math.min(mx, qty[kind])), t = bulk(kind, q);
+      return `<div class="bulk" data-kind="${kind}" data-max="${mx}"><div class="bqrow"><span class="bqlab">How many?<small>up to ${mx.toLocaleString()} with your chips</small></span><input type="number" min="1" max="${mx}" step="1" value="${q}" data-qn inputmode="numeric" aria-label="Type a number of crates"><button class="vsb ghost sm" data-qmax="${kind}" type="button">Max</button></div>
+        <input class="bqr" type="range" min="1" max="${mx}" step="1" value="${q}" data-qr aria-label="Number of crates" style="--p:${mx > 1 ? (q - 1) / (mx - 1) * 100 : 100}%">
+        <button class="go" data-buy="${kind}">Buy ${q.toLocaleString()} for ${d.fmt(t.total)} chips</button></div>`;
+    };
     return `
       <div class="shtop">
-        <div><h1>Casino <em class="neon-t">Shop</em></h1><p>Crates and potions go straight into your inventory, so you can open or drink them whenever you like. A Lucky Crate costs 1% of your chips and a Charm Crate 5%, never less than ${d.fmt(CRATE_MIN)}.</p></div>
+        <div><h1>Casino <em class="neon-t">Shop</em></h1><p>Crates and potions go straight into your inventory, so you can open or drink them whenever you like. A Lucky Crate costs 1% of your chips and a Charm Crate 5%, never less than ${d.fmt(CRATE_MIN)}. Buying several at once prices each one off what you have left, the same as buying them one by one.</p></div>
         <div class="shstat"><span><small>Your chips</small><b>${d.fmt(d.S.bal)}</b></span><a class="invlink" href="#inventory"><small>Inventory</small><b>${have ? `${have} crate${have === 1 ? '' : 's'} to open` : 'Open'} →</b></a></div>
       </div>
       <p class="msg shmsg ${noteK}" aria-live="polite">${noteTxt}</p>
@@ -713,9 +750,10 @@
   document.addEventListener('click', e => {
     if (!page) return;
     if (page === 'profile') { const t = e.target.closest('#profV [data-pfme],#profV [data-pfedit],#profV [data-pfpick],#profV [data-pfrar],#profV [data-pfsk],#profV [data-pfav],#profV [data-pst],#profV [data-pfun]'); if (t && !t.disabled) profClick(t); return; }
+    const qm = e.target.closest('#storeV [data-qmax]'); if (qm) { qtyUI(qm.dataset.qmax, Infinity); return; }
     const t = e.target.closest('[data-buy],[data-buypot],[data-open],[data-drink],[data-eq],[data-tab],[data-view],[data-buypass],[data-tgl],[data-buyst],[data-pst]'); if (!t) return;
     const host = page === 'store' ? $('storeV') : $('invV'); if (!host || !host.contains(t)) return;
-    if (t.dataset.buy) buyCrate(t.dataset.buy);
+    if (t.dataset.buy) buyCrate(t.dataset.buy, qty[t.dataset.buy]);
     else if (t.dataset.buypot) buyPot(Number(t.dataset.buypot));
     else if (t.dataset.open) openCrate(t.dataset.open, Number(t.dataset.n) || 1);
     else if (t.dataset.buypass) buyPass(t.dataset.buypass);

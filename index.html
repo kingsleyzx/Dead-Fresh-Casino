@@ -961,6 +961,15 @@ kbd{font:700 13px Rubik,sans-serif;background:var(--p1);border:1px solid var(--l
 @media(prefers-reduced-motion:reduce){.prcard *,.prcard{animation:none!important}}
 
 @media(max-width:600px){.ps-gold .pfx,.ps-blue .pfx{background-position:top,right 20px center}.ps-gold .pfx{background-position:right 22px bottom 8px;background-size:54px}.prcard.ps-gold::before{background-size:26px,26px,26px,26px}}
+.bulk{display:grid;gap:10px;margin-top:4px}
+.bqrow{display:flex;align-items:center;gap:8px}
+.bqlab{flex:1;min-width:0;font-weight:700;font-size:14px;display:grid}.bqlab small{font-weight:500;font-size:12px;color:var(--mut)}
+.bulk input.bqr{display:block;width:100%;height:12px;min-height:0;padding:0;margin:6px 0;-webkit-appearance:none;appearance:none;border-radius:999px;border:2px solid #101b16;background:linear-gradient(90deg,#c6f42d,#3dffa2) 0/var(--p,0%) 100% no-repeat,#22382d;cursor:pointer;box-shadow:none}
+.bulk input.bqr::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#ffd84d;border:3px solid #101b16;box-shadow:0 0 10px rgba(255,216,77,.6)}
+.bulk input.bqr::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#ffd84d;border:3px solid #101b16}
+.bqrow input[type=number]{width:78px;min-height:0;padding:7px 8px;border-radius:10px;border:2px solid var(--line);background:#0b1611;color:var(--ink);font:700 16px Rubik,sans-serif;text-align:center}
+.bqrow input[type=number]:focus{outline:none;border-color:#3dffa2}
+.bulk .go{width:100%}
 /* game passes + profile styles in the shop */
 .gps,.pstys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:12px}
 .gp,.psty{display:flex;gap:14px;align-items:center;padding:16px;border-radius:20px;border:2px solid transparent;background:linear-gradient(160deg,#1f3a2d,#142519) padding-box,linear-gradient(120deg,#c6f42d,#3dffa2 50%,#ffd84d) border-box}
