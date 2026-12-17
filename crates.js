@@ -1260,6 +1260,9 @@
         bio: typeof q.bio === 'string' ? q.bio.slice(0, BIO_MAX) : '', av: okAv(q.av) ? q.av : '', st: PSID[q.st] ? q.st : '', hide: Array.isArray(q.hide) ? q.hide : [], wp: WPID[q.wp] ? q.wp : '', nw: num(q.nw) }; }
     const show = p.pick ? p.sk.map(id => BYID[id]) : rarest(p.sk, SHOW_MAX), rc = p.b >= 0 ? RAR[p.b].c : '#8fb3a2', games = p.w + p.l, wr = games ? Math.round(p.w / games * 100) : null;
     const sg = x => x > 0 ? '+' : x < 0 ? '−' : '';
+    const lv = d.lvOf ? (me ? d.lvOf(d.S.xp) : { l: Math.max(1, Math.min(d.LV_MAX, Math.floor(num(profOther.lv)) || 1)) }) : null, lc = lv ? d.LVC[d.lvTier(lv.l)] : '';
+    const lvB = lv && (me || num(profOther.lv) > 0) ? `<span class="plv" style="--lc:${lc}" title="Level ${lv.l}">${lv.l}</span>` : '';
+    const lvX = !lv || !me ? '' : `<div class="pxp" style="--lc:${lc}"><div><u style="width:${lv.l >= d.LV_MAX ? 100 : Math.min(100, lv.cur / lv.need * 100)}%"></u></div><small><b>Level ${lv.l}</b> · ${lv.l >= d.LV_MAX ? 'Max level' : `${d.fmt(lv.cur)} / ${d.fmt(lv.need)} XP to level ${lv.l + 1}`}</small></div>`;
     const ST = {
       net: ['Net profit', sg(net) + d.fmt(Math.abs(net)), net > 0 ? 'pos' : net < 0 ? 'neg' : '', 'all time'],
       wr: ['Win rate', wr === null ? '–' : wr + '%', '', games ? `${games.toLocaleString()} decided bets` : 'no decided bets yet'],
@@ -1274,8 +1277,8 @@
       <div class="prcard ps-${p.st || 'def'}" style="--rc:${rc}">
         <div class="pcover"><i class="pfx"></i></div>
         <div class="pmain">
-          <div class="pav">${avHTML(p.av, un)}</div>
-          <div class="pwho"><h1>@${d.esc(un)}</h1>${p.bio ? `<p class="pbio">${d.esc(p.bio)}</p>` : me ? '<p class="pbio none">No bio yet. Hit Edit profile to write one.</p>' : ''}</div>
+          <div class="pavw"><div class="pav">${avHTML(p.av, un)}</div>${lvB}</div>
+          <div class="pwho"><h1>@${d.esc(un)}</h1>${lvX}${p.bio ? `<p class="pbio">${d.esc(p.bio)}</p>` : me ? '<p class="pbio none">No bio yet. Hit Edit profile to write one.</p>' : ''}</div>
           <div class="pact">${me ? `<button class="vsb ${profEdit ? 'ok' : 'ghost'}" data-pfedit>${profEdit ? 'Done' : 'Edit profile'}</button>` : '<button class="vsb ghost" data-pfme>My profile</button>'}</div>
         </div>
         <div class="pchips"><span style="--rc:${rc}">Best pull <b>${p.b >= 0 ? RAR[p.b].n : 'None yet'}</b></span><span>Skins <b>${p.n}/${SK.length}</b></span><span>Crates <b>${p.c}</b></span>${p.wp ? `<span class="pwchip" style="--rc:${RAR[WPID[p.wp].r].c}">${wpSvg(p.wp)}<b>${WPID[p.wp].n}</b></span>` : ''}</div>`;
