@@ -664,6 +664,14 @@ body.crlock{overflow:hidden}
 .pv.fwheel .wheel{box-shadow:0 0 0 3px #ffd0d6,0 0 12px 4px #ff5a14,0 0 22px 6px rgba(255,46,77,.6)}
 svg.pv.fire .fx{transform-box:fill-box;transform-origin:right center;animation:pvflick2 .35s ease-in-out infinite}
 .ltabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.shtabs{position:sticky;top:8px;z-index:5;display:flex;gap:6px;margin:6px 0 20px;padding:6px;border-radius:16px;background:linear-gradient(180deg,rgba(20,38,29,.92),rgba(10,20,15,.92));border:1.5px solid #2c4a3a;box-shadow:0 10px 30px -14px #000;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow-x:auto;scrollbar-width:none}
+.shtabs::-webkit-scrollbar{display:none}
+.shtabs button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border:0;border-radius:11px;background:transparent;color:#9fbcae;font:700 14px Rubik,sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.shtabs button svg{width:19px;height:19px;flex:none}
+.shtabs button:hover{color:#e6f5ec;background:rgba(255,255,255,.05)}
+.shtabs button.on{color:#101b16;background:linear-gradient(90deg,#c6f42d,#3dffa2);box-shadow:0 0 18px rgba(198,244,45,.35)}
+.shtabs button:focus-visible{outline:2px solid #c6f42d;outline-offset:2px}
+@media(max-width:600px){.shtabs{display:grid;grid-template-columns:1fr 1fr;gap:5px}.shtabs button{padding:10px 8px;font-size:13px}}
 .ltabs button{border:2px solid var(--line);background:var(--p2);border-radius:999px;padding:7px 14px;font-weight:700;color:var(--mut);cursor:pointer}
 .ltabs button small{opacity:.75}
 .ltabs button[aria-pressed=true]{color:var(--o);background:var(--cyan);border-color:var(--o)}

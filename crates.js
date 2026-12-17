@@ -989,7 +989,14 @@
   function closeView() { if (!viewer) return; viewer.hidden = true; if (!modal || modal.hidden) document.body.classList.remove('crlock'); if (viewBack && viewBack.isConnected) viewBack.focus(); }
 
   /* ================= pages ================= */
-  let page = '', tab = 'all';
+  let page = '', tab = 'all', stab = 'crates';
+  try { const x = localStorage.getItem('dfc-stab'); if (['crates', 'potions', 'passes', 'styles'].includes(x)) stab = x; } catch (e) {}
+  const STABS = [
+    ['crates', 'Crates', '<path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5z"/><path d="M3 8.5 12 13l9-4.5M12 13v7"/>'],
+    ['potions', 'Potions', '<path d="M9.5 3h5M10 3v5.2L5.6 16.4A3 3 0 0 0 8.2 21h7.6a3 3 0 0 0 2.6-4.6L14 8.2V3"/><path d="M7.5 14h9"/>'],
+    ['passes', 'Game passes', '<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M15 6v12" stroke-dasharray="2 2"/><path d="M7 10.5h4M7 13.5h3"/>'],
+    ['styles', 'Profile styles', '<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/><path d="M18.5 3.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7L16 6l1.7-.8z"/>']
+  ];
   const CRATE_SVG = (a, b, c) => `<svg viewBox="0 0 160 120" aria-hidden="true"><ellipse cx="80" cy="110" rx="56" ry="7" fill="#000" opacity=".35"/><g stroke="#101b16" stroke-width="3" stroke-linejoin="round"><path d="M28 50h104v52a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6z" fill="${a}"/><path d="M22 34a8 8 0 0 1 8-8h100a8 8 0 0 1 8 8v18H22z" fill="${b}"/><path d="M28 64h104M28 84h104" stroke-width="2" opacity=".5"/><path d="M48 26v82M112 26v82" stroke="${c}" stroke-width="7"/><path d="M48 26v82M112 26v82" stroke-width="2" fill="none"/><rect x="68" y="44" width="24" height="26" rx="5" fill="${c}"/></g><circle cx="80" cy="57" r="4" fill="#101b16"/><path d="M80 57v7" stroke="#101b16" stroke-width="3"/><path d="M34 31h40" stroke="#fff" stroke-width="3" opacity=".35" stroke-linecap="round"/></svg>`;
   const LUCKY = () => CRATE_SVG('#2f7a52', '#3a9c6a', '#ffd84d'), CHARMC = () => CRATE_SVG('#4b2a8c', '#6a3fc0', '#3dffa2');
   const WEAPC = () => `<div class="wcrate">${CRATE_SVG('#23282e', '#3a424b', '#ff3b2e')}${wpSvg('katana', 'wcx a')}${wpSvg('axe', 'wcx b')}</div>`;
@@ -1009,11 +1016,12 @@
     };
     return `
       <div class="shtop">
-        <div><h1>Casino <em class="neon-t">Shop</em></h1><p>Crates and potions go straight into your inventory, so you can open or drink them whenever you like. A Lucky Crate costs 1% of your chips, a Weapon Crate 3% (at least ${d.fmt(WPN_MIN)}) and a Charm Crate 5%, never less than ${d.fmt(CRATE_MIN)}. Buying several at once prices each one off what you have left, the same as buying them one by one.</p></div>
+        <div><h1>Casino <em class="neon-t">Shop</em></h1><p>Everything you buy goes straight into your inventory, ready whenever you are.</p></div>
         <div class="shstat"><span><small>Your chips</small><b>${d.fmt(d.S.bal)}</b></span><a class="invlink" href="#inventory"><small>Inventory</small><b>${have ? `${have} crate${have === 1 ? '' : 's'} to open` : 'Open'} →</b></a></div>
       </div>
       <p class="msg shmsg ${noteK}" aria-live="polite">${noteTxt}</p>
-      <div class="crates">
+      <div class="shtabs" role="tablist" aria-label="Shop sections">${STABS.map(([k, n, ic]) => `<button role="tab" data-stab="${k}" aria-selected="${stab === k}" class="${stab === k ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${n}</button>`).join('')}</div>
+      ${stab !== 'crates' ? '' : `<div class="crates">
         <article class="crate">${LUCKY()}
           <div><h2>Lucky Crate</h2><p>One random skin for Chess, Plinko, Crash, Mines, Pool, Wheel or Table Hockey. Already own it? You get ${d.fmt(dupeAmt())} chips instead.</p>
           <ul class="odds">${oddsRow(L, 'skin')}</ul>${buyBtn('skin', cp)}<button class="vsb ghost cview-b" data-view="skin">See what's inside</button>${v.cr.skin ? `<p class="own">You have ${v.cr.skin} unopened</p>` : ''}</div>
@@ -1027,16 +1035,19 @@
           <ul class="odds">${oddsRow(L, 'weapon')}</ul>${buyBtn('weapon', wpp)}<button class="vsb ghost cview-b" data-view="weapon">See what's inside</button>${v.cr.weapon ? `<p class="own">You have ${v.cr.weapon} unopened</p>` : ''}</div>
         </article>
       </div>
-      <p class="note" style="margin-top:10px">Odds shown ${L ? `include +${Math.round(L * 100)}% luck` : 'without a luck potion'}. Luck counts when you open a crate, not when you buy it.</p>
-      <h2 class="shh">Luck potions</h2>
+      <p class="note" style="margin-top:10px">A Lucky Crate costs 1% of your chips, a Weapon Crate 3% (at least ${d.fmt(WPN_MIN)}) and a Charm Crate 5%, never less than ${d.fmt(CRATE_MIN)}. Buying several at once prices each one off what you have left. Odds shown ${L ? `include +${Math.round(L * 100)}% luck` : 'without a luck potion'}; luck counts when you open a crate, not when you buy it.</p>`}
+      ${stab !== 'potions' ? '' : `<h2 class="shh">Luck potions</h2>
       <p class="note">Drink one from your inventory and it lasts ${potRolls()} crate openings (any crate), raising the odds of the rarer tiers. Only one potion can be active at a time.</p>
       <div class="pots">${POTS.map(P => { const c = price(P.pct); return `<article class="pot" style="--rc:${P.c}">${POT_SVG(P.c)}<div><h3>${P.n}</h3><p><b>+${P.boost * 100}%</b> luck · ${P.pct * 100}% of your chips</p><button class="vsb" data-buypot="${P.lv}" ${d.S.bal < 1 || c > d.S.bal ? 'disabled' : ''}>Buy · ${d.fmt(c)}</button>${v.pt[P.lv] ? `<small class="own">${v.pt[P.lv]} in your inventory</small>` : ''}</div></article>`; }).join('')}</div>
-      <h2 class="shh">Game passes</h2>
+`}
+      ${stab !== 'passes' ? '' : `<h2 class="shh">Game passes</h2>
       <p class="note">Bought once, yours forever. Switch them on or off whenever you like.</p>
       <div class="gps">${GPS.map(g => { const own = v.gp[g.id], on = v.opt[g.id]; return `<article class="gp ${own ? 'own' : ''}">${GP_SVG}<div><h3>${g.n}${own ? '<small>Owned</small>' : ''}</h3><p>${g.d}</p>${own ? passSwitch(g.id, on) : `<button class="go" data-buypass="${g.id}" ${g.cost > d.S.bal ? 'disabled' : ''}>${g.cost > d.S.bal ? `Need ${d.fmt(g.cost)} chips` : `Buy for ${d.fmt(g.cost)} chips`}</button>`}</div></article>`; }).join('')}</div>
-      <h2 class="shh">Profile styles</h2>
+`}
+      ${stab !== 'styles' ? '' : `<h2 class="shh">Profile styles</h2>
       <p class="note">Change how your profile looks to everyone who opens it from the leaderboard. Buy once, swap any time from your profile.</p>
       <div class="pstys">${PSTY.map(x => { const own = v.ps.includes(x.id), on = v.pf.st === x.id; return `<article class="psty psty-${x.id}" style="--rc:${x.c}">${styleMini(x.id)}<div><h3>${x.n}${own ? '<small>Owned</small>' : ''}</h3><p>${x.d}</p>${own ? `<button class="vsb ${on ? 'ok' : 'ghost'}" data-pst="${x.id}" ${on ? 'disabled' : ''}>${on ? 'Equipped' : 'Equip'}</button>` : `<button class="vsb" data-buyst="${x.id}" ${x.cost > d.S.bal ? 'disabled' : ''}>Buy · ${d.fmt(x.cost)}</button>`}</div></article>`; }).join('')}</div>
+`}
       <p class="note" style="margin-top:22px">Everything here is bought with play chips. There's no real money anywhere in the casino.</p>`;
   }
   const GP_SVG = '<svg class="gpi" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="10" width="40" height="28" rx="7" fill="#c6f42d" stroke="#101b16" stroke-width="2.5"/><path d="M4 19h40" stroke="#101b16" stroke-width="2.5"/><path d="M14 25l6 4.5-6 4.5zM23 25l6 4.5-6 4.5z" fill="#101b16"/><path d="M33 25v9" stroke="#101b16" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="11" r="6" fill="#ffd84d" stroke="#101b16" stroke-width="2"/><path d="M35.5 11l1.8 1.8 3.4-3.6" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1419,9 +1430,10 @@
     if (!page) return;
     if (page === 'profile') { const t = e.target.closest('#profV [data-pfme],#profV [data-pfedit],#profV [data-pfpick],#profV [data-pfrar],#profV [data-pfsk],#profV [data-pfav],#profV [data-pst],#profV [data-pfun]'); if (t && !t.disabled) profClick(t); return; }
     const qm = e.target.closest('#storeV [data-qmax]'); if (qm) { qtyUI(qm.dataset.qmax, Infinity); return; }
-    const t = e.target.closest('[data-tteq],[data-wpplay],[data-buy],[data-buypot],[data-open],[data-drink],[data-eq],[data-tab],[data-view],[data-buypass],[data-tgl],[data-buyst],[data-pst]'); if (!t) return;
+    const t = e.target.closest('[data-stab],[data-tteq],[data-wpplay],[data-buy],[data-buypot],[data-open],[data-drink],[data-eq],[data-tab],[data-view],[data-buypass],[data-tgl],[data-buyst],[data-pst]'); if (!t) return;
     const host = page === 'store' ? $('storeV') : $('invV'); if (!host || !host.contains(t)) return;
-    if (t.dataset.tteq) { const v = inv(), id = t.dataset.tteq; v.te = id !== 'none' && v.tt.includes(id) ? id : ''; D().save(); refresh(); }
+    if (t.dataset.stab) { stab = t.dataset.stab; try { localStorage.setItem('dfc-stab', stab); } catch (er) {} refresh(); }
+    else if (t.dataset.tteq) { const v = inv(), id = t.dataset.tteq; v.te = id !== 'none' && v.tt.includes(id) ? id : ''; D().save(); refresh(); }
     else if (t.dataset.wpplay) { const d = D(); if (d && d.ADMIN) finisher(t.dataset.wpplay, d.UN || 'You', { mine: true }); }
     else if (t.dataset.buy) buyCrate(t.dataset.buy, qty[t.dataset.buy]);
     else if (t.dataset.buypot) buyPot(Number(t.dataset.buypot));
