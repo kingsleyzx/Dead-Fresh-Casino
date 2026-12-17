@@ -10,9 +10,10 @@
     easy: { n: 30, s: .95, t: 'Easy' },
     mid: { n: 25, s: .88, t: 'Medium' },
     hard: { n: 22, s: .80, t: 'Hard' },
-    dare: { n: 16, s: .65, t: 'Daredevil' }
+    dare: { n: 15, s: .65, ss: [.5, .55, .6], t: 'Daredevil' } // the first lanes are the riskiest
   };
-  const mult = (lv, k) => k ? Math.floor(.99 / Math.pow(LV[lv].s, k) * 100) / 100 : 1;
+  const sAt = (lv, i) => (LV[lv].ss && LV[lv].ss[i]) || LV[lv].s;
+  const mult = (lv, k) => { if (!k) return 1; let p = 1; for (let i = 0; i < k; i++) p *= sAt(lv, i); return Math.floor(.99 / p * 100) / 100; };
   const fx = m => (m >= 100 ? Math.round(m).toLocaleString() : m >= 10 ? m.toFixed(1) : m.toFixed(2)) + '×';
 
   const H = 420, START = 190, LW = 124, FIN = 300, GY = 252, BAR = GY - 136;
@@ -40,7 +41,7 @@
     const d = D(), n = LV[G.lv].n, to = G.pos + 1; if (to >= n) return;
     d.wake();
     const lucky = d.A && d.A.lucky;
-    const safe = lucky || Math.random() < LV[G.lv].s;
+    const safe = lucky || Math.random() < sAt(G.lv, to);
     G.hop = { from: G.pos, to, t: 0, dur: .34, safe };
     if (safe) clearLane(to);
     d.tone(520 + to * 18, .07, 'triangle', .05);
