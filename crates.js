@@ -1064,15 +1064,17 @@
   function finisher(id, who, o) {
     const w = WPID[id], d = D(); if (!w || !d) return; o = o || {};
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (finEl) finEl.remove();
+    if (finEl) { if (finEl._cleanup) finEl._cleanup(); finEl.remove(); finEl = null; }
+    if (w.r >= MYTHIC) return bigFinish(w, who, o, d);
+    const cine = false;
     const el = finEl = document.createElement('div'); const f = w.f, dur = o.short ? 1700 : 2700;
     el.className = `wfin f-${f} wr${w.r}${o.short ? ' wshort' : ''}${o.mine ? ' wmine' : ''}`; el.setAttribute('aria-hidden', 'true');
     el.style.setProperty('--wc', w.c); el.style.setProperty('--rc', RAR[w.r].c); el.style.setProperty('--dur', dur + 'ms');
     const cut = '<svg class="wf-cut" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><path class="c2" d="M-20 92L180 8" pathLength="1"/><path d="M-20 92L180 8" pathLength="1"/></svg>';
     const fx = f === 'slash' ? cut : f === 'void' ? `<div class="wf-half a"></div><div class="wf-half b"></div>${cut}` : f === 'smash' ? '<i class="wf-ring"></i><i class="wf-ring r2"></i><svg class="wf-crack" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><path d="M50 52L38 40L30 42L18 30M50 52L62 38L74 40L84 26M50 52L46 66L34 74L28 90M50 52L60 64L72 66L80 84M50 52L70 52L82 58" pathLength="1"/></svg>' : '<i class="wf-trail"></i><i class="wf-ring hitr"></i>';
+    const hitAt = f === 'smash' ? 380 : f === 'shot' ? 300 : 420; 
     el.innerHTML = `<i class="wf-dim"></i>${fx}<div class="wf-wpn">${wpSvg(w.id)}</div><i class="wf-flash"></i><div class="wf-cap"><small>${o.mine ? 'You win' : 'Winner'}</small><b>${d.esc(who || '')}</b><span>${w.n}</span></div>`;
     document.body.appendChild(el);
-    const hitAt = f === 'smash' ? 380 : f === 'shot' ? 300 : 420;
     if (f === 'shot') d.tone(1400, .05, 'square', .04);
     else d.tone(f === 'smash' ? 180 : 900, .18, f === 'smash' ? 'sawtooth' : 'triangle', .04);
     setTimeout(() => { if (!el.isConnected) return; d.tone(f === 'smash' ? 70 : f === 'void' ? 110 : 200, .45, 'sawtooth', .07); d.tone(f === 'void' ? 1320 : 990, .22, 'triangle', .05);
@@ -1081,6 +1083,154 @@
     requestAnimationFrame(() => el.classList.add('wgo'));
     setTimeout(() => { el.classList.add('wout'); setTimeout(() => { el.remove(); if (finEl === el) finEl = null; }, 400); }, dur);
   }
+
+  /* ================= Mythic and Secret finishers: a full-screen attack, then "NAME WINS" ================= */
+  const RUNES = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
+  function bigFinish(w, who, o, d) {
+    const kind = w.f === 'void' ? 'rip' : w.f === 'smash' ? 'shatter' : 'spell';
+    const el = finEl = document.createElement('div'), dur = o.short ? 4000 : 5400, name = d.esc(who || 'Someone');
+    el.className = `wbig b-${kind}${o.short ? ' wshort' : ''}`; el.setAttribute('aria-hidden', 'true');
+    el.style.setProperty('--wc', w.c); el.style.setProperty('--rc', RAR[w.r].c);
+    el.innerHTML = `<i class="wb-dim"></i><canvas class="wb-cv"></canvas><div class="wb-stage"></div><i class="wb-flash"></i><div class="wb-win"><b data-t="${name}">${name}</b><em>WINS</em><span>${RAR[w.r].n} · ${w.n}</span></div>`;
+    document.body.appendChild(el);
+    const W = innerWidth, H = innerHeight, dpr = Math.min(1.5, devicePixelRatio || 1), cv = el.querySelector('.wb-cv');
+    cv.width = W * dpr; cv.height = H * dpr; const c = cv.getContext('2d'); c.scale(dpr, dpr);
+    const at = (ms, f) => setTimeout(() => { if (el.isConnected) f(); }, ms);
+    const shake = () => { el.classList.remove('bshk'); void el.offsetWidth; el.classList.add('bshk'); const a = document.querySelector('.app'); if (a) { a.classList.remove('wshk'); void a.offsetWidth; a.classList.add('wshk'); } };
+    const flash = () => { el.classList.remove('bfl'); void el.offsetWidth; el.classList.add('bfl'); };
+    const parts = []; let draw = null; const t0 = performance.now();
+    const spark = (x, y, n, cols, sp, extra) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (sp || 8) * (.25 + Math.random()); parts.push(Object.assign({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 1 + Math.random() * 2.4, life: 40 + Math.random() * 60, age: 0, c: cols[i % cols.length] }, extra || {})); } };
+    const loop = now => {
+      if (!el.isConnected) return; c.clearRect(0, 0, W, H); if (draw) draw(now - t0);
+      c.save(); c.globalCompositeOperation = 'lighter';
+      for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.age++;
+        if (p.to) { p.vx = p.vx * .9 + (p.to[0] - p.x) * .012; p.vy = p.vy * .9 + (p.to[1] - p.y) * .012; } else { p.vx *= p.dr || .965; p.vy = p.vy * (p.dr || .965) + (p.g || 0); }
+        p.x += p.vx; p.y += p.vy; const k = 1 - p.age / p.life; if (k <= 0 || (p.to && Math.hypot(p.to[0] - p.x, p.to[1] - p.y) < 6)) { parts.splice(i, 1); continue; }
+        const a = Math.min(1, k * 1.6), rr = p.r * (.5 + k * .5); c.fillStyle = p.c; c.globalAlpha = a * .22; c.beginPath(); c.arc(p.x, p.y, rr * 3, 0, 7); c.fill(); c.globalAlpha = a; c.beginPath(); c.arc(p.x, p.y, rr, 0, 7); c.fill(); }
+      c.restore(); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+    let done = false; el._cleanup = () => {};
+    const x = { el, st: el.querySelector('.wb-stage'), c, W, H, d, w, o, at, shake, flash, spark, parts, setDraw: f => { draw = f; } };
+    const textAt = SCN[kind](x);
+    at(textAt, () => { el.classList.add('wn'); shake(); d.tone(55, .7, 'sawtooth', .07); d.tone(110, .5, 'square', .03);
+      if (o.mine) d.burst(W / 2, H / 2, 140, [w.c, '#ffffff', RAR[w.r].c], 'spark', 440); });
+    requestAnimationFrame(() => el.classList.add('bgo'));
+    const end = () => { if (done) return; done = true; try { el._cleanup(); } catch (e) {} el.remove(); if (finEl === el) finEl = null; };
+    at(dur, () => { el.classList.add('bout'); setTimeout(end, 600); });
+    setTimeout(() => { if (!done) { try { el._cleanup(); } catch (e) {} } }, dur + 2000); // the page always comes back
+  }
+  const SCN = {
+    /* Hellfire Axe: thrown end over end at the camera, cracks the glass, then smashes through it */
+    shatter(x) {
+      const { st, c, W, H, d, at, shake, flash, spark, parts } = x, ix = W * .5, iy = H * .44, T = 720, B = T + 560, S = Math.min(W, H) / 800;
+      st.innerHTML = `<div class="wb-throw">${wpSvg(x.w.id)}</div>`;
+      for (let i = 0; i < 6; i++) at(i * 115, () => d.tone(160 + i * 70, .09, 'sawtooth', .02 + i * .004));
+      const N = 14, R = Math.hypot(W, H), rays = [];
+      for (let i = 0; i < N; i++) { const a = i / N * 6.283 + (Math.random() - .5) * .3, pts = [[ix, iy]]; let r = 0;
+        while (r < R) { r += (24 + Math.random() * 70) * Math.max(.7, S); const aa = a + (Math.random() - .5) * .14; pts.push([ix + Math.cos(aa) * r, iy + Math.sin(aa) * r]); } rays.push(pts); }
+      const atR = (p, r) => { for (let k = 1; k < p.length; k++) { const d0 = Math.hypot(p[k - 1][0] - ix, p[k - 1][1] - iy), d1 = Math.hypot(p[k][0] - ix, p[k][1] - iy); if (d1 >= r) { const f = (r - d0) / ((d1 - d0) || 1); return [p[k - 1][0] + (p[k][0] - p[k - 1][0]) * f, p[k - 1][1] + (p[k][1] - p[k - 1][1]) * f]; } } return p[p.length - 1]; };
+      const rings = [45, 110, 200, 330, 520].map(v => v * S), radii = [0, ...rings, R], shards = [];
+      for (let i = 0; i < N; i++) for (let j = 0; j < radii.length - 1; j++) {
+        const A = rays[i], Bq = rays[(i + 1) % N], q = [atR(A, radii[j]), atR(A, radii[j + 1]), atR(Bq, radii[j + 1]), atR(Bq, radii[j])];
+        const cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4, dx = cx - ix, dy = cy - iy, dl = Math.hypot(dx, dy) || 1, sp = (3 + Math.random() * 7) * (1.2 - j * .12);
+        shards.push({ q: q.map(p => [p[0] - cx, p[1] - cy]), x: cx, y: cy, vx: dx / dl * sp, vy: dy / dl * sp - 3 - Math.random() * 3, a: 0, va: (Math.random() - .5) * .14, j, z: 1 });
+      }
+      const shG = c.createLinearGradient(-60, -60, 60, 60); shG.addColorStop(0, 'rgba(40,46,54,.82)'); shG.addColorStop(.45, 'rgba(150,170,190,.35)'); shG.addColorStop(.55, 'rgba(30,34,40,.8)'); shG.addColorStop(1, 'rgba(60,70,84,.7)');
+      const ring = (r, k) => { c.beginPath(); rays.forEach((p, i) => { const pt = atR(p, r * (.92 + (i * 37 % 9) / 50)); i ? c.lineTo(pt[0], pt[1]) : c.moveTo(pt[0], pt[1]); }); c.closePath(); c.globalAlpha = .55 * k; c.stroke(); c.globalAlpha = 1; };
+      x.setDraw(t => {
+        if (t < T) return;
+        if (t < B) { const k = Math.min(1, (t - T) / 160);
+          c.save(); c.strokeStyle = '#fff';
+          for (const lw of [5, 1.4]) { c.lineWidth = lw; c.globalAlpha = lw > 2 ? .18 : 1; c.beginPath(); for (const p of rays) { const n = Math.max(2, Math.ceil(p.length * k)); c.moveTo(p[0][0], p[0][1]); for (let q = 1; q < n; q++) c.lineTo(p[q][0], p[q][1]); } c.stroke(); }
+          c.globalAlpha = 1; c.lineWidth = 1.2; rings.forEach((r, i) => { if (k > i / rings.length) ring(r, k); });
+          const g = c.createRadialGradient(ix, iy, 0, ix, iy, 110 * S + 40); g.addColorStop(0, 'rgba(255,220,180,.65)'); g.addColorStop(1, 'rgba(255,120,40,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+          const sh = c.createLinearGradient(0, 0, W, H); sh.addColorStop(.3, 'rgba(255,255,255,0)'); sh.addColorStop(.42, 'rgba(255,255,255,.07)'); sh.addColorStop(.5, 'rgba(255,255,255,0)'); c.fillStyle = sh; c.fillRect(0, 0, W, H);
+          c.restore(); return; }
+        const dt = t - B; c.fillStyle = shG; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.3;
+        for (const s of shards) { if (dt > s.j * 35) { s.vy += .5; s.x += s.vx; s.y += s.vy; s.a += s.va; s.z += .004; }
+          if (s.y > H + 400) continue;
+          c.save(); c.translate(s.x, s.y); c.rotate(s.a); c.scale(s.z, s.z); c.beginPath(); s.q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath();
+          c.fill(); c.stroke(); c.restore(); }
+      });
+      at(T, () => { x.el.classList.add('hit'); shake(); flash(); d.tone(85, .5, 'sawtooth', .08); for (let i = 0; i < 9; i++) setTimeout(() => d.tone(2400 + Math.random() * 2600, .05, 'triangle', .022), i * 22);
+        spark(ix, iy, 70, ['#ffffff', '#ffd27a', '#ff6a1a'], 11); });
+      at(B, () => { x.el.classList.add('brk'); shake(); d.tone(60, .8, 'sine', .12); for (let i = 0; i < 16; i++) setTimeout(() => d.tone(1800 + Math.random() * 3200, .06, 'triangle', .025), i * 30);
+        spark(ix, iy, 160, ['#fff6c9', '#ffb020', '#ff6a1a', '#ff3b2e'], 16);
+        const em = setInterval(() => { if (!x.el.isConnected) return clearInterval(em); for (let i = 0; i < 4; i++) parts.push({ x: Math.random() * W, y: H + 10, vx: (Math.random() - .5) * 1.2, vy: -2 - Math.random() * 3.5, g: -.015, dr: .995, r: 1 + Math.random() * 2.2, life: 150, age: 0, c: ['#ffb020', '#ff6a1a', '#ff3b2e', '#fff6c9'][i] }); }, 40); });
+      return B + 320;
+    },
+    /* Bloodmoon Scepter: the scepter rises, a rune circle draws itself, power gathers, then the spell blasts the screen */
+    spell(x) {
+      const { st, W, H, d, at, shake, flash, spark, parts } = x, vm = Math.min(W, H) / 100;
+      const ring = (r, n, off, sz) => Array.from({ length: n }, (_, i) => { const a = i / n * 360 + off; return `<text x="0" y="${-r}" transform="rotate(${a})" font-size="${sz}" text-anchor="middle" dominant-baseline="middle">${RUNES[(i * 7 + off) % RUNES.length]}</text>`; }).join('');
+      const star = (r, k) => { const p = []; for (let i = 0; i < k; i++) { const a = (i * 2 / k * 2 - .5) * Math.PI; p.push(`${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`); } return p.join(' '); };
+      const tri = (r, rot) => [0, 1, 2].map(i => { const a = (i / 3 * 2 - .5) * Math.PI + rot; return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; }).join(' ');
+      st.innerHTML = `<div class="wb-circle"><svg viewBox="-100 -100 200 200">
+        <g class="r1"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="10s" repeatCount="indefinite"/><circle class="ln" r="96" pathLength="1"/><circle class="ln" r="80" pathLength="1"/>${ring(88, 28, 0, 9)}</g>
+        <g class="r2"><animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="7s" repeatCount="indefinite"/><polygon class="ln" points="${tri(76, 0)}" pathLength="1"/><polygon class="ln" points="${tri(76, Math.PI)}" pathLength="1"/><circle class="ln" r="44" pathLength="1"/>${ring(52, 14, 5, 8)}</g>
+        <g class="r1"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="12s" repeatCount="indefinite"/><polygon class="ln" points="${star(36, 5)}" pathLength="1"/><circle class="ln" r="14" pathLength="1"/></g></svg></div>
+        <i class="wb-beam"></i><i class="wb-blast"></i><div class="wb-caster"><div>${wpSvg(x.w.id)}</div></div>`;
+      const cy = H * .36, oy = H + 2 * vm - 50 * vm + .23 * 50 * vm, ox = W / 2;
+      const beam = st.querySelector('.wb-beam'); beam.style.top = cy + 'px'; beam.style.height = Math.max(0, oy - cy) + 'px';
+      [110, 131, 147, 165, 196, 220].forEach((f, i) => at(250 + i * 200, () => d.tone(f, .35, 'sine', .05)));
+      const gather = setInterval(() => { if (!x.el.isConnected) return clearInterval(gather);
+        for (let i = 0; i < 5; i++) { const e = Math.random() * 4 | 0, px = e === 0 ? 0 : e === 1 ? W : Math.random() * W, py = e === 2 ? 0 : e === 3 ? H : Math.random() * H;
+          parts.push({ x: px, y: py, vx: 0, vy: 0, to: [ox, oy], r: 1.2 + Math.random() * 2, life: 120, age: 0, c: ['#ff2e4d', '#ff8a9a', '#ffd0d6', '#b0001e'][i % 4] }); } }, 30);
+      at(1450, () => { clearInterval(gather); x.el.classList.add('cast'); flash(); d.tone(880, .3, 'triangle', .05); d.tone(1175, .3, 'triangle', .04); });
+      at(1650, () => { x.el.classList.add('blast'); shake(); flash(); d.tone(45, 1, 'sine', .14); d.tone(90, .6, 'sawtooth', .06);
+        spark(ox, cy, 200, ['#ffffff', '#ff8a9a', '#ff2e4d', '#ffd0d6'], 18); });
+      return 1800;
+    },
+    /* Void Katana: one diagonal cut, the screen splits along it and tears open into the void */
+    rip(x) {
+      const { st, c, W, H, d, at, shake, flash } = x, app = document.querySelector('.app');
+      const tall = H > W, y0 = H * (tall ? .64 : .8), y1 = H * (tall ? .36 : .2), L = Math.hypot(W, y0 - y1), px = (y0 - y1) / L, py = W / L, ang = Math.atan2(y1 - y0, W) * 180 / Math.PI;
+      const N = 30, edge = [];
+      for (let i = 0; i <= N; i++) { const f = i / N, j = i === 0 || i === N ? 0 : (Math.random() - .5) * 30; edge.push([f * W + px * j, y0 + (y1 - y0) * f + py * j]); }
+      const pts = edge.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+      const poly = a => 'polygon(' + a.map(p => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(',') + ')';
+      const topC = poly([[-60, -60], [W + 60, -60], [W + 60, edge[N][1]], ...edge.slice().reverse(), [-60, edge[0][1]]]);
+      const botC = poly([[-60, edge[0][1]], ...edge, [W + 60, edge[N][1]], [W + 60, H + 60], [-60, H + 60]]);
+      x.el.style.setProperty('--ang', (ang * .55).toFixed(1) + 'deg');
+      st.innerHTML = `<svg class="wb-sl" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts}" pathLength="1"/></svg><div class="wb-kat">${wpSvg(x.w.id)}</div>`;
+      const kat = st.querySelector('.wb-kat'), ks = kat.offsetWidth || 300, rot = ang + 45;
+      kat.animate([{ transform: `translate(${-ks - 40}px,${y0 + 60 - ks / 2}px) rotate(${rot}deg)`, opacity: 1 }, { transform: `translate(${W + 40}px,${y1 - 60 - ks / 2}px) rotate(${rot}deg)`, opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'forwards' });
+      at(60, () => { d.tone(2200, .08, 'square', .03); d.tone(1100, .2, 'triangle', .04); });
+      const stars = Array.from({ length: 260 }, () => ({ a: Math.random() * 6.283, r: Math.random() * Math.hypot(W, H) * .5, s: .4 + Math.random() * 2.2, c: Math.random() < .7 ? '#c6f42d' : Math.random() < .5 ? '#3dffa2' : '#f4ffd0' }));
+      let bolts = [], split = 1e9;
+      x.setDraw(t => {
+        if (t < split) return; const cx = W / 2, cy = (y0 + y1) / 2;
+        c.fillStyle = '#010301'; c.fillRect(0, 0, W, H);
+        const g = c.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * .6); g.addColorStop(0, 'rgba(198,244,45,.35)'); g.addColorStop(.25, 'rgba(61,255,162,.12)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+        c.save(); c.globalCompositeOperation = 'lighter';
+        for (const s of stars) { s.r += s.s * (1 + s.r / 200); if (s.r > Math.hypot(W, H) * .6) { s.r = Math.random() * 40; s.a = Math.random() * 6.283; }
+          const xx = cx + Math.cos(s.a) * s.r, yy = cy + Math.sin(s.a) * s.r, tl = s.s * 4 * (1 + s.r / 300);
+          c.strokeStyle = s.c; c.globalAlpha = Math.min(1, s.r / 120); c.lineWidth = 1.2; c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx - Math.cos(s.a) * tl, yy - Math.sin(s.a) * tl); c.stroke(); }
+        if (Math.random() < .35) { const f = Math.random(), bx = f * W, by = y0 + (y1 - y0) * f, b = [[bx, by]]; for (let k = 0; k < 7; k++) { const l = b[b.length - 1]; b.push([l[0] + (Math.random() - .3) * 60, l[1] + (Math.random() - .5) * 70]); } bolts.push({ b, life: 8 }); }
+        bolts = bolts.filter(b => b.life-- > 0); for (const b of bolts) for (const lw of [7, 1.6]) { c.globalAlpha = lw > 2 ? .2 : 1; c.strokeStyle = b.life > 4 ? '#f4ffd0' : '#c6f42d'; c.lineWidth = lw; c.beginPath(); b.b.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); }
+        c.globalAlpha = 1;
+        c.restore();
+      });
+      let halves = [];
+      at(380, () => {
+        if (!app) return; const sy = scrollY, bg = getComputedStyle(document.body), cl = app.cloneNode(true);
+        cl.querySelectorAll('iframe,video,script').forEach(n => n.remove());
+        const oc = app.querySelectorAll('canvas'), cc = cl.querySelectorAll('canvas'); cc.forEach((k, i) => { try { if (oc[i] && oc[i].width) k.getContext('2d').drawImage(oc[i], 0, 0); } catch (e) {} });
+        const mk = (cls, clip, node) => { const h = document.createElement('div'); h.className = 'wb-half ' + cls; h.style.clipPath = clip; h.style.backgroundColor = bg.backgroundColor; h.style.backgroundImage = bg.backgroundImage;
+          const pg = document.createElement('div'); pg.className = 'wb-pg'; pg.style.top = -sy + 'px'; pg.appendChild(node); h.appendChild(pg);
+          h.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts}"/></svg>`); return h; };
+        halves = [mk('t', topC, cl), mk('b', botC, cl.cloneNode(true))];
+        const b2 = halves[1].querySelectorAll('canvas'); oc.forEach((k, i) => { try { if (b2[i] && k.width) b2[i].getContext('2d').drawImage(k, 0, 0); } catch (e) {} });
+        halves.forEach(h => st.appendChild(h)); app.style.visibility = 'hidden'; split = 0; x.el.classList.add('split', 'open'); flash(); shake(); d.tone(40, 1.4, 'sine', .14); d.tone(75, .8, 'sawtooth', .05);
+      });
+      x.el._cleanup = () => { if (app) app.style.visibility = ''; halves.forEach(h => h.remove()); halves = []; };
+      at(980, () => { x.el.classList.add('tear'); shake(); d.tone(233, .9, 'sawtooth', .035); d.tone(247, .9, 'sawtooth', .035); d.tone(35, 1.2, 'sine', .12); });
+      const shut = x.o.short ? 3300 : 4650;
+      at(shut, () => { x.el.classList.add('shut'); });
+      at(shut + 230, () => { flash(); shake(); d.tone(60, .5, 'sawtooth', .08); x.el._cleanup(); split = 1e9; x.el.classList.add('closed'); });
+      return 1150;
+    }
+  };
 
   /* ================= profile ================= */
   let profOther = null; // another player's board row, or null for your own profile
