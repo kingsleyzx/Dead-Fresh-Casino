@@ -19,7 +19,9 @@
     { n: 'Secret', c: '#c6f42d', w: .01 }
   ];
   const MYTHIC = 5, SECRET = 6;
-  const CRATE_PCT = .01, CHARM_PCT = .05, CRATE_MIN = 10000, DUPE_BACK = .5;
+  const CRATE_PCT = .01, CHARM_PCT = .05, WPN_PCT = .03, CRATE_MIN = 10000, WPN_MIN = 25000, DUPE_BACK = .5;
+  const PCT = { skin: CRATE_PCT, charm: CHARM_PCT, weapon: WPN_PCT }, MIN = { skin: CRATE_MIN, charm: CRATE_MIN, weapon: WPN_MIN };
+  const CNAME = { skin: 'Lucky Crate', charm: 'Charm Crate', weapon: 'Weapon Crate' };
   /* charm strength by rarity: up = extra on winnings, cut = share of a loss handed back */
   const CHARM = [{ up: .10, cut: .05 }, { up: .25, cut: .08 }, { up: .45, cut: .12 }, { up: .70, cut: .16 }, { up: 1.00, cut: .20 }, { up: 1.50, cut: .25 }, { up: 2.50, cut: .35 }];
   const CHARM_PLAYS = 10;
@@ -39,6 +41,22 @@
     { id: 'gold', n: 'Gold', cost: 500000, c: '#ffd84d', d: 'Solid gold with sparkles. The flex.' }
   ];
   const PSID = {}; PSTY.forEach(x => { PSID[x.id] = x; });
+  /* weapons: one equipped at a time. Each gives a small passive across the casino
+     (crates, potions, charms, refills; never game odds) and plays a finisher when
+     you win a party game. f is the finisher: slash, smash or shot. */
+  const WPN = [
+    { id: 'club', s: '1,100 chip refills', r: 0, n: 'Wooden Club', t: 'club', f: 'smash', c: '#c98a4b', b: { refill: 1100 }, d: 'Auto refill and Refill give 1,100 chips instead of 1,000' },
+    { id: 'dagger', s: 'Lucky Crates 2% off', r: 0, n: 'Iron Dagger', t: 'dagger', f: 'slash', c: '#b9c4cc', b: { skin: .02 }, d: 'Lucky Crates cost 2% less' },
+    { id: 'sabre', s: 'Charm Crates 3% off', r: 1, n: 'Steel Sabre', t: 'sabre', f: 'slash', c: '#d8e6f0', b: { charmc: .03 }, d: 'Charm Crates cost 3% less' },
+    { id: 'xbow', s: 'Potions +10 openings', r: 1, n: 'Crossbow', t: 'xbow', f: 'shot', c: '#9be7c4', b: { pot: 10 }, d: 'Luck potions last 110 openings instead of 100' },
+    { id: 'spear', s: '+5% crate luck', r: 2, n: 'Frost Spear', t: 'spear', f: 'shot', c: '#7fe3ff', b: { luck: .05 }, d: '+5% luck on every crate you open' },
+    { id: 'revolver', s: 'Dupes pay 20% more', r: 2, n: 'Chrome Revolver', t: 'gun', f: 'shot', c: '#e6ebf0', b: { dupe: 1.2 }, d: 'Duplicate skins and weapons pay 20% more chips' },
+    { id: 'hammer', s: 'Charms +2 plays', r: 3, n: 'Thunder Hammer', t: 'hammer', f: 'smash', c: '#c77dff', b: { chp: 2 }, d: 'Charms last 12 plays instead of 10' },
+    { id: 'scythe', s: '+10% luck · crates 5% off', r: 4, n: 'Golden Scythe', t: 'scythe', f: 'slash', c: '#ffd84d', b: { luck: .1, cheap: .05 }, d: '+10% crate luck and every crate costs 5% less' },
+    { id: 'axe', s: '+15% luck · 1,500 refills', r: 5, n: 'Hellfire Axe', t: 'axe', f: 'smash', c: '#ff3b2e', b: { luck: .15, refill: 1500 }, d: '+15% crate luck and refills give 1,500 chips' },
+    { id: 'katana', s: '+25% luck · crates 10% off', r: 6, n: 'Void Katana', t: 'katana', f: 'void', c: '#c6f42d', b: { luck: .25, cheap: .1, refill: 2000 }, d: '+25% crate luck, every crate 10% cheaper, refills give 2,000 chips' }
+  ];
+  const WPID = {}; WPN.forEach(w => { WPID[w.id] = w; });
   const AVE = ['⛳', '🏌️', '👑', '💎', '🔥', '🍀', '🎲', '🦅', '🐐', '🌙', '⚡', '🎱'];
   const AVBG = ['#1d5c3c', '#0f3a24', '#5a3d06', '#1f3f7a', '#6a1020', '#145a32', '#3a2a6a', '#4a3a20', '#2f4f4f', '#1a1f4a', '#5a4a06', '#202020'];
   const BIO_MAX = 160, SHOW_MAX = 6, UN_GAP = 30 * 864e5;
@@ -139,14 +157,16 @@
     for (const g in v.eq) if (v.eq[g] && (!BYID[v.eq[g]] || !v.sk.includes(v.eq[g]))) delete v.eq[g];
     if (v.pot && !(POTS[v.pot.lv - 1] && v.pot.left > 0)) v.pot = null;
     const cnt = x => Math.max(0, Math.min(9999, Math.floor(Number(x) || 0)));
-    if (!v.cr || typeof v.cr !== 'object') v.cr = {}; v.cr = { skin: cnt(v.cr.skin), charm: cnt(v.cr.charm) };
+    if (!v.cr || typeof v.cr !== 'object') v.cr = {}; v.cr = { skin: cnt(v.cr.skin), charm: cnt(v.cr.charm), weapon: cnt(v.cr.weapon) };
     if (!v.pt || typeof v.pt !== 'object') v.pt = {}; v.pt = { 1: cnt(v.pt[1]), 2: cnt(v.pt[2]), 3: cnt(v.pt[3]) };
-    if (!v.st || typeof v.st !== 'object') v.st = {}; v.st = { skin: cnt(v.st.skin), charm: cnt(v.st.charm), best: Math.max(-1, Math.min(RAR.length - 1, Number.isInteger(v.st.best) ? v.st.best : -1)) };
+    if (!v.st || typeof v.st !== 'object') v.st = {}; v.st = { skin: cnt(v.st.skin), charm: cnt(v.st.charm), weapon: cnt(v.st.weapon), best: Math.max(-1, Math.min(RAR.length - 1, Number.isInteger(v.st.best) ? v.st.best : -1)) };
     if (!v.ch || typeof v.ch !== 'object') v.ch = {};
     for (const g of Object.keys(v.ch)) { if (!GNAME[g] || !Array.isArray(v.ch[g])) { delete v.ch[g]; continue; } v.ch[g] = v.ch[g].filter(c => c && CHARM[c.r] && c.left > 0).slice(0, 20); if (!v.ch[g].length) delete v.ch[g]; }
     // game passes owned, and whether each is switched on
     const gp = v.gp && typeof v.gp === 'object' ? v.gp : {}; v.gp = {}; GPS.forEach(g => { if (gp[g.id]) v.gp[g.id] = 1; });
     const op = v.opt && typeof v.opt === 'object' ? v.opt : {}; v.opt = {}; GPS.forEach(g => { if (v.gp[g.id] && op[g.id]) v.opt[g.id] = 1; });
+    v.wp = Array.isArray(v.wp) ? WPN.map(w => w.id).filter(id => v.wp.includes(id)) : [];
+    if (!v.wp.includes(v.we)) v.we = '';
     v.ps = Array.isArray(v.ps) ? PSTY.map(x => x.id).filter(id => v.ps.includes(id)) : [];
     // profile: bio, picture, style, showcase picks, hidden stats, last name change
     const pf = v.pf && typeof v.pf === 'object' ? v.pf : {};
@@ -191,16 +211,184 @@
     el.innerHTML = `${CLOVER}<span><b>${RAR[c.r].n} charm</b> +${Math.round(k.up * 100)}% on wins · ${Math.round(k.cut * 100)}% of losses back</span><em>${c.left} ${c.left === 1 ? 'play' : 'plays'} left${more ? ` · +${more} queued` : ''}</em>`;
   }
 
+  /* ================= weapon passives ================= */
+  const myWp = () => { const d = D(); const v = d && d.S.inv; return v && WPID[v.we] && Array.isArray(v.wp) && v.wp.includes(v.we) ? WPID[v.we] : null; };
+  const wb = k => { const w = myWp(); return w && w.b[k] || 0; };
+  const disc = kind => wb('cheap') + (kind === 'skin' ? wb('skin') : kind === 'charm' ? wb('charmc') : 0);
+  const dupeAmt = kind => Math.floor((kind === 'weapon' ? WPN_MIN : CRATE_MIN) * DUPE_BACK * (wb('dupe') || 1));
+  const refillAmt = () => wb('refill') || 1000;
+  const potRolls = () => POT_ROLLS + wb('pot');
+  const charmPlays = () => CHARM_PLAYS + wb('chp');
+
   /* ================= odds ================= */
-  function luck() { const p = inv().pot; return p ? POTS[p.lv - 1].boost : 0; }
+  function luck() { const p = inv().pot; return (p ? POTS[p.lv - 1].boost : 0) + wb('luck'); }
+  const potL = () => { const p = inv().pot; return p ? POTS[p.lv - 1].boost : 0; };
   function weights(L) { return RAR.map((r, k) => r.w * (1 + L * k / 4)); }
   function odds(L) { const w = weights(L), t = w.reduce((a, b) => a + b, 0); return w.map(x => x / t); }
   function rollRar(L) { const o = odds(L); let x = Math.random(); for (let k = 0; k < o.length; k++) { if ((x -= o[k]) < 0) return k; } return 0; }
   const pickSkin = r => { const l = SK.filter(s => s.r === r); return l[Math.floor(Math.random() * l.length)]; };
   const pickCharm = r => ({ kind: 'charm', r, g: CGAMES[Math.floor(Math.random() * CGAMES.length)] });
   const price = pct => { const d = D(); return d ? Math.max(1, Math.floor(d.S.bal * pct)) : 1; };
-  const cratePrice = kind => { const d = D(), pct = kind === 'skin' ? CRATE_PCT : CHARM_PCT; return Math.max(CRATE_MIN, d ? Math.floor(d.S.bal * pct) : 0); };
+  const unitPrice = (kind, bal) => Math.floor(Math.max(MIN[kind], Math.floor(bal * PCT[kind])) * (1 - disc(kind)));
+  const cratePrice = kind => { const d = D(); return unitPrice(kind, d ? d.S.bal : 0); };
+  const pickWpn = r => { const l = WPN.filter(w => w.r === r); return l[Math.floor(Math.random() * l.length)]; };
 
+  /* ================= weapon art: layered vector, metal gradients, no outlines-as-style ================= */
+  const L = (id, stops, v) => `<linearGradient id="${id}" x1="0" y1="0" x2="${v ? 0 : 1}" y2="${v ? 1 : 0}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('')}</linearGradient>`;
+  const WDEFS = `<svg id="wgdefs" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>
+    ${L('wg-steel', [[0, '#3c4750'], [.3, '#cfdbe3'], [.46, '#ffffff'], [.54, '#8b9eab'], [.8, '#56656f'], [1, '#2a333a']])}
+    ${L('wg-iron', [[0, '#22292e'], [.35, '#8c9aa3'], [.5, '#d9e2e7'], [.62, '#5d6a73'], [1, '#1b2125']])}
+    ${L('wg-ironv', [[0, '#d9e2e7'], [.35, '#8c9aa3'], [.7, '#4a565e'], [1, '#1b2125']], 1)}
+    ${L('wg-gold', [[0, '#4f3504'], [.28, '#d9a92c'], [.45, '#fff6c9'], [.55, '#f2c14e'], [.78, '#9a6c0c'], [1, '#3d2803']])}
+    ${L('wg-goldv', [[0, '#fff6c9'], [.3, '#f2c14e'], [.65, '#a8740c'], [1, '#4f3504']], 1)}
+    ${L('wg-frost', [[0, '#0b3a5c'], [.3, '#5ec8f0'], [.46, '#f2fdff'], [.54, '#9eeaff'], [.8, '#2a86b8'], [1, '#08263d']])}
+    ${L('wg-chrome', [[0, '#2a3036'], [.18, '#f3f6f9'], [.36, '#7d8690'], [.52, '#ffffff'], [.7, '#9aa3ad'], [1, '#30373e']])}
+    ${L('wg-chromev', [[0, '#ffffff'], [.22, '#c9d0d8'], [.45, '#4a5158'], [.55, '#6b737b'], [.8, '#e6eaef'], [1, '#5b6169']], 1)}
+    ${L('wg-hell', [[0, '#0d0203'], [.3, '#3a070b'], [.5, '#7a1410'], [.7, '#2a0406'], [1, '#090101']])}
+    ${L('wg-hellv', [[0, '#5c0b10'], [.5, '#1c0305'], [1, '#090101']], 1)}
+    ${L('wg-void', [[0, '#e4ff8a'], [.06, '#3d5a12'], [.3, '#070a04'], [.5, '#2f4716'], [.58, '#82a83a'], [.66, '#0c1206'], [1, '#020301']])}
+    ${L('wg-wood', [[0, '#3b200c'], [.3, '#8a5427'], [.5, '#b97a3f'], [.7, '#7a4820'], [1, '#2e1808']])}
+    ${L('wg-woodd', [[0, '#140a05'], [.4, '#4a2a16'], [.55, '#6b4024'], [1, '#100804']])}
+    ${L('wg-black', [[0, '#050505'], [.45, '#2b2b2e'], [.55, '#3a3a3e'], [1, '#050505']])}
+    ${L('wg-purple', [[0, '#e9dcff'], [.25, '#9b78d6'], [.55, '#3d2466'], [.8, '#5b3d8a'], [1, '#1d1030']], 1)}
+    ${L('wg-grip', [[0, '#2b0e0a'], [.4, '#6a2418'], [.55, '#8a3a26'], [1, '#1c0806']])}
+    ${L('wg-lime', [[0, '#3d5a08'], [.45, '#e4ff8a'], [.6, '#a7d219'], [1, '#2a3d06']])}
+    <radialGradient id="wg-gemR" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd0d6"/><stop offset=".35" stop-color="#ff2e4d"/><stop offset="1" stop-color="#4a0010"/></radialGradient>
+    <radialGradient id="wg-gemG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f4ffd0"/><stop offset=".35" stop-color="#c6f42d"/><stop offset="1" stop-color="#1f3304"/></radialGradient>
+    <radialGradient id="wg-gemB" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#7fe3ff"/><stop offset="1" stop-color="#0b3a5c"/></radialGradient>
+    <radialGradient id="wg-gemP" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f6eaff"/><stop offset=".35" stop-color="#c77dff"/><stop offset="1" stop-color="#2a0f4a"/></radialGradient>
+    <pattern id="wg-wrap" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="7" height="7" fill="#2a170b"/><rect width="7" height="3.2" fill="#5a3418"/><rect y="2.6" width="7" height=".7" fill="#8a5a30" opacity=".7"/></pattern>
+    <pattern id="wg-wire" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="5" height="5" fill="#1a0f08"/><rect width="5" height="1.6" fill="#d9a92c"/><rect width="5" height=".5" fill="#fff6c9" opacity=".7"/></pattern>
+    <pattern id="wg-ito" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#050505"/><path d="M0 4.5 4.5 0 9 4.5 4.5 9z" fill="#132206"/><path d="M0 4.5 4.5 0 9 4.5 4.5 9z" fill="none" stroke="#c6f42d" stroke-width=".7" opacity=".75"/><path d="M1.6 4.5 4.5 1.6" stroke="#f4ffd0" stroke-width=".5" opacity=".5"/></pattern>
+    <pattern id="wg-hwrap" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#120304"/><rect width="6" height="2.6" fill="#3a0a0c"/><rect y="2.2" width="6" height=".5" fill="#ff5a2e" opacity=".55"/></pattern>
+    <filter id="wf-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="wf-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="wf-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="2" dy="5" stdDeviation="3.5" flood-color="#000" flood-opacity=".55"/></filter>
+  </defs></svg>`;
+  function wDefs() { if (!document.getElementById('wgdefs')) { const t = document.createElement('div'); t.innerHTML = WDEFS; document.body.appendChild(t.firstElementChild); } }
+  const K = '#06090b', SW = 'stroke="' + K + '" stroke-width="1.1" stroke-linejoin="round"';
+  const hl = (d, o, w) => `<path d="${d}" fill="none" stroke="#ffffff" stroke-opacity="${o || .75}" stroke-width="${w || .9}" stroke-linecap="round"/>`;
+  const sh = (d, o, w) => `<path d="${d}" fill="none" stroke="#000" stroke-opacity="${o || .45}" stroke-width="${w || 1}" stroke-linecap="round"/>`;
+  const stud = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#wg-iron)" ${SW}/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${r * .32}" fill="#fff" opacity=".8"/>`;
+  const WART = {
+    club: () => `<g filter="url(#wf-shadow)">
+      <path d="M86 150C79 112 77 62 79 32 81 14 119 14 121 32 123 62 121 112 114 150Z" fill="url(#wg-wood)" ${SW}/>
+      ${sh('M90 140C86 110 85 70 86 40', .35, 1.4)}${sh('M108 146C112 116 114 80 113 44', .3, 1.2)}${sh('M98 120c-2-8 2-14 0-22', .4, .9)}${hl('M84 46C83 70 85 110 90 146', .35, 1.6)}
+      <path d="M79 38Q100 45 121 38V48Q100 55 79 48Z" fill="url(#wg-iron)" ${SW}/>${hl('M80 40Q100 47 120 40', .6)}
+      <path d="M80 92Q100 99 120 92V101Q100 108 80 101Z" fill="url(#wg-iron)" ${SW}/>${hl('M81 94Q100 101 119 94', .6)}
+      ${[[88, 64], [112, 64], [100, 72], [86, 118], [114, 118], [100, 126]].map(([x, y]) => `<path d="M${x} ${y - 7}L${x + 5} ${y}L${x} ${y + 4}L${x - 5} ${y}Z" fill="url(#wg-iron)" ${SW}/><path d="M${x} ${y - 7}L${x - 5} ${y}L${x} ${y + 1}Z" fill="#fff" opacity=".55"/>`).join('')}
+      ${stud(91, 43, 2.2)}${stud(109, 43, 2.2)}${stud(91, 97, 2.2)}${stud(109, 97, 2.2)}
+      <rect x="87" y="148" width="26" height="38" rx="4" fill="url(#wg-wrap)" ${SW}/>${hl('M90 152V182', .25, 2)}
+      <ellipse cx="100" cy="189" rx="15" ry="6" fill="url(#wg-iron)" ${SW}/></g>`,
+    dagger: () => `<g filter="url(#wf-shadow)">
+      <path d="M100 14L112 40L110 118H90L88 40Z" fill="url(#wg-steel)" ${SW}/>
+      <path d="M100 14L100 118H90L88 40Z" fill="#fff" opacity=".12"/>
+      <path d="M100 40V110" stroke="#56656f" stroke-width="3" stroke-linecap="round"/>${hl('M101.4 42V108', .8, .7)}
+      ${hl('M99 18L90 40L91.6 116', .85)}${sh('M101 18L110 40L108.6 116', .5)}
+      <path d="M62 116Q100 109 138 116L140 126Q100 120 60 126Z" fill="url(#wg-ironv)" ${SW}/>${hl('M66 117Q100 111 134 117', .7)}
+      <circle cx="60" cy="121" r="6.5" fill="url(#wg-iron)" ${SW}/><circle cx="140" cy="121" r="6.5" fill="url(#wg-iron)" ${SW}/>
+      <circle cx="100" cy="120" r="4" fill="url(#wg-gemR)" ${SW}/>
+      <rect x="92" y="125" width="16" height="48" rx="3" fill="url(#wg-wrap)" ${SW}/>
+      <path d="M90 173H110L106 179H94Z" fill="url(#wg-iron)" ${SW}/>
+      <circle cx="100" cy="186" r="8" fill="url(#wg-iron)" ${SW}/><circle cx="100" cy="186" r="3.6" fill="url(#wg-gemR)"/><circle cx="97" cy="183" r="2" fill="#fff" opacity=".7"/></g>`,
+    sabre: () => `<g filter="url(#wf-shadow)">
+      <path d="M108 128C110 82 118 42 128 8C116 40 98 80 92 128Z" fill="url(#wg-steel)" ${SW}/>
+      <path d="M104.5 120C107 84 113 50 121 24" fill="none" stroke="#56656f" stroke-width="2.4" stroke-linecap="round"/>${hl('M106 118C108.5 84 114.5 50 122.5 25', .75, .7)}
+      ${hl('M93.5 124C99 84 114 44 126 12', .9)}
+      <path d="M78 126H120L122 133H76Z" fill="url(#wg-goldv)" ${SW}/>
+      <path d="M80 132C60 150 66 180 94 188" fill="none" stroke="${K}" stroke-width="7.5" stroke-linecap="round"/><path d="M80 132C60 150 66 180 94 188" fill="none" stroke="url(#wg-gold)" stroke-width="5" stroke-linecap="round"/>${hl('M77 138C64 152 68 176 90 184', .55, .8)}
+      <rect x="93" y="133" width="14" height="48" rx="5" fill="url(#wg-wire)" ${SW}/>
+      <path d="M92 180H108L106 190Q100 194 94 190Z" fill="url(#wg-goldv)" ${SW}/><circle cx="100" cy="129.5" r="2.6" fill="url(#wg-gemB)"/></g>`,
+    xbow: () => `<g filter="url(#wf-shadow)">
+      <path d="M93 46H107L109 150L115 168L112 192H88L85 168L91 150Z" fill="url(#wg-wood)" ${SW}/>
+      ${sh('M100 50V140', .55, 2.2)}${hl('M95 52L96 148', .3, 1.4)}
+      <path d="M86 150H114L112 158H88Z" fill="url(#wg-ironv)" ${SW}/>
+      <path d="M96 158Q92 170 98 176" fill="none" stroke="url(#wg-iron)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M16 80Q42 50 74 58Q90 62 100 60Q110 62 126 58Q158 50 184 80L181 86Q156 62 126 66Q110 70 100 68Q90 70 74 66Q44 62 19 86Z" fill="url(#wg-ironv)" ${SW}/>
+      ${hl('M20 79Q44 54 74 61Q90 64 100 62Q110 64 126 61Q156 54 180 79', .7, .8)}
+      <rect x="88" y="54" width="24" height="18" rx="3" fill="url(#wg-iron)" ${SW}/>${stud(94, 63, 2)}${stud(106, 63, 2)}
+      <path d="M19 84L100 116L181 84" fill="none" stroke="#e8e2cc" stroke-width="1.2"/>
+      <path d="M100 26V116" stroke="${K}" stroke-width="3.6"/><path d="M100 26V116" stroke="#3a3a3a" stroke-width="2.2"/>
+      <path d="M100 6L106 24L100 21L94 24Z" fill="url(#wg-steel)" ${SW}/>
+      <path d="M100 100L93 112H100ZM100 100L107 112H100Z" fill="#3dffa2" ${SW}/></g>`,
+    spear: () => `<g filter="url(#wf-shadow)">
+      <path d="M100 4C118 24 120 46 109 66H91C80 46 82 24 100 4Z" fill="url(#wg-frost)" ${SW}/>
+      <path d="M100 4C82 24 80 46 91 66H100Z" fill="#fff" opacity=".14"/>${hl('M100 8V62', .85, 1)}${sh('M101.6 10V62', .35, .9)}
+      <g filter="url(#wf-glow)"><path d="M100 4C118 24 120 46 109 66" fill="none" stroke="#bff4ff" stroke-width=".9"/></g>
+      <path d="M91 66H109L106 84H94Z" fill="url(#wg-chrome)" ${SW}/>
+      <path d="M108 68L124 58L113 74ZM92 68L76 60L87 75ZM106 80L118 84L105 86Z" fill="#c9f6ff" opacity=".9" stroke="#1d5f8a" stroke-width=".6"/>
+      <rect x="96" y="84" width="8" height="110" rx="3" fill="url(#wg-woodd)" ${SW}/>
+      <rect x="95" y="90" width="10" height="5" rx="1.5" fill="url(#wg-chrome)" ${SW}/><rect x="95" y="98" width="10" height="3" rx="1" fill="url(#wg-chrome)" ${SW}/>
+      <rect x="95" y="140" width="10" height="34" rx="2" fill="url(#wg-wrap)" ${SW}/>
+      <path d="M95.5 192H104.5L100 199Z" fill="url(#wg-chrome)" ${SW}/></g>`,
+    gun: () => `<g transform="rotate(-48 100 100)"><g filter="url(#wf-shadow)">
+      <rect x="92" y="70" width="94" height="15" rx="2" fill="url(#wg-chromev)" ${SW}/>
+      <rect x="92" y="65" width="94" height="6" rx="1.5" fill="url(#wg-chromev)" ${SW}/>${hl('M94 66.5H184', .9, .8)}
+      <path d="M180 61L186 61L186 65L180 65Z" fill="url(#wg-iron)" ${SW}/>
+      <rect x="108" y="85" width="66" height="7" rx="3.5" fill="url(#wg-chromev)" ${SW}/>
+      <rect x="62" y="63" width="38" height="36" rx="7" fill="url(#wg-chromev)" ${SW}/>
+      <rect x="66" y="68" width="30" height="5" rx="2.5" fill="#1d2126" opacity=".8"/><rect x="66" y="78" width="30" height="5" rx="2.5" fill="#1d2126" opacity=".8"/><rect x="66" y="88" width="30" height="5" rx="2.5" fill="#1d2126" opacity=".8"/>
+      ${hl('M66 66H96', .9, .8)}
+      <path d="M38 64H64V102L54 108L44 102Z" fill="url(#wg-chromev)" ${SW}/>
+      <path d="M44 64L36 50L46 48L54 64Z" fill="url(#wg-iron)" ${SW}/>
+      <path d="M44 72c6 4 10 2 14 6M46 86c4-3 8 1 12-2" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".8"/>
+      <path d="M58 104Q68 130 88 103" fill="none" stroke="${K}" stroke-width="5"/><path d="M58 104Q68 130 88 103" fill="none" stroke="url(#wg-chrome)" stroke-width="3"/>
+      <path d="M70 102Q73 112 68 120" fill="none" stroke="#1d2126" stroke-width="3" stroke-linecap="round"/>
+      <path d="M40 98L62 102L58 114L48 160Q46 170 34 168L20 162Q15 158 18 148Z" fill="url(#wg-grip)" ${SW}/>
+      ${hl('M26 150L40 104', .3, 2)}<circle cx="40" cy="132" r="5" fill="url(#wg-gold)" ${SW}/><circle cx="38.6" cy="130.6" r="1.6" fill="#fff" opacity=".8"/>
+      </g></g>`,
+    hammer: () => `<g filter="url(#wf-shadow)">
+      <rect x="95" y="68" width="10" height="114" rx="3" fill="url(#wg-woodd)" ${SW}/>
+      <rect x="94" y="140" width="12" height="42" rx="3" fill="url(#wg-wrap)" ${SW}/>
+      <path d="M94 182H106L100 196Z" fill="url(#wg-iron)" ${SW}/>
+      <path d="M40 20H160L167 29V65L160 74H40L33 65V29Z" fill="url(#wg-ironv)" ${SW}/>
+      <path d="M40 20H160L167 29H33Z" fill="#fff" opacity=".28"/><path d="M33 65H167L160 74H40Z" fill="#000" opacity=".35"/>
+      <path d="M58 27H142L146 31V63L142 67H58L54 63V31Z" fill="url(#wg-purple)" ${SW}/>
+      <path d="M58 27H142L146 31H54Z" fill="#fff" opacity=".25"/>
+      <g filter="url(#wf-glow)"><path d="M54 31V63M146 31V63" stroke="#c77dff" stroke-width="1.2"/></g>
+      <rect x="25" y="26" width="10" height="42" rx="2" fill="url(#wg-ironv)" ${SW}/><rect x="165" y="26" width="10" height="42" rx="2" fill="url(#wg-ironv)" ${SW}/>
+      ${stud(48, 30, 2.4)}${stud(152, 30, 2.4)}${stud(48, 64, 2.4)}${stud(152, 64, 2.4)}
+      <path d="M62 35h10M62 59h10M128 35h10M128 59h10" stroke="#e9dcff" stroke-opacity=".5" stroke-width=".8"/>
+      <g filter="url(#wf-glow)" class="wzap"><path d="M106 24L88 48H100L93 70L116 42H103L110 24Z" fill="#f6eaff" stroke="#c77dff" stroke-width="1"/>
+      <path d="M33 40l-8 -6 -4 8 -8 -4M167 50l8 6 4 -8 8 4" fill="none" stroke="#e9d6ff" stroke-width="1.2" stroke-linecap="round"/></g>
+      <rect x="92" y="74" width="16" height="9" rx="2" fill="url(#wg-ironv)" ${SW}/></g>`,
+    scythe: () => `<g filter="url(#wf-shadow)">
+      <path d="M97 12H104L106 194H95Z" fill="url(#wg-woodd)" ${SW}/>
+      <path d="M103 20C72 4 30 16 6 62C34 38 70 30 101 40Z" fill="url(#wg-gold)" ${SW}/>
+      <path d="M6 62C34 38 70 30 101 40" fill="none" stroke="#fff6c9" stroke-width="1.4"/>${sh('M100 23C72 10 38 20 16 48', .4, 1.2)}
+      <path d="M90 30C70 24 50 28 34 38M78 32c-4 4-10 4-14 1M58 33c-3 3-8 3-11 1" fill="none" stroke="#5a3d06" stroke-width=".9" opacity=".75"/>
+      <rect x="93" y="14" width="15" height="30" rx="3" fill="url(#wg-goldv)" ${SW}/><circle cx="100.5" cy="29" r="4.2" fill="url(#wg-gemR)" ${SW}/>
+      <rect x="94" y="112" width="13" height="6" rx="2" fill="url(#wg-goldv)" ${SW}/>
+      <path d="M106 108L126 102L128 110L107 116Z" fill="url(#wg-woodd)" ${SW}/><rect x="125" y="100" width="5" height="12" rx="1.5" fill="url(#wg-goldv)" ${SW}/>
+      <rect x="94" y="184" width="13" height="10" rx="2" fill="url(#wg-goldv)" ${SW}/></g>`,
+    axe: () => `<g filter="url(#wf-shadow)">
+      <g filter="url(#wf-blur)" opacity=".65"><path d="M170 8C188 40 188 80 170 112" fill="none" stroke="#ff4a1a" stroke-width="8"/></g>
+      <rect x="95" y="24" width="10" height="160" rx="3" fill="url(#wg-black)" ${SW}/>
+      <rect x="94" y="148" width="12" height="36" rx="3" fill="url(#wg-hwrap)" ${SW}/>
+      <path d="M94 184H106L100 198Z" fill="url(#wg-hell)" ${SW}/>
+      <path d="M104 30H130C148 26 162 18 170 8C188 40 188 80 170 112C162 102 148 94 130 90H104Z" fill="url(#wg-hell)" ${SW}/>
+      <path d="M104 30H130C148 26 162 18 170 8L172 12C160 26 146 34 130 37H104Z" fill="#ff6a3d" opacity=".22"/>
+      <path d="M96 38L62 58L96 74Z" fill="url(#wg-hellv)" ${SW}/>${hl('M94 40L66 58', .25)}
+      <g filter="url(#wf-glow)"><path d="M170 8C188 40 188 80 170 112" fill="none" stroke="#ffb020" stroke-width="2.2"/>
+      <path d="M120 44L132 52L128 60L142 66L138 76M150 36L156 48L150 56L162 62" fill="none" stroke="#ff6a1a" stroke-width="1.3" stroke-linecap="round"/></g>
+      ${stud(115, 42, 2.6)}${stud(115, 78, 2.6)}
+      <rect x="93" y="28" width="14" height="66" rx="2" fill="url(#wg-black)" ${SW}/><circle cx="100" cy="60" r="4.5" fill="url(#wg-gemR)" ${SW}/></g>`,
+    katana: () => `<g filter="url(#wf-shadow)">
+      <g filter="url(#wf-blur)" opacity=".8"><path d="M106 140C108 92 112 46 117 12L114 1C107 30 97 90 91 140Z" fill="none" stroke="#c6f42d" stroke-width="6"/></g>
+      <path d="M106 140C108 92 112 46 117 12L114 1C107 30 97 90 91 140Z" fill="url(#wg-void)" ${SW}/>
+      <path d="M106 140C108 92 112 46 117 12" fill="none" stroke="#6a8a3a" stroke-width=".9"/>
+      <path d="M104 136C106 92 110 50 114.5 16" fill="none" stroke="#000" stroke-width="2.4" opacity=".55"/>
+      <g filter="url(#wf-glow)"><path d="M97 136Q99 128 97.5 120Q100 112 98.6 104Q101 96 99.6 88Q102 80 100.6 72Q103 64 101.8 56Q104.4 48 103 40Q106 32 104.9 24Q107 17 109 10" fill="none" stroke="#c6f42d" stroke-width="1.2"/>
+      <path d="M91 140C96 90 106 30 114 1" fill="none" stroke="#f4ffd0" stroke-width="1"/></g>
+      <path d="M102.5 132C104.5 92 108 52 111.6 18" fill="none" stroke="#c6f42d" stroke-width=".6" opacity=".35"/>
+      <rect x="91.5" y="136" width="14" height="8" rx="1.5" fill="url(#wg-lime)" ${SW}/>
+      <ellipse cx="98.5" cy="147" rx="23" ry="6" fill="#070707" stroke="#c6f42d" stroke-width="1.3"/><ellipse cx="98.5" cy="146.2" rx="16" ry="3.2" fill="none" stroke="#c6f42d" stroke-width=".7" opacity=".6"/>
+      <rect x="92" y="151" width="13" height="38" rx="3" fill="url(#wg-ito)" ${SW}/>
+      <ellipse cx="98.5" cy="166" rx="2.6" ry="5" fill="url(#wg-lime)" ${SW}/>
+      <rect x="91.5" y="188" width="14" height="7" rx="2" fill="#070707" stroke="#c6f42d" stroke-width="1"/>
+      ${[[120, 30, 2.4], [86, 70, 1.8], [118, 96, 1.6], [126, 58, 1.3], [84, 118, 1.6]].map(([x, y, r]) => `<rect x="${x}" y="${y}" width="${r * 2}" height="${r * 2}" fill="#c6f42d" opacity=".75" transform="rotate(45 ${x} ${y})"/>`).join('')}</g>`
+  };
+  function wpSvg(id, cls) { wDefs(); const w = WPID[id]; if (!w) return ''; const body = WART[w.t](), k = { hammer: .8, axe: .84, gun: .88, xbow: .9 }[w.t] || .92; return `<svg class="wsvg ${cls || ''}" viewBox="0 0 200 200" aria-hidden="true"><g transform="translate(100 100) scale(${k}) translate(-100 -100)">${w.t === 'gun' ? body : `<g transform="rotate(45 100 100)">${body}</g>`}</g></svg>`; }
   /* ================= previews ================= */
   const CLOVER = '<svg class="clv" viewBox="0 0 24 24" aria-hidden="true"><g fill="#3dffa2" stroke="#101b16" stroke-width="1.3"><circle cx="8.5" cy="8.5" r="4.3"/><circle cx="15.5" cy="8.5" r="4.3"/><circle cx="8.5" cy="15.5" r="4.3"/><circle cx="15.5" cy="15.5" r="4.3"/></g><path d="M12 12l5 10" stroke="#101b16" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="#c6f42d"/></svg>';
   function gemSvg(p) {
@@ -270,6 +458,7 @@
       const k = CHARM[it.r];
       return `<div class="ritem r${it.r}${big ? ' big' : ''}" style="--rc:${rc}"><div class="rart charm">${CLOVER}<small>${GNAME[it.g]}</small></div><b>${GNAME[it.g]} charm</b><span>+${Math.round(k.up * 100)}% wins · ${Math.round(k.cut * 100)}% back</span><i>${RAR[it.r].n}</i></div>`;
     }
+    if (it.kind === 'weapon') { const w = WPID[it.id]; return `<div class="ritem wpi r${it.r}${big ? ' big' : ''}" style="--rc:${rc};--wc:${w.c}"><div class="rart wart">${wpSvg(w.id)}<small>Weapon</small></div><b>${w.n}</b><span>${w.s}</span><i>${RAR[w.r].n}</i></div>`; }
     const s = BYID[it.id];
     return `<div class="ritem r${it.r}${big ? ' big' : ''}" style="--rc:${rc}"><div class="rart">${preview(s.g, s.id)}<small>${GNAME[s.g]}</small></div><b>${s.n}</b><i>${RAR[s.r].n}</i></div>`;
   }
@@ -280,11 +469,11 @@
   function spend(cost) { const d = D(); d.S.bal = Math.round((d.S.bal - cost) * 100) / 100; d.S.spent = (Number(d.S.spent) || 0) + cost; }
   /* each crate is priced off your chips at the moment you buy it, so a bulk buy
      costs exactly what that many single buys in a row would */
-  const qty = { skin: 1, charm: 1 };
+  const qty = { skin: 1, charm: 1, weapon: 1 };
   function bulk(kind, n) {
     const d = D(); if (!d) return { n: 0, total: 0 };
-    const pct = kind === 'skin' ? CRATE_PCT : CHARM_PCT; let bal = d.S.bal, total = 0, k = 0;
-    while (k < n) { const c = Math.max(CRATE_MIN, Math.floor(bal * pct)); if (c > bal) break; bal = Math.round((bal - c) * 100) / 100; total += c; k++; }
+    let bal = d.S.bal, total = 0, k = 0;
+    while (k < n) { const c = unitPrice(kind, bal); if (c > bal) break; bal = Math.round((bal - c) * 100) / 100; total += c; k++; }
     return { n: k, total };
   }
   const maxBuy = kind => bulk(kind, Math.max(0, 9999 - inv().cr[kind])).n;
@@ -296,7 +485,7 @@
     if (!r.n) { note('Your inventory is full of those crates. Open some first.', 'l'); return; }
     spend(r.total); v.cr[kind] += r.n;
     d.save(); d.balUI('down'); d.tone(660, .08, 'triangle', .05); setTimeout(() => d.tone(880, .1, 'triangle', .05), 80);
-    const nm = kind === 'skin' ? 'Lucky Crate' : 'Charm Crate';
+    const nm = CNAME[kind];
     note(`${r.n === 1 ? nm : `${r.n.toLocaleString()} ${nm}s`} added to your inventory for ${d.fmt(r.total)} chips. <a href="#inventory">Open ${r.n === 1 ? 'it' : 'them'} →</a>`, 'w');
     qty[kind] = 1; refresh();
   }
@@ -330,9 +519,9 @@
   function drink(lv) {
     const d = D(), v = inv(), P = POTS[lv - 1]; if (!v.pt[lv]) return;
     if (v.pot) { note(`Your ${POTS[v.pot.lv - 1].n} is still active (${v.pot.left} openings left). Only one potion can be active at a time.`, 'l'); return; }
-    v.pt[lv]--; v.pot = { lv, left: POT_ROLLS };
+    v.pt[lv]--; v.pot = { lv, left: potRolls() };
     d.save(); d.winSound();
-    note(`${P.n} active: +${P.boost * 100}% luck on your next ${POT_ROLLS} crate openings.`, 'w'); refresh();
+    note(`${P.n} active: +${P.boost * 100}% luck on your next ${potRolls()} crate openings.`, 'w'); refresh();
   }
   function buyPass(id) {
     const d = D(), v = inv(), g = GPS.find(x => x.id === id); if (!d || !g || v.gp[id]) return; d.wake();
@@ -350,6 +539,8 @@
   }
   function equip(id) {
     const d = D(), v = inv(), s = BYID[id];
+    if (id === 'wp-none') { v.we = ''; d.save(); note('Weapon put away.', 'w'); refresh(); return; }
+    if (WPID[id]) { if (!v.wp.includes(id)) return; v.we = id; d.save(); d.tone(880, .07, 'triangle', .05); note(`${WPID[id].n} equipped. ${WPID[id].d}.`, 'w'); refresh(); return; }
     if (id.startsWith('def-')) { const g = id.slice(4); delete v.eq[g]; d.save(); afterEquip(g); note(`Classic look back on for ${GNAME[g]}.`, 'w'); return; }
     if (!s || !v.sk.includes(id)) return;
     v.eq[s.g] = id; d.save(); afterEquip(s.g); note(`${s.n} equipped for ${GNAME[s.g]}.`, 'w');
@@ -382,12 +573,12 @@
     if (!modal || modal.hidden) return;
     if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') { if (busy) { e.preventDefault(); skipFn && skipFn(); } else if (e.key === 'Escape') closeModal(); }
   });
-  const rollItem = (kind, r) => kind === 'skin' ? { kind: 'skin', r, id: pickSkin(r).id } : pickCharm(r);
+  const rollItem = (kind, r) => kind === 'skin' ? { kind: 'skin', r, id: pickSkin(r).id } : kind === 'weapon' ? { kind: 'weapon', r, id: pickWpn(r).id } : pickCharm(r);
   function openCrate(kind, n) {
     const d = D(); if (!d || busy || cut) return; d.wake();
     const v = inv(); if (!v.cr[kind]) { note('No crates of that kind left. Buy more in the Casino Shop.', 'l'); return; }
     n = Math.max(1, Math.min(5, Math.floor(n) || 1, v.cr[kind]));
-    const P = v.pot ? POTS[v.pot.lv - 1] : null, L0 = luck(), wins = [];
+    const P = v.pot ? POTS[v.pot.lv - 1] : null, L0 = luck(), wins = [], W = myWp();
     for (let i = 0; i < n; i++) {
       const L = luck(); v.cr[kind]--; v.st[kind]++;
       if (v.pot) { v.pot.left--; if (v.pot.left <= 0) v.pot = null; }
@@ -395,10 +586,10 @@
     }
     d.save(); busy = true; lastKind = kind;
     const m = modalEl(), box = $('reels'), res = $('rRes'), multi = n > 1;
-    const what = kind === 'skin' ? 'Lucky Crate' : 'Charm Crate';
+    const what = CNAME[kind];
     $('crTitle').textContent = multi ? `Opening ${n} ${what}s` : `Opening a ${what}`;
-    $('crSub').textContent = P ? `${P.n} active: +${P.boost * 100}% luck${v.pot ? '' : ' (it ran out during this opening)'}` : '';
-    m.classList.toggle('charm', kind === 'charm'); m.classList.remove('hit'); delete m.dataset.r; m.hidden = false; document.body.classList.add('crlock');
+    $('crSub').textContent = [P ? `${P.n} active: +${P.boost * 100}% luck${v.pot ? '' : ' (it ran out during this opening)'}` : '', W && W.b.luck ? `${W.n}: +${W.b.luck * 100}% luck` : ''].filter(Boolean).join(' · ');
+    m.classList.toggle('charm', kind === 'charm'); m.classList.toggle('wpn', kind === 'weapon'); m.classList.remove('hit'); delete m.dataset.r; m.hidden = false; document.body.classList.add('crlock');
     res.innerHTML = ''; res.className = 'rres';
     $('crBtns').innerHTML = '<button class="vsb ghost crskip" data-m="skip">Skip animation</button>';
     const N = multi ? 46 : 56, at = multi ? 38 : 48;
@@ -438,11 +629,15 @@
     const d = D(), v = inv();
     if (win.kind === 'skin') {
       const s = BYID[win.id];
-      if (v.sk.includes(s.id)) { const back = Math.floor(CRATE_MIN * DUPE_BACK); d.S.bal += back; return { dup: back }; }
+      if (v.sk.includes(s.id)) { const back = dupeAmt(); d.S.bal += back; return { dup: back }; }
       v.sk.push(s.id); return { fresh: 1 };
     }
+    if (win.kind === 'weapon') {
+      if (v.wp.includes(win.id)) { const back = dupeAmt('weapon'); d.S.bal += back; return { dup: back }; }
+      v.wp.push(win.id); if (!v.we) v.we = win.id; return { fresh: 1, auto: v.we === win.id };
+    }
     const l = v.ch[win.g] || (v.ch[win.g] = []);
-    l.push({ r: win.r, left: CHARM_PLAYS }); l.sort((a, b) => b.r - a.r || a.left - b.left);
+    l.push({ r: win.r, left: charmPlays() }); l.sort((a, b) => b.r - a.r || a.left - b.left);
     return {};
   }
   function award(wins) {
@@ -454,18 +649,23 @@
         const s = BYID[win.id];
         if (o.dup) msg = `<b style="color:${rc}">${RAR[s.r].n}</b> ${GNAME[s.g]} skin: <b>${s.n}</b>.<br>You already own it, so you get <b>${d.fmt(o.dup)}</b> chips instead.`;
         else { msg = `<b style="color:${rc}">${RAR[s.r].n}!</b> New ${GNAME[s.g]} skin: <b>${s.n}</b>`; eqBtn = `<button class="vsb ok" data-m="eq" data-id="${s.id}">Equip it</button>`; }
-      } else { const k = CHARM[win.r]; msg = `<b style="color:${rc}">${RAR[win.r].n}</b> ${GNAME[win.g]} charm<br><b>+${Math.round(k.up * 100)}%</b> on wins and <b>${Math.round(k.cut * 100)}%</b> of losses back for your next ${CHARM_PLAYS} ${GNAME[win.g]} bets.`; }
+      } else if (win.kind === 'weapon') {
+        const w = WPID[win.id];
+        if (o.dup) msg = `<b style="color:${rc}">${RAR[w.r].n}</b> weapon: <b>${w.n}</b>.<br>You already own it, so you get <b>${d.fmt(o.dup)}</b> chips instead.`;
+        else { msg = `<b style="color:${rc}">${RAR[w.r].n}!</b> New weapon: <b>${w.n}</b><br>${w.d}.${o.auto ? ' Equipped.' : ''}`; if (!o.auto) eqBtn = `<button class="vsb ok" data-m="eq" data-id="${w.id}">Equip it</button>`; }
+      } else { const k = CHARM[win.r]; msg = `<b style="color:${rc}">${RAR[win.r].n}</b> ${GNAME[win.g]} charm<br><b>+${Math.round(k.up * 100)}%</b> on wins and <b>${Math.round(k.cut * 100)}%</b> of losses back for your next ${charmPlays()} ${GNAME[win.g]} bets.`; }
       res.innerHTML = msg; res.className = 'rres on';
     } else {
       const chips = out.reduce((a, o) => a + (o.dup || 0), 0), fresh = out.filter(o => o.fresh).length;
-      const cells = wins.map((w, i) => { const o = out[i], tag = w.kind !== 'skin' ? `<em class="mt">+${CHARM_PLAYS} plays</em>` : o.dup ? `<em class="mt dup">Dupe · +${d.fmt(o.dup)}</em>` : `<em class="mt new">New!</em>`;
+      const cells = wins.map((w, i) => { const o = out[i], tag = w.kind === 'charm' ? `<em class="mt">+${charmPlays()} plays</em>` : o.dup ? `<em class="mt dup">Dupe · +${d.fmt(o.dup)}</em>` : `<em class="mt new">New!</em>`;
         return `<div class="mcell">${itemHTML(w)}${tag}${o.fresh ? `<button class="vsb ok sm" data-m="eq" data-id="${w.id}">Equip</button>` : ''}</div>`; }).join('');
-      const sum = wins[0].kind === 'skin' ? `${fresh} new skin${fresh === 1 ? '' : 's'}${chips ? ` · ${d.fmt(chips)} chips back for duplicates` : ''}` : `${wins.length} charms added to your boosts`;
+      const noun = wins[0].kind === 'weapon' ? 'weapon' : 'skin';
+      const sum = wins[0].kind !== 'charm' ? `${fresh} new ${noun}${fresh === 1 ? '' : 's'}${chips ? ` · ${d.fmt(chips)} chips back for duplicates` : ''}` : `${wins.length} charms added to your boosts`;
       $('reels').classList.add('fin'); res.innerHTML = `<div class="mres">${cells}</div><p class="msum">Best pull: <b style="color:${rc}">${RAR[best.r].n}</b> · ${sum}</p>`; res.className = 'rres on multi';
     }
     res.style.setProperty('--rc', rc);
     d.save(); d.balUI(); busy = false;
-    const left = v.cr[wins[0].kind === 'skin' ? 'skin' : 'charm'];
+    const left = v.cr[wins[0].kind];
     const autoBtn = v.gp.skip ? `<button class="vsb ghost autob" data-m="auto" aria-pressed="${autoSkip()}">Auto Skip <b>${autoSkip() ? 'On' : 'Off'}</b></button>` : '';
     $('crBtns').innerHTML = eqBtn + (left >= 2 ? `<button class="vsb" data-m="again" data-n="5">Open ${Math.min(5, left)} more</button>` : '') + (left ? `<button class="vsb" data-m="again" data-n="1">Open another (${left} left)</button>` : '') + autoBtn + '<button class="vsb ghost" data-m="close">Close</button>';
     const m = modalEl(); m.classList.toggle('hit', best.r >= MYTHIC); m.dataset.r = best.r;
@@ -482,7 +682,7 @@
   /* the Secret pull: a vault door unlocks, code rain, a glitching word and a decoded name */
   function secretScene(win, after) {
     const d = D(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const sk = win.kind === 'skin' ? BYID[win.id] : null, name = sk ? sk.n : `${GNAME[win.g]} charm`, game = sk ? GNAME[sk.g] : 'Charm';
+    const sk = win.kind === 'skin' ? BYID[win.id] : null, wp = win.kind === 'weapon' ? WPID[win.id] : null, name = sk ? sk.n : wp ? wp.n : `${GNAME[win.g]} charm`, game = sk ? GNAME[sk.g] : wp ? 'Weapon' : 'Charm';
     const el = document.createElement('div'); el.className = 'scut';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', `Secret pull: ${name}`);
     const bolts = Array.from({ length: 8 }, (_, i) => `<g transform="rotate(${i * 45})"><rect class="sc-bolt" x="-8" y="-160" width="16" height="34" rx="5"/></g>`).join('');
@@ -543,7 +743,7 @@
     const d = D(), sec = win.r === SECRET, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const el = document.createElement('div'); el.className = 'mcut' + (sec ? ' sec' : '') + (calm ? ' calm' : '');
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', `${RAR[win.r].n} pull`);
-    const name = win.kind === 'skin' ? `${BYID[win.id].n} · ${GNAME[BYID[win.id].g]}` : `${GNAME[win.g]} charm`;
+    const name = win.kind === 'skin' ? `${BYID[win.id].n} · ${GNAME[BYID[win.id].g]}` : win.kind === 'weapon' ? `${WPID[win.id].n} · Weapon` : `${GNAME[win.g]} charm`;
     const embers = Array.from({ length: 34 }, () => `<i style="left:${(Math.random() * 100).toFixed(1)}%;--d:${(1.6 + Math.random() * 2.4).toFixed(2)}s;--w:${(-.4 - Math.random() * 3).toFixed(2)}s;--x:${((Math.random() - .5) * 120).toFixed(0)}px;--s:${(2 + Math.random() * 4).toFixed(1)}px"></i>`).join('');
     el.innerHTML = `<div class="mc-rays"></div><div class="mc-glow"></div><div class="mc-emb">${embers}</div>
       <div class="mc-half a"></div><div class="mc-half b"></div>
@@ -567,7 +767,7 @@
     cut = { end };
     el.addEventListener('click', end);
     T.push(setTimeout(() => { if (!ended) el.classList.add('done'); }, 1600));
-    requestAnimationFrame(() => el.classList.add('go'));
+    requestAnimationFrame(() => el.classList.add('wgo'));
   }
 
   /* ================= crate contents viewer (Secret stays hidden) ================= */
@@ -585,20 +785,22 @@
     const pct = k => { const p = o[k] * 100; return (p < 10 ? p.toFixed(2) : p.toFixed(1)) + '%'; };
     const tiers = RAR.map((r, k) => {
       let cards;
-      if (k === SECRET) cards = kind === 'skin' ? MYSTERY('Hidden until pulled') : MYSTERY('+???% wins · ???% back');
+      if (k === SECRET) cards = kind !== 'charm' ? MYSTERY('Hidden until pulled') : MYSTERY('+???% wins · ???% back');
+      else if (kind === 'weapon') cards = WPN.filter(w => w.r === k).map(w => itemHTML({ kind: 'weapon', r: k, id: w.id }).replace('<div class="ritem', `<div class="ritem${v.wp.includes(w.id) ? ' owned' : ''}`)).join('');
       else if (kind === 'skin') cards = SK.filter(s => s.r === k).map(s => itemHTML({ kind: 'skin', r: k, id: s.id }).replace('<div class="ritem', `<div class="ritem${v.sk.includes(s.id) ? ' owned' : ''}`)).join('');
       else cards = `<div class="ritem r${k}" style="--rc:${r.c}"><div class="rart charm">${CLOVER}<small>Any game</small></div><b>${r.n} charm</b><span>+${Math.round(CHARM[k].up * 100)}% wins · ${Math.round(CHARM[k].cut * 100)}% back</span><i>${r.n}</i></div>`;
-      const each = kind === 'skin' && k !== SECRET ? ` · ${(o[k] * 100 / SK.filter(s => s.r === k).length).toFixed(o[k] < .1 ? 3 : 2)}% each` : '';
+      const pool = kind === 'weapon' ? WPN : SK, nk = pool.filter(s => s.r === k).length;
+      const each = kind !== 'charm' && k !== SECRET && nk > 1 ? ` · ${(o[k] * 100 / nk).toFixed(o[k] < .1 ? 3 : 2)}% each` : '';
       return `<section class="cvt r${k}" style="--rc:${r.c}"><h3><i></i>${r.n}<b>${pct(k)}</b><small>${each}</small></h3><div class="cvgrid">${cards}</div></section>`;
     }).join('');
     const charmRow = kind !== 'charm' ? '' : RAR.map((r, k) => `<div class="cvcol r${k}" style="--rc:${r.c}"><h3><i></i>${r.n}<b>${pct(k)}</b></h3>${k === SECRET ? MYSTERY('+???% wins · ???% back') : `<div class="ritem r${k}" style="--rc:${r.c}"><div class="rart charm">${CLOVER}<small>Any game</small></div><b>${r.n} charm</b><span>+${Math.round(CHARM[k].up * 100)}% wins · ${Math.round(CHARM[k].cut * 100)}% back</span><i>${r.n}</i></div>`}</div>`).join('');
     const owned = SK.filter(s => s.r !== SECRET && v.sk.includes(s.id)).length, shown = SK.filter(s => s.r !== SECRET).length;
-    viewer.classList.toggle('charm', kind === 'charm');
+    viewer.classList.toggle('charm', kind === 'charm'); viewer.classList.toggle('wpn', kind === 'weapon');
     viewer.innerHTML = `<div class="crbox cvbox">
       <button class="cvx" data-vclose aria-label="Close">×</button>
-      <h2 id="cvTitle">${kind === 'skin' ? 'Lucky Crate' : 'Charm Crate'}: what's inside</h2>
-      <div class="cvsw"><button data-vkind="skin" aria-pressed="${kind === 'skin'}">Lucky Crate</button><button data-vkind="charm" aria-pressed="${kind === 'charm'}">Charm Crate</button></div>
-      <p class="crsub">${kind === 'skin' ? `One skin per crate, for any of the 7 tables. You own ${owned} of the ${shown} you can see. Duplicates pay ${d.fmt(Math.floor(CRATE_MIN * DUPE_BACK))} chips.` : `One charm per crate. Its game is picked at random from: ${CGAMES.map(g => GNAME[g]).join(', ')}. It lasts ${CHARM_PLAYS} bets there.`}<br>${L ? `Odds include your ${POTS[v.pot.lv - 1].n} (+${L * 100}% luck).` : 'Odds without a luck potion. A potion raises the rarer tiers.'}</p>
+      <h2 id="cvTitle">${CNAME[kind]}: what's inside</h2>
+      <div class="cvsw">${['skin', 'charm', 'weapon'].map(k => `<button data-vkind="${k}" aria-pressed="${kind === k}">${CNAME[k]}</button>`).join('')}</div>
+      <p class="crsub">${kind === 'weapon' ? `One weapon per crate. Equip one at a time: it gives a passive boost across the casino and plays its finisher when you win a party game. Duplicates pay ${d.fmt(dupeAmt('weapon'))} chips.` : kind === 'skin' ? `One skin per crate, for any of the 7 tables. You own ${owned} of the ${shown} you can see. Duplicates pay ${d.fmt(dupeAmt())} chips.` : `One charm per crate. Its game is picked at random from: ${CGAMES.map(g => GNAME[g]).join(', ')}. It lasts ${charmPlays()} bets there.`}<br>${L ? `Odds include +${Math.round(L * 100)}% luck${v.pot ? ` from your ${POTS[v.pot.lv - 1].n}` : ''}${wb('luck') ? `${v.pot ? ' and' : ' from'} your ${myWp().n}` : ''}.` : 'Odds without a luck potion. A potion raises the rarer tiers.'}</p>
       <div class="cvbody">${kind === 'charm' ? `<div class="cvrow">${charmRow}</div>` : tiers}</div>
       <div class="crbtns"><button class="vsb ghost" data-vclose>Close</button></div></div>`;
     if (viewer.hidden) { viewBack = document.activeElement; viewer.hidden = false; document.body.classList.add('crlock'); }
@@ -610,11 +812,12 @@
   let page = '', tab = 'all';
   const CRATE_SVG = (a, b, c) => `<svg viewBox="0 0 160 120" aria-hidden="true"><ellipse cx="80" cy="110" rx="56" ry="7" fill="#000" opacity=".35"/><g stroke="#101b16" stroke-width="3" stroke-linejoin="round"><path d="M28 50h104v52a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6z" fill="${a}"/><path d="M22 34a8 8 0 0 1 8-8h100a8 8 0 0 1 8 8v18H22z" fill="${b}"/><path d="M28 64h104M28 84h104" stroke-width="2" opacity=".5"/><path d="M48 26v82M112 26v82" stroke="${c}" stroke-width="7"/><path d="M48 26v82M112 26v82" stroke-width="2" fill="none"/><rect x="68" y="44" width="24" height="26" rx="5" fill="${c}"/></g><circle cx="80" cy="57" r="4" fill="#101b16"/><path d="M80 57v7" stroke="#101b16" stroke-width="3"/><path d="M34 31h40" stroke="#fff" stroke-width="3" opacity=".35" stroke-linecap="round"/></svg>`;
   const LUCKY = () => CRATE_SVG('#2f7a52', '#3a9c6a', '#ffd84d'), CHARMC = () => CRATE_SVG('#4b2a8c', '#6a3fc0', '#3dffa2');
+  const WEAPC = () => `<div class="wcrate">${CRATE_SVG('#23282e', '#3a424b', '#ff3b2e')}${wpSvg('katana', 'wcx a')}${wpSvg('axe', 'wcx b')}</div>`;
   const POT_SVG = c => `<svg viewBox="0 0 60 80" aria-hidden="true"><g stroke="#101b16" stroke-width="2.5" stroke-linejoin="round"><rect x="23" y="6" width="14" height="8" rx="2" fill="#a47148"/><path d="M25 14h10v12c9 4 15 12 15 22a20 20 0 0 1-40 0c0-10 6-18 15-22z" fill="#e9fff4" fill-opacity=".25"/><path d="M12 46a18 18 0 0 0 36 0z" fill="${c}"/></g><circle cx="22" cy="52" r="3" fill="#fff" opacity=".7"/><circle cx="33" cy="58" r="2" fill="#fff" opacity=".5"/><path d="M18 34q-3 6-3 12" stroke="#fff" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/></svg>`;
   const oddsRow = L => odds(L).map((p, k) => `<li class="r${k}" style="--rc:${RAR[k].c}"><i></i>${RAR[k].n}<b>${(p * 100).toFixed(p < .1 ? 2 : 1)}%</b></li>`).join('');
   const potLine = v => v.pot ? `+${POTS[v.pot.lv - 1].boost * 100}% · ${v.pot.left} left` : 'None';
   function shopHTML(d, v) {
-    const L = luck(), cp = cratePrice('skin'), hp = cratePrice('charm'), have = v.cr.skin + v.cr.charm;
+    const L = luck(), cp = cratePrice('skin'), hp = cratePrice('charm'), wpp = cratePrice('weapon'), have = v.cr.skin + v.cr.charm + v.cr.weapon;
     const buyBtn = (kind, cost) => {
       if (cost > d.S.bal) return `<button class="go" disabled>Need ${d.fmt(cost)} chips</button>`;
       const mx = maxBuy(kind); if (!mx) return `<button class="go" disabled>Inventory full</button>`;
@@ -625,23 +828,27 @@
     };
     return `
       <div class="shtop">
-        <div><h1>Casino <em class="neon-t">Shop</em></h1><p>Crates and potions go straight into your inventory, so you can open or drink them whenever you like. A Lucky Crate costs 1% of your chips and a Charm Crate 5%, never less than ${d.fmt(CRATE_MIN)}. Buying several at once prices each one off what you have left, the same as buying them one by one.</p></div>
+        <div><h1>Casino <em class="neon-t">Shop</em></h1><p>Crates and potions go straight into your inventory, so you can open or drink them whenever you like. A Lucky Crate costs 1% of your chips, a Weapon Crate 3% (at least ${d.fmt(WPN_MIN)}) and a Charm Crate 5%, never less than ${d.fmt(CRATE_MIN)}. Buying several at once prices each one off what you have left, the same as buying them one by one.</p></div>
         <div class="shstat"><span><small>Your chips</small><b>${d.fmt(d.S.bal)}</b></span><a class="invlink" href="#inventory"><small>Inventory</small><b>${have ? `${have} crate${have === 1 ? '' : 's'} to open` : 'Open'} →</b></a></div>
       </div>
       <p class="msg shmsg ${noteK}" aria-live="polite">${noteTxt}</p>
       <div class="crates">
         <article class="crate">${LUCKY()}
-          <div><h2>Lucky Crate</h2><p>One random skin for Chess, Plinko, Crash, Mines, Pool, Wheel or Table Hockey. Already own it? You get ${d.fmt(Math.floor(CRATE_MIN * DUPE_BACK))} chips instead.</p>
+          <div><h2>Lucky Crate</h2><p>One random skin for Chess, Plinko, Crash, Mines, Pool, Wheel or Table Hockey. Already own it? You get ${d.fmt(dupeAmt())} chips instead.</p>
           <ul class="odds">${oddsRow(L)}</ul>${buyBtn('skin', cp)}<button class="vsb ghost cview-b" data-view="skin">See what's inside</button>${v.cr.skin ? `<p class="own">You have ${v.cr.skin} unopened</p>` : ''}</div>
         </article>
         <article class="crate ch">${CHARMC()}
-          <div><h2>Charm Crate</h2><p>A charm for one game. For your next ${CHARM_PLAYS} bets there it adds 10–100% to your winnings and hands back 5–20% of what you lose. Head-to-head matches don't count.</p>
+          <div><h2>Charm Crate</h2><p>A charm for one game. For your next ${charmPlays()} bets there it adds 10–100% to your winnings and hands back 5–20% of what you lose. Head-to-head matches don't count.</p>
           <ul class="odds">${oddsRow(L)}</ul>${buyBtn('charm', hp)}<button class="vsb ghost cview-b" data-view="charm">See what's inside</button>${v.cr.charm ? `<p class="own">You have ${v.cr.charm} unopened</p>` : ''}</div>
         </article>
+        <article class="crate wp">${WEAPC()}
+          <div><h2>Weapon Crate</h2><p>One of ${WPN.length} weapons to flex on your profile. Equip one for a passive boost across the casino (cheaper crates, more luck, bigger refills) and a finisher that plays when you win a party game.</p>
+          <ul class="odds">${oddsRow(L)}</ul>${buyBtn('weapon', wpp)}<button class="vsb ghost cview-b" data-view="weapon">See what's inside</button>${v.cr.weapon ? `<p class="own">You have ${v.cr.weapon} unopened</p>` : ''}</div>
+        </article>
       </div>
-      <p class="note" style="margin-top:10px">Odds shown ${L ? `include your ${POTS[v.pot.lv - 1].n} (+${L * 100}% luck)` : 'without a luck potion'}. Luck counts when you open a crate, not when you buy it.</p>
+      <p class="note" style="margin-top:10px">Odds shown ${L ? `include +${Math.round(L * 100)}% luck` : 'without a luck potion'}. Luck counts when you open a crate, not when you buy it.</p>
       <h2 class="shh">Luck potions</h2>
-      <p class="note">Drink one from your inventory and it lasts ${POT_ROLLS} crate openings (either crate), raising the odds of the rarer tiers. Only one potion can be active at a time.</p>
+      <p class="note">Drink one from your inventory and it lasts ${potRolls()} crate openings (any crate), raising the odds of the rarer tiers. Only one potion can be active at a time.</p>
       <div class="pots">${POTS.map(P => { const c = price(P.pct); return `<article class="pot" style="--rc:${P.c}">${POT_SVG(P.c)}<div><h3>${P.n}</h3><p><b>+${P.boost * 100}%</b> luck · ${P.pct * 100}% of your chips</p><button class="vsb" data-buypot="${P.lv}" ${d.S.bal < 1 || c > d.S.bal ? 'disabled' : ''}>Buy · ${d.fmt(c)}</button>${v.pt[P.lv] ? `<small class="own">${v.pt[P.lv]} in your inventory</small>` : ''}</div></article>`; }).join('')}</div>
       <h2 class="shh">Game passes</h2>
       <p class="note">Bought once, yours forever. Switch them on or off whenever you like.</p>
@@ -658,9 +865,9 @@
   function invHTML(d, v) {
     const L = luck(), owned = SK.filter(s => v.sk.includes(s.id));
     const byR = RAR.map((r, k) => `<li class="r${k}" style="--rc:${r.c}"><i></i>${r.n}<b>${owned.filter(s => s.r === k).length}/${SK.filter(s => s.r === k).length}</b></li>`).join('');
-    const crateCard = (kind, art, name) => `<article class="icrate ${kind === 'charm' ? 'ch' : ''}">${art}<div><h3>${name}</h3><p class="cnt"><b>${v.cr[kind]}</b> unopened</p><div class="icbtns">${v.cr[kind] ? `<button class="go" data-open="${kind}" data-n="1">Open</button>${v.cr[kind] >= 2 ? `<button class="go g5" data-open="${kind}" data-n="5">Open ${Math.min(5, v.cr[kind])}</button>` : ''}` : `<a class="vsb ghost" href="#store">Buy in the shop</a>`}<button class="vsb ghost" data-view="${kind}">What's inside</button></div></div></article>`;
-    const potCards = POTS.map(P => `<article class="pot ${v.pt[P.lv] ? '' : 'none'}" style="--rc:${P.c}">${POT_SVG(P.c)}<div><h3>${P.n}</h3><p><b>+${P.boost * 100}%</b> luck · ${POT_ROLLS} openings</p><p class="cnt"><b>${v.pt[P.lv]}</b> in stock</p>${v.pt[P.lv] ? (v.pot ? `<button class="vsb" disabled>${v.pot.lv === P.lv ? 'Active now' : 'One potion at a time'}</button>` : `<button class="vsb ok" data-drink="${P.lv}">Drink</button>`) : `<a class="vsb ghost" href="#store">Buy in the shop</a>`}</div></article>`).join('');
-    const charms = CGAMES.filter(g => v.ch[g]).map(g => v.ch[g].map((c, i) => `<li style="--rc:${RAR[c.r].c}">${CLOVER}<span><b>${GNAME[g]}</b> ${RAR[c.r].n} · +${Math.round(CHARM[c.r].up * 100)}% wins · ${Math.round(CHARM[c.r].cut * 100)}% back</span><em>${i ? 'Queued · ' : 'Active · '}${c.left}/${CHARM_PLAYS} plays<u style="width:${c.left / CHARM_PLAYS * 100}%"></u></em></li>`).join('')).join('');
+    const crateCard = (kind, art, name) => `<article class="icrate ${kind === 'charm' ? 'ch' : kind === 'weapon' ? 'wp' : ''}">${art}<div><h3>${name}</h3><p class="cnt"><b>${v.cr[kind]}</b> unopened</p><div class="icbtns">${v.cr[kind] ? `<button class="go" data-open="${kind}" data-n="1">Open</button>${v.cr[kind] >= 2 ? `<button class="go g5" data-open="${kind}" data-n="5">Open ${Math.min(5, v.cr[kind])}</button>` : ''}` : `<a class="vsb ghost" href="#store">Buy in the shop</a>`}<button class="vsb ghost" data-view="${kind}">What's inside</button></div></div></article>`;
+    const potCards = POTS.map(P => `<article class="pot ${v.pt[P.lv] ? '' : 'none'}" style="--rc:${P.c}">${POT_SVG(P.c)}<div><h3>${P.n}</h3><p><b>+${P.boost * 100}%</b> luck · ${potRolls()} openings</p><p class="cnt"><b>${v.pt[P.lv]}</b> in stock</p>${v.pt[P.lv] ? (v.pot ? `<button class="vsb" disabled>${v.pot.lv === P.lv ? 'Active now' : 'One potion at a time'}</button>` : `<button class="vsb ok" data-drink="${P.lv}">Drink</button>`) : `<a class="vsb ghost" href="#store">Buy in the shop</a>`}</div></article>`).join('');
+    const charms = CGAMES.filter(g => v.ch[g]).map(g => v.ch[g].map((c, i) => `<li style="--rc:${RAR[c.r].c}">${CLOVER}<span><b>${GNAME[g]}</b> ${RAR[c.r].n} · +${Math.round(CHARM[c.r].up * 100)}% wins · ${Math.round(CHARM[c.r].cut * 100)}% back</span><em>${i ? 'Queued · ' : 'Active · '}${c.left}/${Math.max(c.left, charmPlays())} plays<u style="width:${Math.min(100, c.left / charmPlays() * 100)}%"></u></em></li>`).join('')).join('');
     const potBox = v.pot ? (() => { const P = POTS[v.pot.lv - 1]; return `<div class="boost" style="--rc:${P.c}">${POT_SVG(P.c)}<span><b>${P.n}</b> +${P.boost * 100}% luck on crate openings</span><em>${v.pot.left} openings left<u style="width:${Math.min(100, v.pot.left / POT_ROLLS * 100)}%"></u></em></div>`; })() : '';
     const list = tab === 'all' ? owned.slice().sort((a, b) => b.r - a.r) : SK.filter(s => s.g === tab);
     const card = s => { const has = v.sk.includes(s.id), isEq = v.eq[s.g] === s.id; if (!has && s.r === SECRET) return `<div class="lk lock r6" style="--rc:${RAR[s.r].c}"><div class="rart"><span class="qm">?</span></div><b>???</b><i>Secret</i><span class="lkd">${RAR[SECRET].w}% from a Lucky Crate</span></div>`; return `<div class="lk r${s.r} ${has ? '' : 'lock'} ${isEq ? 'eq' : ''}" style="--rc:${RAR[s.r].c}"><div class="rart">${preview(s.g, s.id)}${tab === 'all' ? `<small>${GNAME[s.g]}</small>` : ''}</div><b>${s.n}</b><i>${RAR[s.r].n}</i>${has ? `<button class="vsb ${isEq ? 'ok' : 'ghost'}" data-eq="${s.id}" ${isEq ? 'disabled' : ''}>${isEq ? 'Equipped' : 'Equip'}</button>` : '<span class="lkd">From the Lucky Crate</span>'}</div>`; };
@@ -668,22 +875,56 @@
     return `
       <div class="shtop">
         <div><h1><em class="neon-t">Inventory</em></h1><p>Your crates, potions, boosts and skins. Open crates here, drink potions, and pick the look for every table.</p></div>
-        <div class="shstat"><span><small>Skins</small><b>${owned.length}/${SK.length}</b></span><span><small>Crates opened</small><b>${v.st.skin + v.st.charm}</b></span><span><small>Best pull</small><b style="color:${v.st.best >= 0 ? RAR[v.st.best].c : 'inherit'}">${v.st.best >= 0 ? RAR[v.st.best].n : '–'}</b></span><a class="invlink" href="#store"><small>Casino Shop</small><b>Buy more →</b></a></div>
+        <div class="shstat"><span><small>Skins</small><b>${owned.length}/${SK.length}</b></span><span><small>Crates opened</small><b>${v.st.skin + v.st.charm + v.st.weapon}</b></span><span><small>Best pull</small><b style="color:${v.st.best >= 0 ? RAR[v.st.best].c : 'inherit'}">${v.st.best >= 0 ? RAR[v.st.best].n : '–'}</b></span><a class="invlink" href="#store"><small>Casino Shop</small><b>Buy more →</b></a></div>
       </div>
       <p class="msg shmsg ${noteK}" aria-live="polite">${noteTxt}</p>
       <h2 class="shh">Crates</h2>
-      <div class="icrates">${crateCard('skin', LUCKY(), 'Lucky Crate')}${crateCard('charm', CHARMC(), 'Charm Crate')}</div>
+      <div class="icrates">${crateCard('skin', LUCKY(), 'Lucky Crate')}${crateCard('weapon', WEAPC(), 'Weapon Crate')}${crateCard('charm', CHARMC(), 'Charm Crate')}</div>
       <div class="autorow">${v.gp.skip ? `<span><b>Auto Skip</b> game pass · crates open instantly</span>${passSwitch('skip', v.opt.skip)}` : `<span><b>Auto Skip</b> · skip the reel every time. Get the game pass in the shop.</span><a class="vsb ghost" href="#store">Game passes →</a>`}</div>
       <p class="note" style="margin-top:8px">Odds right now: </p><ul class="odds">${oddsRow(L)}</ul>
       <h2 class="shh">Active boosts</h2>
       ${potBox || charms ? `${potBox}${charms ? `<ul class="chlist">${charms}</ul>` : ''}` : '<p class="note">Nothing active. Drink a potion below, or open a Charm Crate.</p>'}
       <h2 class="shh">Potions</h2>${v.pot ? `<p class="note">Only one luck potion can be active at a time. Your ${POTS[v.pot.lv - 1].n} has ${v.pot.left} openings left.</p>` : ''}
       <div class="pots">${potCards}</div>
+      <h2 class="shh">Weapons <small>${v.wp.length} of ${WPN.length}</small></h2>
+      ${wpLocker(d, v)}
       <h2 class="shh">Skins <small>${owned.length} of ${SK.length}</small></h2>
       <ul class="odds rcount">${byR}</ul>
       <div class="ltabs"><button data-tab="all" aria-pressed="${tab === 'all'}">All owned <small>${owned.length}</small></button>${GAMES.map(g => `<button data-tab="${g}" aria-pressed="${g === tab}">${GNAME[g]} <small>${SK.filter(s => s.g === g && v.sk.includes(s.id)).length}/${SK.filter(s => s.g === g).length}</small></button>`).join('')}</div>
       <div class="locker">${classic}${list.map(card).join('') || (tab === 'all' ? '<p class="note">No skins yet. Open a Lucky Crate to get your first one.</p>' : '')}</div>`;
   }
+  function wpLocker(d, v) {
+    const W = myWp();
+    const cur = W ? `<div class="wpcur" style="--rc:${RAR[W.r].c};--wc:${W.c}">${wpSvg(W.id)}<div><small>Equipped</small><b>${W.n}</b><span>${W.d}</span><button class="vsb ghost sm" data-eq="wp-none">Put away</button></div></div>`
+      : `<p class="note">${v.wp.length ? 'No weapon equipped. Pick one below.' : 'No weapons yet. Open a Weapon Crate to get your first one.'}</p>`;
+    const cards = WPN.map(w => { const has = v.wp.includes(w.id), on = v.we === w.id, rc = RAR[w.r].c;
+      if (!has && w.r === SECRET) return `<div class="lk wlk lock r6" style="--rc:${rc}"><div class="rart"><span class="qm">?</span></div><b>???</b><i>Secret</i><span class="lkd">${RAR[SECRET].w}% from a Weapon Crate</span></div>`;
+      return `<div class="lk wlk r${w.r} ${has ? '' : 'lock'} ${on ? 'eq' : ''}" style="--rc:${rc};--wc:${w.c}"><div class="rart wart">${wpSvg(w.id)}</div><b>${w.n}</b><i>${RAR[w.r].n}</i><span class="wpd">${w.d}</span>${has ? `<button class="vsb ${on ? 'ok' : 'ghost'}" data-eq="${w.id}" ${on ? 'disabled' : ''}>${on ? 'Equipped' : 'Equip'}</button>` : '<span class="lkd">From the Weapon Crate</span>'}</div>`; }).join('');
+    return `${cur}<div class="locker wlocker">${cards}</div>`;
+  }
+  /* ================= the party finisher: plays when the winner has a weapon ================= */
+  let finEl = null;
+  function finisher(id, who, o) {
+    const w = WPID[id], d = D(); if (!w || !d) return; o = o || {};
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (finEl) finEl.remove();
+    const el = finEl = document.createElement('div'); const f = w.f, dur = o.short ? 1700 : 2700;
+    el.className = `wfin f-${f} wr${w.r}${o.short ? ' wshort' : ''}${o.mine ? ' wmine' : ''}`; el.setAttribute('aria-hidden', 'true');
+    el.style.setProperty('--wc', w.c); el.style.setProperty('--rc', RAR[w.r].c); el.style.setProperty('--dur', dur + 'ms');
+    const cut = '<svg class="wf-cut" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><path class="c2" d="M-20 92L180 8" pathLength="1"/><path d="M-20 92L180 8" pathLength="1"/></svg>';
+    const fx = f === 'slash' ? cut : f === 'void' ? `<div class="wf-half a"></div><div class="wf-half b"></div>${cut}` : f === 'smash' ? '<i class="wf-ring"></i><i class="wf-ring r2"></i><svg class="wf-crack" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><path d="M50 52L38 40L30 42L18 30M50 52L62 38L74 40L84 26M50 52L46 66L34 74L28 90M50 52L60 64L72 66L80 84M50 52L70 52L82 58" pathLength="1"/></svg>' : '<i class="wf-trail"></i><i class="wf-ring hitr"></i>';
+    el.innerHTML = `<i class="wf-dim"></i>${fx}<div class="wf-wpn">${wpSvg(w.id)}</div><i class="wf-flash"></i><div class="wf-cap"><small>${o.mine ? 'You win' : 'Winner'}</small><b>${d.esc(who || '')}</b><span>${w.n}</span></div>`;
+    document.body.appendChild(el);
+    const hitAt = f === 'smash' ? 380 : f === 'shot' ? 300 : 420;
+    if (f === 'shot') d.tone(1400, .05, 'square', .04);
+    else d.tone(f === 'smash' ? 180 : 900, .18, f === 'smash' ? 'sawtooth' : 'triangle', .04);
+    setTimeout(() => { if (!el.isConnected) return; d.tone(f === 'smash' ? 70 : f === 'void' ? 110 : 200, .45, 'sawtooth', .07); d.tone(f === 'void' ? 1320 : 990, .22, 'triangle', .05);
+      if (f === 'smash' || f === 'void') { const a = document.querySelector('.app'); if (a) { a.classList.remove('wshk'); void a.offsetWidth; a.classList.add('wshk'); } }
+      if (o.mine) d.burst(innerWidth / 2, innerHeight / 2, 70, [w.c, '#ffffff', RAR[w.r].c], 'spark', 380); }, hitAt);
+    requestAnimationFrame(() => el.classList.add('wgo'));
+    setTimeout(() => { el.classList.add('wout'); setTimeout(() => { el.remove(); if (finEl === el) finEl = null; }, 400); }, dur);
+  }
+
   /* ================= profile ================= */
   let profOther = null; // another player's board row, or null for your own profile
   function setProf(row) { profOther = row || null; profEdit = false; profPick = false; }
@@ -691,8 +932,8 @@
   // compact public profile, published on the leaderboard doc
   function pubProf() {
     const d = D(); if (!d) return null; const S = d.S, v = inv(), n = x => Math.round((Number(x) || 0) * 100) / 100, pf = v.pf;
-    return { w: Math.floor(Number(S.wins) || 0), l: Math.floor(Number(S.losses) || 0), e: n(S.earned), lo: n(S.lost), bw: n(S.bigw), c: v.st.skin + v.st.charm, b: v.st.best, n: v.sk.length,
-      sk: (pf.sc.length ? pf.sc.map(id => BYID[id]) : rarest(v.sk, SHOW_MAX)).map(s => s.id), pick: pf.sc.length ? 1 : 0, bio: pf.bio, av: pf.av, st: pf.st, hide: pf.hide };
+    return { w: Math.floor(Number(S.wins) || 0), l: Math.floor(Number(S.losses) || 0), e: n(S.earned), lo: n(S.lost), bw: n(S.bigw), c: v.st.skin + v.st.charm + v.st.weapon, b: v.st.best, n: v.sk.length,
+      sk: (pf.sc.length ? pf.sc.map(id => BYID[id]) : rarest(v.sk, SHOW_MAX)).map(s => s.id), pick: pf.sc.length ? 1 : 0, bio: pf.bio, av: pf.av, st: pf.st, hide: pf.hide, wp: v.we || '', nw: v.wp.length };
   }
   let profEdit = false, profPick = false;
   function avHTML(av, un) {
@@ -709,7 +950,7 @@
     else { const r = profOther, q = (r.pf && typeof r.pf === 'object') ? r.pf : {}; un = r.un || 'Player'; net = num(r.net); rounds = num(r.rounds); bestX = num(r.best); wag = null;
       p = { w: num(q.w), l: num(q.l), e: num(q.e), lo: num(q.lo), bw: num(q.bw), c: num(q.c), b: Number.isInteger(q.b) ? Math.max(-1, Math.min(RAR.length - 1, q.b)) : -1, n: num(q.n),
         sk: Array.isArray(q.sk) ? q.sk.filter(id => typeof id === 'string' && BYID[id]).slice(0, SHOW_MAX) : [], pick: !!q.pick, none: !r.pf,
-        bio: typeof q.bio === 'string' ? q.bio.slice(0, BIO_MAX) : '', av: okAv(q.av) ? q.av : '', st: PSID[q.st] ? q.st : '', hide: Array.isArray(q.hide) ? q.hide : [] }; }
+        bio: typeof q.bio === 'string' ? q.bio.slice(0, BIO_MAX) : '', av: okAv(q.av) ? q.av : '', st: PSID[q.st] ? q.st : '', hide: Array.isArray(q.hide) ? q.hide : [], wp: WPID[q.wp] ? q.wp : '', nw: num(q.nw) }; }
     const show = p.pick ? p.sk.map(id => BYID[id]) : rarest(p.sk, SHOW_MAX), rc = p.b >= 0 ? RAR[p.b].c : '#8fb3a2', games = p.w + p.l, wr = games ? Math.round(p.w / games * 100) : null;
     const sg = x => x > 0 ? '+' : x < 0 ? '−' : '';
     const ST = {
@@ -730,7 +971,7 @@
           <div class="pwho"><h1>@${d.esc(un)}</h1>${p.bio ? `<p class="pbio">${d.esc(p.bio)}</p>` : me ? '<p class="pbio none">No bio yet. Hit Edit profile to write one.</p>' : ''}</div>
           <div class="pact">${me ? `<button class="vsb ${profEdit ? 'ok' : 'ghost'}" data-pfedit>${profEdit ? 'Done' : 'Edit profile'}</button>` : '<button class="vsb ghost" data-pfme>My profile</button>'}</div>
         </div>
-        <div class="pchips"><span style="--rc:${rc}">Best pull <b>${p.b >= 0 ? RAR[p.b].n : 'None yet'}</b></span><span>Skins <b>${p.n}/${SK.length}</b></span><span>Crates <b>${p.c}</b></span></div>`;
+        <div class="pchips"><span style="--rc:${rc}">Best pull <b>${p.b >= 0 ? RAR[p.b].n : 'None yet'}</b></span><span>Skins <b>${p.n}/${SK.length}</b></span><span>Crates <b>${p.c}</b></span>${p.wp ? `<span class="pwchip" style="--rc:${RAR[WPID[p.wp].r].c}">${wpSvg(p.wp)}<b>${WPID[p.wp].n}</b></span>` : ''}</div>`;
     const edit = !(me && profEdit) ? '' : (() => {
       const w = unWait(), auto = /^Player\d{4}$/.test(un);
       return `<div class="pedit">
@@ -750,6 +991,7 @@
     const tile = k => { const [n, val, cls, sub] = ST[k]; return `<div class="pft ${cls || ''}"><small>${n}</small><b>${val}</b>${sub ? `<span>${sub}</span>` : ''}</div>`; };
     return `${head}<div class="pin">${edit}
       <div class="psec"><h2 class="shh">Showcase <small>${p.pick ? 'picked by ' + (me ? 'you' : 'them') : 'rarest skins'}</small></h2>${me && !profPick && owned.length ? '<button class="vsb ghost" data-pfpick>Choose skins</button>' : ''}</div>
+      ${p.wp ? (() => { const w = WPID[p.wp]; return `<div class="pwfeat r${w.r}" style="--rc:${RAR[w.r].c};--wc:${w.c}"><div class="pwart">${wpSvg(w.id)}</div><div class="pwtxt"><small>${me ? 'Your weapon' : 'Weapon'} · <em>${RAR[w.r].n}</em></small><b>${w.n}</b><span>${w.d}</span>${me ? '<a class="note" href="#inventory">Swap weapons in your inventory →</a>' : ''}</div></div>`; })() : ''}
       ${picker || (show.length ? `<div class="pfshow">${show.map(s => itemHTML({ kind: 'skin', id: s.id, r: s.r })).join('')}</div>` : `<p class="note">${me ? 'No skins yet. <a href="#store">Buy a Lucky Crate</a> and your pulls can go here.' : 'No skins to show yet.'}</p>`)}
       ${big.length || small.length ? `<h2 class="shh">Stats</h2>` : ''}
       ${!me && p.none ? '<p class="note">This player has not played since profiles were added, so only their leaderboard numbers are shown.</p>' : ''}
@@ -803,7 +1045,7 @@
     if (page === 'profile') { const r = $('profRoot'), a = document.activeElement; if (r && !(a && a.matches && a.matches('#profV [data-pfbio]'))) r.innerHTML = profHTML(d); }
   }
   function badge() {
-    const b = $('invN'); if (!b || !D()) return; const v = inv(), n = v.cr.skin + v.cr.charm;
+    const b = $('invN'); if (!b || !D()) return; const v = inv(), n = v.cr.skin + v.cr.charm + v.cr.weapon;
     b.textContent = n > 99 ? '99+' : String(n); b.hidden = !n;
     const bt = $('invB'); if (bt) bt.classList.toggle('lit', !!(v.pot || Object.keys(v.ch).length));
   }
@@ -828,5 +1070,5 @@
   function show(v) { page = v === 'store' || v === 'inventory' || v === 'profile' ? v : ''; if (!page) closeView(); if (!page && modal && !modal.hidden && !busy) closeModal(); refresh(); }
   function bal() { if (!busy) refresh(); else badge(); pill(); }
 
-  window.SHOP = { sk, charm, pill, show, bal, badge, unWait, unMark: () => { inv().pf.unAt = Date.now(); D().save(); refresh(); }, av: (av, un) => okAv(av) ? avHTML(av, un) : '', styleOf: st => PSID[st] ? st : '', gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, setProf, pubProf, _odds: odds, _inv: inv, _item: itemHTML };
+  window.SHOP = { sk, charm, pill, show, bal, badge, unWait, unMark: () => { inv().pf.unAt = Date.now(); D().save(); refresh(); }, av: (av, un) => okAv(av) ? avHTML(av, un) : '', styleOf: st => PSID[st] ? st : '', gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, setProf, pubProf, _odds: odds, _inv: inv, _item: itemHTML, WPN, WPID, wpSvg, finisher, myWp: () => { const w = myWp(); return w ? w.id : ''; }, refillAmt };
 })();

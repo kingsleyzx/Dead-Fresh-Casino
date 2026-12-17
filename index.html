@@ -1354,6 +1354,91 @@ table.gpt td:first-child{white-space:nowrap}
 .prcard .pin>.pedit{margin-top:14px}
 .prcard .pin .pft{background:rgba(0,0,0,.24)}.prcard .pin .pflist{background:rgba(0,0,0,.26)}
 @media(max-width:600px){.prcard .pin{padding:4px 14px 18px}}
+/* ===== weapons ===== */
+.wsvg{display:block;width:100%;height:100%;overflow:visible}
+.rart.wart{width:96px;height:84px}.rart.wart .wsvg{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--wc) 45%,transparent))}
+.ritem.wpi{background:radial-gradient(90% 70% at 50% 32%,color-mix(in srgb,var(--rc) 22%,transparent),transparent 70%),linear-gradient(180deg,#171c20,#0b0e10)}
+.ritem.wpi .rart small{position:absolute;right:-2px;bottom:-2px;font-size:9px;padding:1px 5px;border-radius:6px;background:rgba(0,0,0,.6);color:#d8e0e6}
+.ritem.r6.wpi .rart.wart .wsvg{filter:drop-shadow(0 0 9px rgba(198,244,45,.75))}.ritem.r5.wpi .rart.wart .wsvg{filter:drop-shadow(0 0 9px rgba(255,90,40,.8))}
+.reels.multi .ritem.wpi .rart{width:70px;height:58px}
+.crate.wp{background:radial-gradient(70% 90% at 15% 50%,rgba(255,59,46,.16),transparent 60%),linear-gradient(160deg,#1d2329,#0d1013) padding-box,linear-gradient(135deg,#ff3b2e,#c6f42d 55%,#e6ebf0) border-box;box-shadow:0 0 30px rgba(255,59,46,.18),0 24px 50px -24px rgba(0,0,0,.9)}
+.icrate.wp{background:linear-gradient(160deg,#1d2329,#0d1013) padding-box,linear-gradient(135deg,#ff3b2e,#c6f42d 55%,#e6ebf0) border-box}
+.wcrate{position:relative;display:grid;animation:cbob 3.2s ease-in-out infinite}.wcrate>svg:first-child{position:relative;z-index:1;width:100%;filter:drop-shadow(0 0 18px rgba(255,59,46,.3))}
+.wcrate{padding-top:34%}.wcrate .wcx{position:absolute;width:74%;height:auto;top:-6%;z-index:2;filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}.wcrate .wcx.a{left:-16%;transform:rotate(-14deg)}.wcrate .wcx.b{right:-16%;transform:scaleX(-1) rotate(-14deg)}
+.icrate .wcrate{width:110px;flex:none}
+.crm.wpn .crbox{border-color:#ff3b2e;box-shadow:0 0 60px rgba(255,59,46,.28),0 40px 80px -30px #000}
+.crates{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.wpcur{display:flex;align-items:center;gap:18px;padding:14px 18px;margin:8px 0 14px;border-radius:20px;border:2px solid color-mix(in srgb,var(--rc) 70%,#000);background:radial-gradient(60% 120% at 12% 50%,color-mix(in srgb,var(--wc) 26%,transparent),transparent 65%),linear-gradient(160deg,#171c20,#0b0e10);box-shadow:0 0 34px -10px var(--rc)}
+.wpcur>.wsvg{width:120px;height:120px;flex:none;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--wc) 60%,transparent));animation:wfloat 3.4s ease-in-out infinite}
+.wpcur div{display:grid;gap:4px;justify-items:start}.wpcur small{font:800 11px Rubik,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--rc)}.wpcur b{font:italic 800 26px "Playfair Display",Georgia,serif}.wpcur span{color:var(--mut);font-size:14px}
+@keyframes wfloat{50%{transform:translateY(-6px) rotate(-3deg)}}
+.wlocker{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.lk.wlk{background:radial-gradient(80% 60% at 50% 30%,color-mix(in srgb,var(--rc) 18%,transparent),transparent 70%),linear-gradient(180deg,#171c20,#0b0e10)}.lk.wlk .rart{width:110px;height:100px}.lk.wlk.lock .wsvg{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.35));opacity:.55}
+.lk .wpd{font-size:12px;color:var(--mut);line-height:1.35}
+.pchips .pwchip{display:inline-flex;align-items:center;gap:4px;border-color:color-mix(in srgb,var(--rc) 60%,transparent)!important}.pchips .pwchip .wsvg{width:22px;height:22px}.pchips .pwchip b{color:var(--rc)!important}
+.pwfeat{position:relative;display:flex;align-items:center;gap:22px;margin:0 0 16px;padding:16px 22px;border-radius:22px;overflow:hidden;border:2px solid color-mix(in srgb,var(--rc) 75%,#000);background:radial-gradient(55% 140% at 14% 50%,color-mix(in srgb,var(--wc) 30%,transparent),transparent 62%),linear-gradient(150deg,#161b1f,#090b0d);box-shadow:0 0 40px -12px var(--rc),inset 0 0 0 1px rgba(255,255,255,.04)}
+.pwfeat::before{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.09) 50%,transparent 60%) 0 0/250% 100%;animation:glint 5s linear infinite;pointer-events:none}
+.pwart{width:150px;height:150px;flex:none;position:relative}.pwart::before{content:'';position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--wc) 45%,transparent),transparent 70%);filter:blur(10px)}
+.pwart .wsvg{position:relative;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--wc) 55%,transparent));animation:wfloat 3.6s ease-in-out infinite}
+.pwtxt{display:grid;gap:5px;min-width:0;color:#eef3f6}.pwtxt small{font:800 11px Rubik,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9fb0bc}.pwtxt small em{font-style:normal;color:var(--rc)}
+.pwtxt b{font:italic 800 clamp(24px,3vw,34px) "Playfair Display",Georgia,serif;background:linear-gradient(90deg,#fff,var(--rc));-webkit-background-clip:text;background-clip:text;color:transparent}.pwtxt span{color:#b9c6ce;font-size:14px}
+.pwfeat.r6{border-color:#c6f42d}.pwfeat.r5{border-color:#ff3b2e}
+@media(max-width:600px){.pwfeat{gap:12px;padding:12px 14px}.pwart{width:96px;height:96px}.wpcur>.wsvg{width:84px;height:84px}}
+.pt-wp{display:inline-block;width:18px;height:18px;margin-left:5px;vertical-align:-3px;font-style:normal}
+/* finisher */
+.wfin{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden;--ease:cubic-bezier(.2,.8,.2,1)}
+.wfin .wf-dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--wc) 18%,rgba(0,0,0,.55)),rgba(0,0,0,.78));opacity:0;transition:opacity .25s}
+.wfin.wgo .wf-dim{opacity:1}.wfin.wout{opacity:0;transition:opacity .4s}
+.wfin .wf-flash{position:absolute;inset:0;background:#fff;opacity:0}
+.wfin.wgo .wf-flash{animation:wfflash .5s ease-out .38s}
+@keyframes wfflash{0%{opacity:.85}100%{opacity:0}}
+.wfin .wf-wpn{position:absolute;left:50%;top:50%;width:min(46vmin,360px);height:min(46vmin,360px);margin:calc(min(46vmin,360px)/-2) 0 0 calc(min(46vmin,360px)/-2);filter:drop-shadow(0 0 24px var(--wc));opacity:0}
+.wfin .wf-cap{position:absolute;left:50%;top:72%;transform:translate(-50%,20px);display:grid;justify-items:center;gap:2px;opacity:0;text-align:center;color:#fff}
+.wfin.wgo .wf-cap{animation:wfcap .5s var(--ease) .5s forwards}
+.wfin .wf-cap small{font:800 12px Rubik,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--rc)}
+.wfin .wf-cap b{font:italic 900 clamp(30px,6vw,60px) "Playfair Display",Georgia,serif;line-height:1;text-shadow:0 0 30px var(--wc),0 4px 0 #000}
+.wfin .wf-cap span{font:700 14px Rubik,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--wc)}
+.wfin.wmine .wf-cap b{background:linear-gradient(90deg,#fff,var(--wc),#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes wfcap{to{opacity:1;transform:translate(-50%,0)}}
+/* slash and void: the blade sweeps, a cut line tears across */
+.wfin.f-slash.wgo .wf-wpn,.wfin.f-void.wgo .wf-wpn{animation:wfslash .7s var(--ease) forwards}
+@keyframes wfslash{0%{opacity:0;transform:translate(-55vw,-40vh) rotate(-140deg) scale(.7)}35%{opacity:1}60%{transform:translate(8vw,6vh) rotate(25deg) scale(1.08)}100%{opacity:1;transform:translate(0,-6vh) rotate(0) scale(1)}}
+.wfin .wf-cut{position:absolute;inset:0;width:100%;height:100%}
+.wfin .wf-cut path{fill:none;stroke:#fff;stroke-width:.9;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1;filter:drop-shadow(0 0 4px var(--wc)) drop-shadow(0 0 12px var(--wc))}
+.wfin .wf-cut .c2{stroke:var(--wc);stroke-width:3;opacity:.5}
+.wfin.wgo .wf-cut path{animation:wfcut .32s ease-in .2s forwards,wfcutf .6s ease-out 1.1s forwards}
+@keyframes wfcut{to{stroke-dashoffset:0}}@keyframes wfcutf{to{opacity:0}}
+.wfin .wf-half{position:absolute;inset:-4%;background:linear-gradient(160deg,#020302,#0a1405);opacity:0}
+.wfin .wf-half.a{clip-path:polygon(0 0,100% 0,100% 16%,0 84%)}.wfin .wf-half.b{clip-path:polygon(0 84%,100% 16%,100% 100%,0 100%)}
+.wfin .wf-half::after{content:'';position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 20% 30%,#c6f42d,transparent),radial-gradient(1.5px 1.5px at 70% 60%,#c6f42d,transparent),radial-gradient(1px 1px at 40% 80%,#f4ffd0,transparent),radial-gradient(1px 1px at 85% 25%,#c6f42d,transparent);background-size:140px 120px;opacity:.7}
+.wfin.f-void.wgo .wf-half{animation:wfvoid 1.9s var(--ease) .5s forwards}
+.wfin.f-void.wgo .wf-half.b{animation-name:wfvoidb}
+@keyframes wfvoid{0%{opacity:.92;transform:none}30%{opacity:.92;transform:translate(-2.5vw,-4vh)}75%{opacity:.85;transform:translate(-3vw,-5vh)}100%{opacity:0;transform:translate(-3vw,-5vh)}}
+@keyframes wfvoidb{0%{opacity:.92;transform:none}30%{opacity:.92;transform:translate(2.5vw,4vh)}75%{opacity:.85;transform:translate(3vw,5vh)}100%{opacity:0;transform:translate(3vw,5vh)}}
+.wfin.f-void .wf-dim{background:radial-gradient(circle,rgba(198,244,45,.35),rgba(0,0,0,.6) 60%)}
+/* smash: drops from above, slams, shockwaves and cracks */
+.wfin.f-smash.wgo .wf-wpn{animation:wfsmash .62s cubic-bezier(.55,0,.9,.4) forwards}
+@keyframes wfsmash{0%{opacity:0;transform:translateY(-80vh) rotate(-70deg) scale(1.3)}55%{opacity:1;transform:translateY(0) rotate(12deg) scale(1.1)}70%{transform:translateY(-3vh) rotate(4deg) scale(1)}100%{opacity:1;transform:translateY(-6vh) rotate(0) scale(1)}}
+.wfin .wf-ring{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:4px solid var(--wc);box-shadow:0 0 30px var(--wc),inset 0 0 20px var(--wc);opacity:0}
+.wfin.f-smash.wgo .wf-ring{animation:wfring .8s ease-out .36s forwards}.wfin.f-smash.wgo .wf-ring.r2{animation-delay:.5s;border-width:2px}
+@keyframes wfring{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(70)}}
+.wfin .wf-crack{position:absolute;inset:0;width:100%;height:100%}
+.wfin .wf-crack path{fill:none;stroke:var(--wc);stroke-width:.55;stroke-dasharray:1 1;stroke-dashoffset:1;filter:drop-shadow(0 0 8px var(--wc));stroke-linejoin:bevel}
+.wfin.f-smash.wgo .wf-crack path{animation:wfcut .35s ease-out .38s forwards,wfcutf .7s ease-out 1.4s forwards}
+/* shot: aims in, fires a streak across the screen */
+.wfin.f-shot.wgo .wf-wpn{animation:wfshot .9s var(--ease) forwards}
+@keyframes wfshot{0%{opacity:0;transform:translateX(-50vw) rotate(-20deg) scale(.8)}35%{opacity:1;transform:translateX(-8vw) rotate(0) scale(1)}42%{transform:translateX(-12vw) rotate(-8deg)}100%{opacity:1;transform:translate(0,-6vh) rotate(0)}}
+.wfin .wf-trail{position:absolute;left:0;top:calc(50% - 3px);width:100%;height:6px;background:linear-gradient(90deg,transparent,var(--wc) 40%,#fff 92%,transparent);box-shadow:0 0 22px var(--wc);transform-origin:left;transform:scaleX(0);opacity:0}
+.wfin.f-shot.wgo .wf-trail{animation:wftrail .55s ease-out .3s forwards}
+@keyframes wftrail{0%{opacity:1;transform:scaleX(0)}40%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}
+.wfin .wf-ring.hitr{left:88%}
+.wfin.f-shot.wgo .wf-ring.hitr{animation:wfhit .6s ease-out .45s forwards}
+@keyframes wfhit{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(9)}}
+.wfin.wshort .wf-cap{top:70%}.wfin.wshort .wf-cap b{font-size:clamp(24px,4.5vw,44px)}.wfin.wshort .wf-wpn{width:min(34vmin,260px);height:min(34vmin,260px);margin:calc(min(34vmin,260px)/-2) 0 0 calc(min(34vmin,260px)/-2)}
+.app.wshk{animation:wshk .45s ease-out}
+@keyframes wshk{20%{transform:translate(-8px,5px)}40%{transform:translate(7px,-6px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
+.wzap{animation:wzap 1.6s steps(1) infinite}@keyframes wzap{0%,100%{opacity:1}48%{opacity:.55}52%{opacity:1}74%{opacity:.7}}
+@media(prefers-reduced-motion:reduce){.wpcur>.wsvg,.pwart .wsvg,.wcrate,.wzap{animation:none}}
 /* ===== casino FX: gradients, halftones, glow ===== */
 @property --cfx{syntax:'<angle>';initial-value:0deg;inherits:false}
 body:not(.shopmode){background:none}
@@ -1817,6 +1902,7 @@ const Cn=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r;};
 
 /* ---------- wallet ---------- */
 const START=1000;
+const RFA=()=>window.SHOP&&SHOP.refillAmt?SHOP.refillAmt():START;
 const fresh=()=>({bal:START,wag:0,won:0,rounds:0,best:0,g:{}});
 let S=fresh();
 try{Object.assign(S,JSON.parse(localStorage.getItem('lucky-chips')||'{}'));}catch(e){}
@@ -1838,7 +1924,7 @@ function balUI(dir){
 let arT=0;
 function autoRefill(){
   if(arT||!(S.bal<1)||open>0)return;
-  arT=setTimeout(()=>{arT=0;if(!(S.bal<1)||open>0)return;S.bal=START;save();balUI('up');say('Out of chips, so you were topped back up to 1,000.','w');ctoast('Auto refill: back to 1,000 chips','#ffd84d','🪙');},500);
+  arT=setTimeout(()=>{arT=0;if(!(S.bal<1)||open>0)return;const a=RFA();S.bal=a;save();balUI('up');say(`Out of chips, so you were topped back up to ${fmt(a)}.`,'w');ctoast(`Auto refill: back to ${fmt(a)} chips`,'#ffd84d','🪙');},500);
 }
 function ctoast(t,col,ic){const el=$('ctoast');el.textContent=(ic||'🍀')+' '+t;el.style.setProperty('--rc',col||'#3dffa2');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');}
 function readBet(){
@@ -2826,7 +2912,7 @@ $('dbl').onclick=()=>{betIn.value=Math.max(1,Math.min(Math.floor(S.bal),Math.flo
 $('max').onclick=()=>{betIn.value=Math.max(1,Math.floor(S.bal));};
 try{const b=localStorage.getItem('lucky-chips-bet');if(b)betIn.value=b;}catch(e){}
 betIn.addEventListener('change',()=>{try{localStorage.setItem('lucky-chips-bet',betIn.value);}catch(e){}});
-$('refill').onclick=()=>{if(open>0){const k=Object.keys(openG).find(x=>openG[x]>0),pt=window.PARTY&&PARTY.on;const t=`You still have a ${pt?'Party':GN[k]||'game'} bet in play. Finish or forfeit it, then tap Refill.`,to=pt?'party':k;if(to&&to!==view&&(pt||GN[to])){location.hash='#'+to;setTimeout(()=>say(t,'l'),120);}else say(t,'l');return;}S.bal=START;save();balUI('up');say('Topped up to 1,000 chips.','w');};
+$('refill').onclick=()=>{if(open>0){const k=Object.keys(openG).find(x=>openG[x]>0),pt=window.PARTY&&PARTY.on;const t=`You still have a ${pt?'Party':GN[k]||'game'} bet in play. Finish or forfeit it, then tap Refill.`,to=pt?'party':k;if(to&&to!==view&&(pt||GN[to])){location.hash='#'+to;setTimeout(()=>say(t,'l'),120);}else say(t,'l');return;}const a=Math.max(S.bal,RFA());S.bal=a;save();balUI('up');say(`Topped up to ${fmt(a)} chips.`,'w');};
 let armed=null;
 $('reset').onclick=e=>{const b=e.currentTarget;if(!ADMIN)return;
   if(open){say('Finish your open bets first.','l');return;}

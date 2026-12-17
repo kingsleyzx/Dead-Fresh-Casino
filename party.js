@@ -42,6 +42,8 @@
   const cleanName = (u, id) => (typeof u === 'string' && /^[A-Za-z0-9_.-]{2,17}$/.test(u) ? u : 'Player ' + String(id).slice(-4).toUpperCase());
   const genCode = () => Array.from({ length: 5 }, () => CODE_CH[Math.floor(Math.random() * CODE_CH.length)]).join('');
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const okW = id => (typeof id === 'string' && window.SHOP && SHOP.WPID && SHOP.WPID[id] ? id : '');
+  const myW = () => (window.SHOP && SHOP.myWp ? SHOP.myWp() : '');
   const memOf = (s, id) => s && Array.isArray(s.mem) ? s.mem.find(m => m && m.id === id) : null;
   const colOf = m => COLS[(m && Number.isInteger(m.c) ? m.c : 0) % COLS.length];
   const gkey = (s, rd) => `${s.gid}:${rd}`;
@@ -83,7 +85,8 @@
     const used = new Set(H.mem.map(m => m.n));
     const names = shuffle(BOTN.slice()).filter(n => !used.has('AI ' + n));
     let i = 0;
-    while (H.mem.length < H.seats) H.mem.push({ id: 'ai' + i, n: 'AI ' + names[i % names.length], bot: 1, ok: 1 }), i++;
+    const botW = () => { const l = (window.SHOP && SHOP.WPN || []).filter(w => w.r <= 4); return l.length && Math.random() < .6 ? l[Math.floor(Math.random() * Math.random() * l.length)].id : ''; };
+    while (H.mem.length < H.seats) H.mem.push({ id: 'ai' + i, n: 'AI ' + names[i % names.length], bot: 1, ok: 1, w: botW() }), i++;
     H.mem.forEach((m, k) => { m.c = k; });
     H.gid++; H.ph = 'play'; H.inv = [];
     HP = { tg: {} };
@@ -116,12 +119,12 @@
       if (p.sameTab || !p.presence || p.presence.code !== P.code || p.presence.host) continue;
       live.add(p.peer); IN[p.peer] = p.presence;
     }
-    IN[P.me] = { it: P.it, ok: D().S.bal >= H.bet ? 1 : 0, un: myName() };
+    IN[P.me] = { it: P.it, ok: D().S.bal >= H.bet ? 1 : 0, un: myName(), w: myW() };
     if (H.ph === 'lobby') {
       for (const id in IN) {
         if (memOf(H, id) || (HP.ban && HP.ban.has(id))) continue;
         if (H.mem.length >= H.seats) continue;
-        H.mem.push({ id, n: cleanName(IN[id].un, id), ok: IN[id].ok ? 1 : 0 }); ch = true;
+        H.mem.push({ id, n: cleanName(IN[id].un, id), ok: IN[id].ok ? 1 : 0, w: okW(IN[id].w) }); ch = true;
         D().tone(660, .08, 'triangle', .05);
       }
       const keep = H.mem.filter(m => m.bot || live.has(m.id));
@@ -130,8 +133,8 @@
       for (const m of H.mem) if (!m.bot) { const g = live.has(m.id) ? 0 : 1; if ((m.gone || 0) !== g) { m.gone = g; ch = true; } }
     }
     for (const m of H.mem) if (!m.bot && IN[m.id]) {
-      const n = m.id === P.me ? myName() : cleanName(IN[m.id].un, m.id), ok = IN[m.id].ok ? 1 : 0;
-      if (m.n !== n || m.ok !== ok) { m.n = n; m.ok = ok; ch = true; }
+      const n = m.id === P.me ? myName() : cleanName(IN[m.id].un, m.id), ok = IN[m.id].ok ? 1 : 0, w = okW(IN[m.id].w);
+      if (m.n !== n || m.ok !== ok || (m.w || '') !== w) { m.n = n; m.ok = ok; m.w = w; ch = true; }
     }
     if (H.ph === 'play' && H.g && GAMES[H.mode].tick(H, IN, t)) ch = true;
     if (ch) bump();
@@ -183,7 +186,7 @@
   function okState(s) { return s && s.c === P.code && okCode(s.c) && MODES[s.mode] && Array.isArray(s.mem) && s.mem.length <= 8 && Number.isInteger(s.gid) && num(s.bet, 0) >= 1 && ['lobby', 'play'].includes(s.ph); }
   function sendMine() {
     if (!P.room || P.host) return;
-    const o = { code: P.code, un: myName(), ok: P.s && D().S.bal >= P.s.bet ? 1 : 0, it: P.it, gf: golfMine() };
+    const o = { code: P.code, un: myName(), ok: P.s && D().S.bal >= P.s.bet ? 1 : 0, it: P.it, gf: golfMine(), w: myW() };
     const k = JSON.stringify(o); if (k === P.lastPres) return;
     P.lastPres = k; P.room.presence(o).catch(() => {});
   }
@@ -550,6 +553,18 @@
     if (!(s.ph === 'play' && s.mode === 'pool')) window.PQ.on = false;
     sounds(s);
     render();
+    finCheck(s);
+  }
+  /* the round's winner swings their weapon: a full finisher for pot games, a short one for crash and dice */
+  function finCheck(s) {
+    const g = s.g; if (!g || s.ph !== 'play' || !window.SHOP || !SHOP.finisher) return;
+    let ids = null, key = '', short = false;
+    if ((s.mode === 'streak' || s.mode === 'golf' || s.mode === 'pool') && g.ph === 'end' && Array.isArray(g.win) && g.win.length) { ids = g.win; key = 'p' + s.gid; }
+    else if (s.mode === 'crash' && g.ph === 'crash' && g.pl) { const c = Object.keys(g.pl).filter(id => num(g.pl[id].c, 0) > 1).sort((a, b) => num(g.pl[b].c, 0) - num(g.pl[a].c, 0)); if (c.length) { ids = c.slice(0, 1); key = 'c' + gkey(s, g.rd); short = true; } }
+    else if (s.mode === 'dice' && g.ph === 'show' && typeof g.v === 'number' && g.pk) { const c = Object.keys(g.pk).filter(id => { const p = g.pk[id]; return p && (p.o === 'over' ? g.v > p.t : g.v < p.t); }).sort((a, b) => dMult(g.pk[b].t, g.pk[b].o) - dMult(g.pk[a].t, g.pk[a].o)); if (c.length) { ids = c.slice(0, 1); key = 'd' + gkey(s, g.rd); short = true; } }
+    if (!ids || P.finKey === key) return; P.finKey = key;
+    const m = ids.map(id => memOf(s, id)).find(m => m && okW(m.w)); if (!m) return;
+    setTimeout(() => SHOP.finisher(m.w, m.n, { mine: m.id === P.me, short }), short ? 250 : 700);
   }
   // golf and pool run on the casino's own 3D course and pool table
   function engines(s) {
@@ -639,7 +654,7 @@
     const you = m.id === P.me, host = s.mem[0] && s.mem[0].id === m.id && !m.bot;
     let x = extra || '', tag = ''; const mt = x.match(/^<em class="pt-tag[^"]*">.*?<\/em>/); if (mt) { tag = mt[0]; x = x.slice(tag.length); }
     const who = [you ? 'You' : '', host ? 'Host' : '', m.bot ? 'AI' : '', m.gone ? 'Left' : ''].filter(Boolean).join(' · ') || 'Player';
-    return `<div class="pt-seat${you ? ' you' : ''}${m.gone ? ' gone' : ''}" style="--pc:${colOf(m)}"><i class="pt-av">${m.bot ? '🤖' : esc(String(m.n || '?').slice(0, 1).toUpperCase())}</i><span><b>${esc(m.n)}</b><small>${who}${tag ? ' ' + tag : ''}</small></span>${x}</div>`;
+    return `<div class="pt-seat${you ? ' you' : ''}${m.gone ? ' gone' : ''}" style="--pc:${colOf(m)}"><i class="pt-av">${m.bot ? '🤖' : esc(String(m.n || '?').slice(0, 1).toUpperCase())}</i><span><b>${esc(m.n)}${okW(m.w) ? `<em class="pt-wp" title="${esc(SHOP.WPID[m.w].n)}">${SHOP.wpSvg(m.w)}</em>` : ''}</b><small>${who}${tag ? ' ' + tag : ''}</small></span>${x}</div>`;
   }
   const setH = (id, h) => { const el = $(id); if (el && el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } };
   const HOME = {};
