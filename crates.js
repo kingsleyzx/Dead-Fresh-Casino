@@ -851,7 +851,7 @@
       <div class="sc-flash"></div><div class="sc-wave"></div><div class="sc-wave b"></div>
       <div class="sc-stage"><p class="sc-pre"></p><h2 class="sc-word" data-t="SECRET">${'SECRET'.split('').map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</h2>
         <div class="sc-cardw"><div class="sc-orbit">${orbit}</div><div class="sc-card">${itemHTML(win)}</div></div>
-        <p class="sc-name">&nbsp;</p><p class="sc-odds">${game} · 0.01% · 1 in 10,000</p><p class="sc-tap">Tap anywhere to continue</p></div><div class="sc-scan"></div>`;
+        <p class="sc-name">&nbsp;</p><p class="sc-odds">${game} · ${wp ? '0.002% · 1 in 50,000' : '0.01% · 1 in 10,000'}</p><p class="sc-tap">Tap anywhere to continue</p></div><div class="sc-scan"></div>`;
     document.body.appendChild(el); document.body.classList.add('crlock');
     // code rain
     const cv = el.querySelector('.sc-rain'), g = cv.getContext('2d'), dpr = Math.min(1.5, devicePixelRatio || 1);
@@ -938,7 +938,7 @@
       document.body.appendChild(viewer);
       viewer.addEventListener('click', e => { if (e.target === viewer || e.target.closest('[data-vclose]')) closeView(); else { const sw = e.target.closest('[data-vkind]'); if (sw) viewCrate(sw.dataset.vkind); } });
     }
-    const pct = k => { const p = o[k] * 100; return (p < 10 ? p.toFixed(2) : p.toFixed(1)) + '%'; };
+    const pct = k => pctS(o[k]) + '%';
     const tiers = RAR.map((r, k) => {
       let cards;
       if (k === SECRET) cards = kind !== 'charm' ? MYSTERY('Hidden until pulled') : MYSTERY('+???% wins · ???% back');
@@ -970,7 +970,7 @@
   const LUCKY = () => CRATE_SVG('#2f7a52', '#3a9c6a', '#ffd84d'), CHARMC = () => CRATE_SVG('#4b2a8c', '#6a3fc0', '#3dffa2');
   const WEAPC = () => `<div class="wcrate">${CRATE_SVG('#23282e', '#3a424b', '#ff3b2e')}${wpSvg('katana', 'wcx a')}${wpSvg('axe', 'wcx b')}</div>`;
   const POT_SVG = c => `<svg viewBox="0 0 60 80" aria-hidden="true"><g stroke="#101b16" stroke-width="2.5" stroke-linejoin="round"><rect x="23" y="6" width="14" height="8" rx="2" fill="#a47148"/><path d="M25 14h10v12c9 4 15 12 15 22a20 20 0 0 1-40 0c0-10 6-18 15-22z" fill="#e9fff4" fill-opacity=".25"/><path d="M12 46a18 18 0 0 0 36 0z" fill="${c}"/></g><circle cx="22" cy="52" r="3" fill="#fff" opacity=".7"/><circle cx="33" cy="58" r="2" fill="#fff" opacity=".5"/><path d="M18 34q-3 6-3 12" stroke="#fff" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/></svg>`;
-  const pctS = p => { const x = p * 100; return x >= 10 ? x.toFixed(1) : x >= .1 ? x.toFixed(2).replace(/0$/, '') : x >= .01 ? x.toFixed(2) : x.toFixed(3); };
+  const pctS = p => { const x = p * 100; return x >= 10 ? x.toFixed(1) : String(+x.toFixed(x >= .1 ? 2 : 3)); };
   const oddsRow = (L, kind) => odds(L, kind).map((p, k) => `<li class="r${k}" style="--rc:${RAR[k].c}"><i></i>${RAR[k].n}<b>${pctS(p)}%</b></li>`).join('');
   const potLine = v => v.pot ? `+${POTS[v.pot.lv - 1].boost * 100}% · ${v.pot.left} left` : 'None';
   function shopHTML(d, v) {
@@ -1055,7 +1055,7 @@
     const cur = W ? `<div class="wpcur" style="--rc:${RAR[W.r].c};--wc:${W.c}">${wpSvg(W.id)}<div><small>Equipped</small><b>${W.n}</b><span>${W.d}</span><button class="vsb ghost sm" data-eq="wp-none">Put away</button></div></div>`
       : `<p class="note">${v.wp.length ? 'No weapon equipped. Pick one below.' : 'No weapons yet. Open a Weapon Crate to get your first one.'}</p>`;
     const cards = WPN.filter(w => v.wp.includes(w.id)).map(w => { const has = true, on = v.we === w.id, rc = RAR[w.r].c;
-      if (!has && w.r === SECRET) return `<div class="lk wlk lock r6" style="--rc:${rc}"><div class="rart"><span class="qm">?</span></div><b>???</b><i>Secret</i><span class="lkd">${RAR[SECRET].w}% from a Weapon Crate</span></div>`;
+      if (!has && w.r === SECRET) return `<div class="lk wlk lock r6" style="--rc:${rc}"><div class="rart"><span class="qm">?</span></div><b>???</b><i>Secret</i><span class="lkd">0.002% from a Weapon Crate</span></div>`;
       return `<div class="lk wlk r${w.r} ${has ? '' : 'lock'} ${on ? 'eq' : ''}" style="--rc:${rc};--wc:${w.c}"><div class="rart wart">${wpSvg(w.id)}</div><b>${w.n}</b><i>${RAR[w.r].n}</i><span class="wpd">${w.d}</span>${has ? `<button class="vsb ${on ? 'ok' : 'ghost'}" data-eq="${w.id}" ${on ? 'disabled' : ''}>${on ? 'Equipped' : 'Equip'}</button>` : '<span class="lkd">From the Weapon Crate</span>'}</div>`; }).join('');
     return cards ? `${cur}<div class="locker wlocker">${cards}</div>` : cur;
   }
