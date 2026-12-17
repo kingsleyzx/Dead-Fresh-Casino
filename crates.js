@@ -1050,13 +1050,18 @@
       <div class="ltabs"><button data-tab="all" aria-pressed="${tab === 'all'}">All owned <small>${owned.length}</small></button>${GAMES.map(g => `<button data-tab="${g}" aria-pressed="${g === tab}">${GNAME[g]} <small>${SK.filter(s => s.g === g && v.sk.includes(s.id)).length}/${SK.filter(s => s.g === g).length}</small></button>`).join('')}</div>
       <div class="locker">${classic}${list.map(card).join('') || (tab === 'all' ? '<p class="note">No skins yet. Open a Lucky Crate to get your first one.</p>' : '')}</div>`;
   }
+  // admin tools: find a weapon by name, add weapons to the inventory
+  function wpFind(q) { q = String(q || '').toLowerCase().replace(/[^a-z0-9]/g, ''); if (!q) return null; const n = w => w.n.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return WPN.find(w => w.id === q || n(w) === q) || WPN.find(w => n(w).includes(q) || w.id.includes(q)) || null; }
+  function wpSpawn(ids) { const v = inv(), got = []; for (const id of ids) if (WPID[id] && !v.wp.includes(id)) { v.wp.push(id); got.push(id); }
+    if (got.length) { v.wp = WPN.map(w => w.id).filter(id => v.wp.includes(id)); if (!v.we) v.we = got[0]; D().save(); refresh(); } return got; }
   function wpLocker(d, v) {
     const W = myWp();
-    const cur = W ? `<div class="wpcur" style="--rc:${RAR[W.r].c};--wc:${W.c}">${wpSvg(W.id)}<div><small>Equipped</small><b>${W.n}</b><span>${W.d}</span><button class="vsb ghost sm" data-eq="wp-none">Put away</button></div></div>`
+    const cur = W ? `<div class="wpcur" style="--rc:${RAR[W.r].c};--wc:${W.c}">${wpSvg(W.id)}<div><small>Equipped</small><b>${W.n}</b><span>${W.d}</span><button class="vsb ghost sm" data-eq="wp-none">Put away</button>${d.ADMIN ? `<button class="vsb ghost sm" data-wpplay="${W.id}">▶ Play animation</button>` : ''}</div></div>`
       : `<p class="note">${v.wp.length ? 'No weapon equipped. Pick one below.' : 'No weapons yet. Open a Weapon Crate to get your first one.'}</p>`;
     const cards = WPN.filter(w => v.wp.includes(w.id)).map(w => { const has = true, on = v.we === w.id, rc = RAR[w.r].c;
       if (!has && w.r === SECRET) return `<div class="lk wlk lock r6" style="--rc:${rc}"><div class="rart"><span class="qm">?</span></div><b>???</b><i>Secret</i><span class="lkd">0.002% from a Weapon Crate</span></div>`;
-      return `<div class="lk wlk r${w.r} ${has ? '' : 'lock'} ${on ? 'eq' : ''}" style="--rc:${rc};--wc:${w.c}"><div class="rart wart">${wpSvg(w.id)}</div><b>${w.n}</b><i>${RAR[w.r].n}</i><span class="wpd">${w.d}</span>${has ? `<button class="vsb ${on ? 'ok' : 'ghost'}" data-eq="${w.id}" ${on ? 'disabled' : ''}>${on ? 'Equipped' : 'Equip'}</button>` : '<span class="lkd">From the Weapon Crate</span>'}</div>`; }).join('');
+      return `<div class="lk wlk r${w.r} ${has ? '' : 'lock'} ${on ? 'eq' : ''}" style="--rc:${rc};--wc:${w.c}"><div class="rart wart">${wpSvg(w.id)}</div><b>${w.n}</b><i>${RAR[w.r].n}</i><span class="wpd">${w.d}</span>${has ? `<button class="vsb ${on ? 'ok' : 'ghost'}" data-eq="${w.id}" ${on ? 'disabled' : ''}>${on ? 'Equipped' : 'Equip'}</button>` : '<span class="lkd">From the Weapon Crate</span>'}${d.ADMIN ? `<button class="vsb ghost sm wpplay" data-wpplay="${w.id}">▶ Animation</button>` : ''}</div>`; }).join('');
     return cards ? `${cur}<div class="locker wlocker">${cards}</div>` : cur;
   }
   /* ================= the party finisher: plays when the winner has a weapon ================= */
@@ -1363,9 +1368,10 @@
     if (!page) return;
     if (page === 'profile') { const t = e.target.closest('#profV [data-pfme],#profV [data-pfedit],#profV [data-pfpick],#profV [data-pfrar],#profV [data-pfsk],#profV [data-pfav],#profV [data-pst],#profV [data-pfun]'); if (t && !t.disabled) profClick(t); return; }
     const qm = e.target.closest('#storeV [data-qmax]'); if (qm) { qtyUI(qm.dataset.qmax, Infinity); return; }
-    const t = e.target.closest('[data-buy],[data-buypot],[data-open],[data-drink],[data-eq],[data-tab],[data-view],[data-buypass],[data-tgl],[data-buyst],[data-pst]'); if (!t) return;
+    const t = e.target.closest('[data-wpplay],[data-buy],[data-buypot],[data-open],[data-drink],[data-eq],[data-tab],[data-view],[data-buypass],[data-tgl],[data-buyst],[data-pst]'); if (!t) return;
     const host = page === 'store' ? $('storeV') : $('invV'); if (!host || !host.contains(t)) return;
-    if (t.dataset.buy) buyCrate(t.dataset.buy, qty[t.dataset.buy]);
+    if (t.dataset.wpplay) { const d = D(); if (d && d.ADMIN) finisher(t.dataset.wpplay, d.UN || 'You', { mine: true }); }
+    else if (t.dataset.buy) buyCrate(t.dataset.buy, qty[t.dataset.buy]);
     else if (t.dataset.buypot) buyPot(Number(t.dataset.buypot));
     else if (t.dataset.open) openCrate(t.dataset.open, Number(t.dataset.n) || 1);
     else if (t.dataset.buypass) buyPass(t.dataset.buypass);
@@ -1380,5 +1386,5 @@
   function show(v) { page = v === 'store' || v === 'inventory' || v === 'profile' ? v : ''; if (!page) closeView(); if (!page && modal && !modal.hidden && !busy) closeModal(); refresh(); }
   function bal() { if (!busy) refresh(); else badge(); pill(); }
 
-  window.SHOP = { sk, charm, pill, show, bal, badge, unWait, unMark: () => { inv().pf.unAt = Date.now(); D().save(); refresh(); }, av: (av, un) => okAv(av) ? avHTML(av, un) : '', styleOf: st => PSID[st] ? st : '', gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, setProf, pubProf, _odds: odds, _inv: inv, _item: itemHTML, WPN, WPID, wpSvg, finisher, myWp: () => { const w = myWp(); return w ? w.id : ''; }, refillAmt, wpay, taxOf, refresh };
+  window.SHOP = { sk, charm, pill, show, bal, badge, unWait, unMark: () => { inv().pf.unAt = Date.now(); D().save(); refresh(); }, av: (av, un) => okAv(av) ? avHTML(av, un) : '', styleOf: st => PSID[st] ? st : '', gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, setProf, pubProf, _odds: odds, _inv: inv, _item: itemHTML, WPN, WPID, wpSvg, finisher, myWp: () => { const w = myWp(); return w ? w.id : ''; }, refillAmt, wpay, taxOf, refresh, wpFind, wpSpawn };
 })();

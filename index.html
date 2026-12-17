@@ -3575,6 +3575,10 @@ const HELP=`Commands:
   kick <name>     close the casino on their screen
   ban <name>      lock a player out of the site
   unban <name>    let a banned player back in
+  spawn <weapon>  add a weapon to your inventory
+                  (spawn all for every weapon)
+  playanimation [weapon]  play a weapon's win animation
+                  (your equipped one if you leave it out)
   code            make one invite code for a new player
   codes <n>       make several (up to 50)
   codes list      your codes and who used them
@@ -3606,6 +3610,15 @@ function run(raw){
   if(c==='announce'||c==='ann'){const t=line.slice(cmd.length).trim();if(!t)return log('Usage: announce <message>, or announce clear','er');postAnn(/^(clear|off|none)$/i.test(t)?'':t);return;}
   if(c==='ban'||c==='unban'||c==='kick'){moderate(arg,c);return;}
   if(c==='code'||c==='codes'){codesCmd(parts.slice(1),c);return;}
+  if(c==='spawn'){const q=line.slice(cmd.length).trim(),all=SHOP.WPN.map(w=>w.id);
+    if(!q)return log('Usage: spawn <weapon>, like spawn void katana, or spawn all.\nWeapons: '+SHOP.WPN.map(w=>w.n).join(', '),'er');
+    const ids=/^all$/i.test(q)?all:(()=>{const w=SHOP.wpFind(q);return w?[w.id]:null;})();
+    if(!ids)return log(`No weapon called "${q}". Type spawn to see them all.`,'er');
+    const got=SHOP.wpSpawn(ids);log(got.length?`Added to your inventory: ${got.map(id=>SHOP.WPID[id].n).join(', ')}.`:`You already have ${ids.length>1?'every weapon':SHOP.WPID[ids[0]].n}.`,got.length?'ok':'er');return;}
+  if(c==='playanimation'||c==='anim'||c==='animation'){const q=line.slice(cmd.length).trim(),w=q?SHOP.wpFind(q):SHOP.WPID[SHOP.myWp()];
+    if(!w)return log(q?`No weapon called "${q}". Type spawn to see them all.`:'Equip a weapon first, or name one: playanimation void katana','er');
+    const big=w.r>=5,el=$('adm');el.style.visibility='hidden';clearTimeout(run.animT);run.animT=setTimeout(()=>{el.style.visibility='';},big?5800:3000);
+    SHOP.finisher(w.id,UN||'You',{mine:true});log(`Playing the ${w.n} animation.`,'ok');return;}
   if(c==='leaderboardremove'||c==='lbremove'||c==='leaderboardadd'||c==='lbadd'){lbHide(arg,/remove/.test(c));return;}
   if(c==='help'||c==='?')log(HELP);
   else if(c==='give'||c==='add'){const n=amt(arg);if(!(n>0))return log('Usage: give <amount>, like give 1m','er');S.bal=Math.min(CAP,S.bal+n);save();balUI('up');rain(Math.min(170,30+Math.log10(n)*16));[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.06),i*80));log(`+${fmt(n)} chips. Balance is now ${fmt(S.bal)}.`,'ok');}
@@ -3640,7 +3653,7 @@ async function adminLogin(){if(!window.LC)return;const pw=prompt('Admin password
 let last=performance.now();
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;pUpdate(dt);xUpdate(dt);qUpdate(dt);wUpdate(dt);hUpdate(dt);mpTick();tweenBal(dt);fxTick(dt);if(view==='plinko')pDraw();if(view==='crash')xDraw();if(view==='pool')qDraw();if(view==='wheel')wDraw();if(view==='hockey')hDraw();requestAnimationFrame(frame);}
 
-window.DFC={lvOf,lvTier,LVC,LV_MAX,Q,qRack,qDraw,qPk,get R(){return R;},myPeer,others,pname,lobbyPresence,openCasino,A,fx,voidTax,ctoast,get S(){return S;},save,balUI,readBet,take,pay,say,addRecent,winSound,loseSound,tone,wake,burst,fmt,esc,mpResult,MP,get view(){return view;},get UN(){return UN;}};
+window.DFC={get ADMIN(){return ADMIN;},lvOf,lvTier,LVC,LV_MAX,Q,qRack,qDraw,qPk,get R(){return R;},myPeer,others,pname,lobbyPresence,openCasino,A,fx,voidTax,ctoast,get S(){return S;},save,balUI,readBet,take,pay,say,addRecent,winSound,loseSound,tone,wake,burst,fmt,esc,mpResult,MP,get view(){return view;},get UN(){return UN;}};
 function start(){
   wBuild();dUI();mSkin();show(location.hash.slice(1)||'home');balUI();initShared();initRoom();unInit();shownBal=S.bal;$('bal').textContent=fmt(S.bal);
   window.claude?.hot?.snapshot?.(()=>({view}));
