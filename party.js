@@ -19,7 +19,7 @@
   const MODES = {
     streak: { n: 'Hot Streak', pot: 1, g: 'streak', d: 'Flip cards as a table. Ride the streak to stack points or bank them before an ice card freezes everyone still in. Most points after 5 rounds takes the pot.' },
     golf: { n: 'Mini Golf', pot: 1, g: 'golf', d: 'Five 3D holes, one putt at a time in turn. Fewest strokes takes the pot.' },
-    pool: { n: 'Pool', pot: 1, g: 'pool', d: 'One shot each, in turn, on the same table. Most balls potted takes the pot.' },
+    pool: { n: 'Pool', pot: 1, g: 'pool', noai: 1, d: 'Players only, no AI. One shot each, in turn, on the same table. Most balls potted takes the pot. Needs at least 2 players.' },
     crash: { n: 'Crash', pot: 0, g: 'crash', d: 'One rocket for the whole party. Everyone picks their own moment to cash out, and the graph shows where each player jumped.' },
     dice: { n: 'Dice', pot: 0, g: 'dice', d: 'Everyone sets their own target and over or under, then the host rolls one number for the whole table.' },
   };
@@ -82,11 +82,16 @@
       const poor = H.mem.filter(m => !m.bot && m.id !== P.me && !m.ok);
       if (poor.length) return note(`${poor.map(m => m.n).join(', ')} can't cover the ${fmt(H.bet)} chip buy-in yet.`, 'l');
     }
+    if (MODES[H.mode].noai) { // Pool is people only: no AI seats
+      if (solo) return;
+      H.mem = H.mem.filter(m => !m.bot);
+      if (H.mem.filter(m => !m.gone).length < 2) return note(`${MODES[H.mode].n} needs at least 2 players. Share the code ${H.c} or invite someone who's online.`, 'l');
+    }
     const used = new Set(H.mem.map(m => m.n));
     const names = shuffle(BOTN.slice()).filter(n => !used.has('AI ' + n));
     let i = 0;
     const botW = () => { const l = (window.SHOP && SHOP.WPN || []).filter(w => w.r <= 4); return l.length && Math.random() < .6 ? l[Math.floor(Math.random() * Math.random() * l.length)].id : ''; };
-    while (H.mem.length < H.seats) H.mem.push({ id: 'ai' + i, n: 'AI ' + names[i % names.length], bot: 1, ok: 1, w: botW() }), i++;
+    if (!MODES[H.mode].noai) while (H.mem.length < H.seats) H.mem.push({ id: 'ai' + i, n: 'AI ' + names[i % names.length], bot: 1, ok: 1, w: botW() }), i++;
     H.mem.forEach((m, k) => { m.c = k; });
     H.gid++; H.ph = 'play'; H.inv = [];
     HP = { tg: {} };
@@ -625,7 +630,7 @@
     if (s.ph === 'lobby') lobbyUpd(s);
     else VIEWS[s.mode].upd(s);
   }
-  const modeCards = sel => ORDER.map(k => `<button class="pt-mode${k === sel ? ' on' : ''}" data-pm="${k}" aria-pressed="${k === sel}">${ICON[k]}<b>${MODES[k].n}</b><small>${MODES[k].pot ? 'Winner takes the pot' : 'Each player vs the house'}</small></button>`).join('');
+  const modeCards = sel => ORDER.map(k => `<button class="pt-mode${k === sel ? ' on' : ''}" data-pm="${k}" aria-pressed="${k === sel}">${ICON[k]}<b>${MODES[k].n}</b><small>${MODES[k].noai ? 'Players only · winner takes the pot' : MODES[k].pot ? 'Winner takes the pot' : 'Each player vs the house'}</small></button>`).join('');
   function landHTML() {
     const bet = P.bet || Math.max(1, Math.min(1000, Math.floor(D().S.bal) || 1));
     return `<div class="pt-hero"><div><h1>Party</h1><p>Group games for 4 to 8 seats. Play with friends, fill the empty seats with AI, or take on a full table of bots.</p></div><div class="pt-join"><label for="ptCode">Got a code?</label><div><input id="ptCode" maxlength="5" placeholder="K7QX2" autocomplete="off" spellcheck="false" aria-label="Party code"><button class="vsb" data-pa="join">Join</button></div></div></div>
@@ -634,7 +639,7 @@
     <div class="pt-setup"><label>Buy-in <input id="ptBet" type="number" min="1" step="1" value="${bet}"></label>
       <div class="pt-seg" id="ptSeats" role="group" aria-label="Seats">${[4, 5, 6, 7, 8].map(n => `<button data-ps="${n}" aria-pressed="${n === P.seats}">${n}</button>`).join('')}<span>seats</span></div>
       <div class="pt-seg" id="ptLv" role="group" aria-label="Golf course"${P.mode === 'golf' ? '' : ' hidden'}>${Object.keys(LVS).map(k => `<button data-plv="${k}" aria-pressed="${k === (P.lv || 'mid')}">${LVS[k]}</button>`).join('')}<span>course</span></div>
-      <div class="pt-go"><button class="go" data-pa="host">Host a party</button><button class="go ghost" data-pa="solo">Play vs AI</button></div></div>
+      <div class="pt-go"><button class="go" data-pa="host">Host a party</button><button class="go ghost" data-pa="solo"${MODES[P.mode].noai ? ' disabled title="Pool is players only"' : ''}>Play vs AI</button></div></div>
     <div class="pt-open"><h2>Open parties</h2><div id="ptOpen"></div></div>
     <p class="pt-msg ${P.msgK}" id="ptMsg" aria-live="polite">${esc(P.msg)}</p>`;
   }
@@ -680,7 +685,7 @@
   function lobbyUpd(s) {
     const el = $('ptLSeats'); if (el) {
       let h = s.mem.map(m => seatCard(s, m, (!m.ok && !m.bot ? '<em class="pt-tag l">Needs chips</em>' : '') + (P.host && m.id !== P.me && !m.bot ? `<button class="pt-x" data-pk="${esc(m.id)}" title="Remove from party" aria-label="Remove ${esc(m.n)}">✕</button>` : ''))).join('');
-      for (let i = s.mem.length; i < s.seats; i++) h += `<div class="pt-seat empty"><i class="pt-av">+</i><span><b>Open seat</b><small>An AI player sits here if nobody joins</small></span></div>`;
+      for (let i = s.mem.length; i < s.seats; i++) h += `<div class="pt-seat empty"><i class="pt-av">+</i><span><b>Open seat</b><small>${MODES[s.mode].noai ? 'Waiting for a player' : 'An AI player sits here if nobody joins'}</small></span></div>`;
       if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
     }
     const lvb = $('ptLv'); if (lvb) lvb.hidden = s.mode !== 'golf';
@@ -936,7 +941,7 @@
     const pm = t.closest('[data-pm]');
     if (pm) { const k = pm.dataset.pm; if (H && P.host && H.ph === 'lobby') { H.mode = k; bump(); } else P.mode = k;
       document.querySelectorAll('#ptModes [data-pm]').forEach(b => { b.classList.toggle('on', b.dataset.pm === k); b.setAttribute('aria-pressed', String(b.dataset.pm === k)); });
-      const de = $('ptDesc'); if (de) de.textContent = MODES[k].d; const lb = $('ptLv'); if (lb) lb.hidden = k !== 'golf'; d.tone(500, .05, 'triangle', .04); return; }
+      const de = $('ptDesc'); if (de) de.textContent = MODES[k].d; const sb = document.querySelector('[data-pa="solo"]'); if (sb) { sb.disabled = !!MODES[k].noai; sb.title = MODES[k].noai ? 'Pool is players only' : ''; } const lb = $('ptLv'); if (lb) lb.hidden = k !== 'golf'; d.tone(500, .05, 'triangle', .04); return; }
     const plv = t.closest('[data-plv]');
     if (plv && !P.on && LVS[plv.dataset.plv]) { P.lv = plv.dataset.plv; document.querySelectorAll('#ptLv [data-plv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.plv === P.lv))); return; }
     if (plv && H && P.host && H.ph === 'lobby' && LVS[plv.dataset.plv]) { H.opt = Object.assign({}, H.opt, { lv: plv.dataset.plv }); bump(); document.querySelectorAll('#ptLv [data-plv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.plv === plv.dataset.plv))); return; }
@@ -950,6 +955,7 @@
     const dO = t.closest('[data-do]'); if (dO) { P.dcO = dO.dataset.do; document.querySelectorAll('#dcO button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.do === P.dcO))); dcLocal(); update(); return; }
     const a = t.closest('[data-pa]'); if (!a) return;
     const act = a.dataset.pa;
+    if (act === 'solo' && MODES[P.mode].noai) return note(`${MODES[P.mode].n} is players only. Host a party and invite people instead.`, 'l');
     if (act === 'host' || act === 'solo') { const bet = Number(($('ptBet') || {}).value); P.bet = bet; create({ mode: P.mode, bet, seats: P.seats, solo: act === 'solo' }); }
     else if (act === 'join') join(($('ptCode') || {}).value);
     else if (act === 'leave') { if (a.dataset.arm || !(P.s && P.s.ph === 'play' && MODES[P.s.mode].pot && P.s.g && P.s.g.ph !== 'end')) leave(); else { a.dataset.arm = '1'; a.textContent = 'Tap again to forfeit'; setTimeout(() => { if (a.isConnected) { delete a.dataset.arm; a.textContent = 'Forfeit and leave'; } }, 2500); } }
@@ -982,6 +988,7 @@
   }
   window.PARTY = {
     show,
+    pick(k) { if (MODES[k] && !P.on) P.mode = k; },
     get busy() { return P.on && P.s && P.s.ph === 'play' ? 1 : 0; },
     get on() { return P.on; },
     lobby() { // what the casino lobby shows other players about my party
