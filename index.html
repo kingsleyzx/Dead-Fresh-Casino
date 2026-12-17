@@ -1830,7 +1830,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
     </div>
     <div class="rcol">
     <div class="lbp" id="leaderboard">
-      <h2>Leaderboard</h2>
+      <h2>Leaderboard <small style="font-size:.55em;opacity:.6;letter-spacing:.08em">TOP 10</small></h2>
       <p class="note" style="margin-bottom:8px">Ranked by net chips won from bets across every game. Chips from the admin console don't count.</p>
       <div id="lbRows"><p class="note">Loading…</p></div>
     </div>
@@ -2621,7 +2621,7 @@ $('lbRows').addEventListener('click',e=>{const b=e.target.closest('[data-prof]')
 function lbAv(r){const pf=r.uid===ME&&window.SHOP&&SHOP.pubProf?SHOP.pubProf():r.pf,av=pf&&typeof pf.av==='string'?pf.av:'',n=nm(r.uid,r.un)||'?';
   return `<span class="lav">${(av&&SHOP.av(av,n))||`<span>${esc((n.replace(/^@/,'')[0]||'?').toUpperCase())}</span>`}</span>`;}
 function renderBoard(rows){
-  rows=rows.filter(r=>!BANNED.has(r.uid));
+  rows=rows.filter(r=>!BANNED.has(r.uid)).slice(0,10);
   if(!rows.length){$('lbRows').innerHTML='<p class="note">Nobody is on the board yet. Place a bet to take the top spot.</p>';return;}
   const top=Math.max(1,...rows.map(r=>Math.abs(Number(r.net)||0)));
   $('lbRows').innerHTML=rows.map((r,i)=>{const n=Number(r.net)||0;return `<div class="lrow${r.uid===ME?' me':''}"><span class="rk">${i+1}</span><span class="nm"><button type="button" class="pfl" data-prof="${esc(r.uid)}" title="View profile">${lbAv(r)}<span class="lnm">${esc(nm(r.uid,r.un))}</span></button>${r.admin?'<em>admin</em>':''}</span><span class="bar"><i class="${n<0?'neg':''}" style="width:${Math.abs(n)/top*100}%"></i></span><b class="${n>0?'pos':n<0?'neg':''}">${n>0?'+':''}${esc(fmt(n))}</b><span class="sm">Best hit ${r.best?esc(fx(Number(r.best))):'–'} · ${esc(fmt(Number(r.rounds)||0))} bets</span></div>`;}).join('');
