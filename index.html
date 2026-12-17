@@ -817,6 +817,16 @@ kbd{font:700 13px Rubik,sans-serif;background:var(--p1);border:1px solid var(--l
 #alog .urow button.bb{border-color:rgba(255,90,90,.5);color:#ffb0b0}
 #alog .urow button.ub{border-color:rgba(61,255,162,.5);color:var(--lime)}
 #alog .urow button:disabled{opacity:.4;cursor:default}
+#gate{position:fixed;inset:0;z-index:9990;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 30%,rgba(40,90,60,.55),rgba(4,9,7,.97) 70%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#gate .gw{position:relative;width:min(430px,100%);text-align:center;padding:30px 26px 24px;border-radius:22px;border:1.5px solid rgba(255,216,77,.45);background:linear-gradient(180deg,rgba(20,38,29,.96),rgba(10,18,14,.96));box-shadow:0 0 0 6px rgba(255,216,77,.05),0 0 60px rgba(198,244,45,.18),0 30px 80px -20px #000}
+#gate .gtk{margin:6px 0 0;font:700 11px Rubik,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#ffd84d}
+#gate h2{margin:6px 0 10px;font:400 26px "Russo One",sans-serif;color:#f4ffe9}
+#gate .gtp{margin:0 0 16px;color:#cfe3d8;line-height:1.5;font-size:14px}
+#gate input{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;border:2px solid #2c4a3a;background:#07110c;color:#fff;font:400 19px "Russo One",sans-serif;letter-spacing:.12em;text-align:center;text-transform:uppercase;outline:none}
+#gate input:focus{border-color:#c6f42d;box-shadow:0 0 0 4px rgba(198,244,45,.15)}
+#gate #gtb{width:100%;margin-top:12px}
+#gate .gte{min-height:20px;margin:12px 0 0;font:600 13px Rubik,sans-serif;color:#cfe3d8}#gate .gte.er{color:#ff8a8a}#gate .gte.ok{color:#c6f42d}
+#gate .gtx{position:absolute;right:12px;top:10px;width:34px;height:34px;border-radius:50%;border:1.5px solid #2c4a3a;background:#0b1510;color:#fff;font-size:20px;cursor:pointer}
 #banwall{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 30%,rgba(120,20,30,.55),rgba(5,8,8,.97) 70%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #banwall .bw{max-width:420px;text-align:center;padding:28px 26px;border-radius:20px;border:1px solid rgba(255,110,110,.45);background:rgba(14,10,12,.9);box-shadow:0 0 50px rgba(255,60,60,.25)}
 #banwall h2{margin:8px 0 8px;font:400 28px "Russo One",sans-serif;color:#ff8a8a}
@@ -2087,6 +2097,15 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
   <form id="aform"><input id="acmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type help" aria-label="Command"><button>Run</button></form>
 </section>
 
+<div id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gth"><div class="gw">
+  <button type="button" class="gtx" data-gtx aria-label="Close">×</button>
+  <div class="gk" aria-hidden="true"><svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="#ffd84d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="28" width="36" height="26" rx="6" fill="rgba(255,216,77,.12)"/><path d="M22 28v-7a10 10 0 0 1 20 0v7"/><circle cx="32" cy="40" r="3.5" fill="#ffd84d"/><path d="M32 43.5V48"/></svg></div>
+  <p class="gtk">Members only</p><h2 id="gth">Enter your invite code</h2>
+  <div id="gtw"><p class="gtp">Checking your membership…</p></div>
+  <form id="gtf" hidden autocomplete="off"><p class="gtp">New members need an invite code to open the casino. Ask an admin for one.</p>
+    <input id="gti" maxlength="22" placeholder="DFC-XXXX-XXXX-XXXX" spellcheck="false" autocapitalize="characters" aria-label="Invite code"><button id="gtb" class="btn-neon" type="submit">Unlock</button>
+    <p class="gte" id="gte" aria-live="polite"></p></form>
+</div></div>
 <div id="banwall" hidden role="alertdialog" aria-modal="true" aria-labelledby="bwh"><div class="bw"><div class="bi" aria-hidden="true">⛔</div><h2 id="bwh">You're banned</h2><p id="bwp">An admin has banned this account from Dead Fresh Carlton.</p></div></div>
 
 <script src="supabase.js"></script>
@@ -2130,6 +2149,31 @@ function lvRew(l){const r={chips:Math.max(250,nice(LV_NEED[l-2]*.05)),cr:{}};
 const CRN={skin:'Lucky Crate',charm:'Charm Crate',weapon:'Weapon Crate'};
 const rewTxt=(r,ch=true)=>[ch&&r.chips?fmt(r.chips).replace(/\.00$/,'')+' chips':'',...['weapon','skin','charm'].filter(k=>r.cr[k]).map(k=>`${r.cr[k]} ${CRN[k]}${r.cr[k]>1?'s':''}`)].filter(Boolean);
 const save=()=>{dirty=true;try{localStorage.setItem('lucky-chips',JSON.stringify(S));}catch(e){}};
+/* ===== invite codes: new players need a code before the casino opens ===== */
+const CODE_DOC='grants/00000000-0000-0000-0000-0000000c0de5',CODE_AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const CODE_H0=["499f174bc164848f73eebfbe5dde2ead", "1653a015311909f25e13fbe3a37e7847", "b2f1eae9fe1a1911ca2531862f768c66", "e3f1c9722e49b6142406964b30c39cb6", "8b718e5238c45d4bc487487eb8f7bf10", "65ff9cc04ce23202ee1911458b8e3215", "49b7adddff4343ecbcfb14dda4818845", "a85affc08e845c8804ec622d9723b786", "7852b8d00f58404516ef060c89ece345", "72d99fae94ba244ab33ce1b9309f5970", "4ce3f2b13d3884354c47c5fba9ea13d2", "f29e813963f9728820fdeb07d9a62966", "640078ca07ede844b92e3005b18b11c4", "69305d7141cfcdbf4b740088a4efcd2f", "318a7bf9e31b8b261ecb6b7e9f1b95dd", "78151a20f970cc45a812fc82fcbe2af3", "e8901e8fbc9129a95225d4fb9c68e319", "a169aafbdb3dc425017a3cf62249b53a", "cf78d5adaadd622915753a31de1478e8", "eac3a3c9b90883e3a7d7e1e13a6bb7d4", "08898f5de4c3eef2de783b2b7bba44ae", "a39c90a1afddb8391e589dee64a7c347", "23b77175606c1428fab31a992dfcd50b", "e9f4d5cedf2ab3e911b5390bcd62eb77", "8714678db92dbf1fb94ab234b36f6c62"]; // the first batch; only hashes live here
+let ACC=S.acc?'ok':'wait',gateWant=null,gateFails=0,gateWaitT=0;
+async function codeHash(c){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('dfc:'+c));return [...new Uint8Array(b)].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');}
+const normCode=c=>{c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return c.length===15&&c.startsWith('DFC')?c.slice(3):c;};
+const prettyCode=c=>`DFC-${c.slice(0,4)}-${c.slice(4,8)}-${c.slice(8,12)}`;
+function newCode(){const a=new Uint32Array(12);crypto.getRandomValues(a);return [...a].map(x=>CODE_AB[x%32]).join('');}
+function accOK(){return (typeof ADMIN!=='undefined'&&ADMIN)||ACC==='ok';}
+function setAcc(v){if(v)ACC=v;if(gateWant&&accOK()){const f=gateWant;gateWant=null;$('gate').hidden=true;f();}else gateUI();}
+function gateUI(){const g=$('gate');if(!g||g.hidden)return;const need=ACC!=='wait';$('gtf').hidden=!need;$('gtw').hidden=need;if(need)setTimeout(()=>{try{$('gti').focus();}catch(e){}},30);}
+function gateShow(){$('gate').hidden=false;$('gte').textContent='';gateUI();clearTimeout(gateWaitT);if(ACC==='wait')gateWaitT=setTimeout(()=>{if(ACC==='wait')setAcc(S.acc?'ok':'need');},8000);}
+async function redeem(raw){
+  const e=$('gte'),btn=$('gtb'),c=normCode(raw);e.className='gte';
+  if(Date.now()<(redeem.lock||0))return e.textContent='Too many tries. Wait a few seconds.';
+  if(c.length!==12||[...c].some(ch=>!CODE_AB.includes(ch)))return e.textContent='Codes look like DFC-XXXX-XXXX-XXXX.';
+  btn.disabled=true;e.textContent='Checking…';
+  try{const h=await codeHash(c);let ok=CODE_H0.includes(h),x=[];
+    if(DB){try{const sn=await DB.doc(CODE_DOC).get(),d=sn.exists?sn.data():{};if(Array.isArray(d.h)&&d.h.includes(h))ok=true;if(Array.isArray(d.x))x=d.x;}catch(er){}}
+    if(!ok||x.includes(h)){if(++gateFails>=5){gateFails=0;redeem.lock=Date.now()+30000;}e.className='gte er';e.textContent="That code isn't valid. Check it and try again.";return;}
+    if(window.LC&&LC.codeUsed){let used=false;try{used=await LC.codeUsed(h);}catch(er){}if(used){e.className='gte er';e.textContent='That code has already been used.';return;}}
+    S.acc=h;save();pubUN='';e.className='gte ok';e.textContent='Welcome to Dead Fresh Carlton.';
+    setTimeout(()=>setAcc('ok'),500);
+  }finally{btn.disabled=false;}}
+
 let open=0;const openG={};
 const A={lucky:false,peek:false};
 let shownBal=null;
@@ -2652,8 +2696,8 @@ const esc=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const okUN=v=>typeof v==='string'&&/^[A-Za-z0-9_]{3,16}$/.test(v);
 const nm=(id,un)=>id&&id===ME?(UN||'You')+' (you)':okUN(un)?un:'Player';
 async function nameOf(){} /* players are shown by the username they pick, never their claude.ai name */
-function admUI(){$('admHint').hidden=!ADMIN;try{annUI();}catch(e){}$('admTab').hidden=!ADMIN;if(ADMIN)try{banUI();}catch(e){}if(!ADMIN)$('adm').hidden=true;$('reset').hidden=!ADMIN;balUI();}
-function sharedOff(msg){if($('fRows'))$('fRows').innerHTML=`<p class="note">${esc(msg)}</p>`;$('clog').innerHTML=`<p class="note">${esc(msg)}</p>`;$('cform').hidden=true;$('chatState').textContent='Offline';$('lbRows').innerHTML=`<p class="note">${esc(msg)}</p>`;}
+function admUI(){if(ADMIN)try{setAcc();}catch(e){}$('admHint').hidden=!ADMIN;try{annUI();}catch(e){}$('admTab').hidden=!ADMIN;if(ADMIN)try{banUI();}catch(e){}if(!ADMIN)$('adm').hidden=true;$('reset').hidden=!ADMIN;balUI();}
+function sharedOff(msg){if(ACC==='wait')setAcc(S.acc?'ok':'need');if($('fRows'))$('fRows').innerHTML=`<p class="note">${esc(msg)}</p>`;$('clog').innerHTML=`<p class="note">${esc(msg)}</p>`;$('cform').hidden=true;$('chatState').textContent='Offline';$('lbRows').innerHTML=`<p class="note">${esc(msg)}</p>`;}
 function chatRO(){$('cform').hidden=true;$('chatState').textContent='Read only';}
 async function initShared(){
   admUI();
@@ -2674,20 +2718,21 @@ async function loadWallet(){
   try{const snap=await wDoc.get();
     if(snap.exists){const d=snap.data(),num=v=>Number(v)||0;
       if(!open){if(okUN(d.un)&&!UN){setUN(d.un,true);$('unm').hidden=true;}Object.assign(S,{bal:num(d.bal),wag:num(d.wag),won:num(d.won),rounds:num(d.rounds),best:num(d.best),cheat:!!d.cheat,gn:num(d.gn),g:(d.g&&typeof d.g==='object')?d.g:{},inv:(d.inv&&typeof d.inv==='object')?d.inv:(S.inv||{}),spent:num(d.spent)||num(S.spent),wins:num(d.wins),losses:num(d.losses),earned:num(d.earned),lost:num(d.lost),bigw:num(d.bigw),xp:d.xp!==undefined?num(d.xp):XP_PER*num(d.wag)});S.lvr=d.lvr!==undefined?Math.max(1,num(d.lvr)):lvOf(S.xp).l;lvUI();
+        S.acc=typeof d.acc==='string'&&d.acc?d.acc:(num(d.rounds)>0||okUN(d.un)&&!/^Player\d{4}$/.test(d.un)?'legacy':'');if(S.acc&&!d.acc)dirty=true;
         try{localStorage.setItem('lucky-chips',JSON.stringify(S));}catch(e){}shownBal=S.bal;$('bal').textContent=fmt(S.bal);balUI();}
-      synced=true;dirty=!!open;applyGrants();lvClaim();}
-    else if(!(snap.metadata&&snap.metadata.fromCache)){synced=true;dirty=true;applyGrants();flush();}
+      synced=true;dirty=dirty||!!open;applyGrants();lvClaim();setAcc(S.acc||open?'ok':'need');}
+    else if(!(snap.metadata&&snap.metadata.fromCache)){synced=true;dirty=true;applyGrants();flush();setAcc(S.acc?'ok':'need');}
   }catch(e){}
 }
 let pubUN='',pubBusy=false;
 async function pubName(){if(!DB||!ME||!UN||UN===pubUN||pubBusy)return;pubBusy=true;const u=UN;
-  try{await DB.doc('players/'+ME).set({uid:ME,un:u,unl:u.toLowerCase(),ts:Date.now()});pubUN=u;}
+  try{await DB.doc('players/'+ME).set({uid:ME,un:u,unl:u.toLowerCase(),...(/^[0-9a-f]{32}$/.test(S.acc||'')?{ic:S.acc}:{}),ts:Date.now()});pubUN=u;}
   catch(e){if(e&&e.code==='23505'&&/^Player\d{4}$/.test(u)){pubBusy=false;autoUN();return pubName();}if(e&&e.code==='23505'){pubUN=u;say(`Someone else already has @${u}. Pick another name.`,'l');unOpen();$('unerr').textContent=`@${u} is taken.`;}}
   pubBusy=false;}
 async function flush(){
   pubName();
   if(!synced||!dirty||writing||!DB||!ME)return;writing=true;dirty=false;
-  try{await wDoc.set({bal:S.bal,wag:S.wag,won:S.won,rounds:S.rounds,best:S.best,cheat:!!S.cheat,g:S.g||{},gn:S.gn||0,inv:S.inv||{},spent:S.spent||0,wins:S.wins||0,losses:S.losses||0,earned:S.earned||0,lost:S.lost||0,bigw:S.bigw||0,xp:S.xp||0,lvr:S.lvr||1,un:UN||'',ts:Date.now()});}catch(e){}
+  try{await wDoc.set({bal:S.bal,wag:S.wag,won:S.won,rounds:S.rounds,best:S.best,cheat:!!S.cheat,g:S.g||{},gn:S.gn||0,inv:S.inv||{},spent:S.spent||0,wins:S.wins||0,losses:S.losses||0,earned:S.earned||0,lost:S.lost||0,bigw:S.bigw||0,xp:S.xp||0,lvr:S.lvr||1,acc:S.acc||'',un:UN||'',ts:Date.now()});}catch(e){}
   if(S.rounds>0&&canPost!==false){try{await DB.doc('board/'+ME).set({uid:ME,un:UN||'',net:Math.round((S.won-S.wag)*100)/100,best:S.best,rounds:S.rounds,lv:lvOf(S.xp).l,admin:!!S.cheat,pf:SHOP.pubProf(),ts:Date.now()});}catch(e){canPost=false;chatRO();}}
   writing=false;
 }
@@ -2884,6 +2929,8 @@ function hDraw(){
 /* ================= usernames ================= */
 let UN='',boardRows=[];
 try{const v=localStorage.getItem('lucky-chips-name');if(okUN(v))UN=v;}catch(e){}
+$('gtf').addEventListener('submit',e=>{e.preventDefault();redeem($('gti').value);});
+$('gate').addEventListener('click',e=>{if(e.target.closest('[data-gtx]')){$('gate').hidden=true;gateWant=null;}});
 $('lvP').addEventListener('click',lvRoad);$('lvR').addEventListener('click',e=>{if(e.target.id==='lvR'||e.target.closest('[data-lvx]'))$('lvR').hidden=true;});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lvR').hidden)$('lvR').hidden=true;});
 function whoUI(){const w=$('who');if(UN){w.innerHTML='<i>@</i>'+esc(UN)+' <span aria-hidden="true">✎</span>';w.hidden=false;}else w.hidden=true;$('lvP').hidden=w.hidden;lvUI();}
@@ -2906,9 +2953,9 @@ let unReady=false;
 function autoUN(){let v,n=0;do{v='Player'+Math.floor(1000+Math.random()*9000);}while(unTaken(v)&&++n<20);setUN(v,true);}
 const SITEV=['home','shop','club','account'];
 let casinoOpen=false; // unlocked by the secret; resets on reload or close
-function openCasino(){casinoOpen=true;document.body.classList.add('cunlock');}
+function openCasino(after){if(!accOK()){gateWant=after||(()=>{});gateShow();return false;}casinoOpen=true;document.body.classList.add('cunlock');return true;}
 function unAsked(){try{return localStorage.getItem('dfc-un-asked')==='1';}catch(e){return true;}}
-function unCheck(vv){if(UN||SITEV.includes(vv||view))return;if(unAsked())autoUN();else{try{localStorage.setItem('dfc-un-asked','1');}catch(e){}unOpen();}}
+function unCheck(vv){if(UN||SITEV.includes(vv||view)||!casinoOpen)return;if(unAsked())autoUN();else{try{localStorage.setItem('dfc-un-asked','1');}catch(e){}unOpen();}}
 function unInit(){unReady=true;whoUI();unCheck();}
 
 /* ================= VERSUS: challenge people who have the page open ================= */
@@ -3299,7 +3346,7 @@ $('clubV').addEventListener('click',e=>{if(!e.target.closest('[data-invite]'))re
 (()=>{if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.documentElement.classList.add('rvon');
   const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
   document.querySelectorAll('.rv').forEach(el=>io.observe(el));})();
-(()=>{const enter=()=>{openCasino();document.body.classList.add('unlock');setTimeout(()=>{document.body.classList.remove('unlock');location.hash='#games';},500);};
+(()=>{const enter=()=>{if(!openCasino(enter))return;document.body.classList.add('unlock');setTimeout(()=>{document.body.classList.remove('unlock');location.hash='#games';},500);};
   let taps=[];$('heroImg').addEventListener('click',()=>{const n=performance.now();taps=taps.filter(t=>n-t<1200);taps.push(n);if(taps.length>=3){taps=[];enter();}});
   const code='deadfresh';let buf='';addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement&&document.activeElement.tagName))return;
     buf=(buf+e.key.toLowerCase()).slice(-code.length);if(buf===code&&document.body.classList.contains('shopmode')){buf='';enter();}});})();
@@ -3496,6 +3543,25 @@ const alog=$('alog'),acmd=$('acmd'),ahist=[];let ah=0;
 function log(t,k){const d=document.createElement('div');d.className=k||'';d.textContent=t;alog.append(d);alog.scrollTop=alog.scrollHeight;}
 const amt=v=>{const m=/^(\d+(?:\.\d+)?)([kmbt])?$/i.exec(String(v||'').replace(/,/g,''));return m?Number(m[1])*({k:1e3,m:1e6,b:1e9,t:1e12}[(m[2]||'').toLowerCase()]||1):NaN;};
 const CAP=1e15;
+async function codesCmd(a,c){
+  if(!DB||!ME)return log('Not connected to the server.','er');
+  const mine=DB.doc('data/users/'+ME+'/codes'),pub=DB.doc(CODE_DOC);
+  const rd=async ref=>{try{const s=await ref.get();return s.exists?s.data():{};}catch(e){return {};}};
+  const sub=(a[0]||'').toLowerCase();
+  if(sub==='revoke'){const k=normCode(a[1]);if(k.length!==12)return log('Usage: codes revoke DFC-XXXX-XXXX-XXXX','er');const h=await codeHash(k),d=await rd(pub);
+    const x=Array.isArray(d.x)?d.x:[];if(x.includes(h))return log('That code is already revoked.','er');
+    try{await pub.set({...d,h:Array.isArray(d.h)?d.h:[],x:[...x,h].slice(-400),ts:Date.now()});log(`Revoked ${prettyCode(k)}. Nobody new can use it.`,'ok');}catch(e){log('Could not save. Only admins can do this.','er');}return;}
+  if(c==='codes'&&(!sub||sub==='list')){const m=await rd(mine),L=Array.isArray(m.list)?m.list:[];
+    if(!L.length)return log('You haven\'t made any codes yet. Type code to make one, or codes 10 for ten.','er');
+    const hs=await Promise.all(L.map(x=>codeHash(x.c))),uses=window.LC&&LC.codeUses?await LC.codeUses(hs).catch(()=>[]):[],d=await rd(pub),x=Array.isArray(d.x)?d.x:[];
+    const by=new Map(uses.map(u=>[u.ic,u.un]));const fr=L.filter((_,i)=>!by.has(hs[i])&&!x.includes(hs[i])).length;
+    log(`${L.length} code${L.length===1?'':'s'} · ${fr} unused\n`+L.map((q,i)=>`${prettyCode(q.c)}  ${x.includes(hs[i])?'revoked':by.has(hs[i])?'used by @'+(by.get(hs[i])||'player'):'unused'}`).join('\n'),'ok');return;}
+  const n=c==='code'&&!sub?1:Math.max(1,Math.min(50,parseInt(sub,10)||0));if(!n||(sub&&!(parseInt(sub,10)>0)))return log('Usage: code, codes <how many>, codes list, codes revoke <code>','er');
+  const fresh=Array.from({length:n},newCode),hs=await Promise.all(fresh.map(codeHash));
+  try{const d=await rd(pub);await pub.set({...d,h:[...(Array.isArray(d.h)?d.h:[]),...hs].slice(-400),x:Array.isArray(d.x)?d.x:[],ts:Date.now()});
+    const m=await rd(mine);await mine.set({list:[...(Array.isArray(m.list)?m.list:[]),...fresh.map(c=>({c,ts:Date.now()}))].slice(-400)});
+    log(`New invite code${n>1?'s':''} (each works once):\n`+fresh.map(prettyCode).join('\n'),'ok');}
+  catch(e){log('Could not save the codes. Only admins can make them.','er');}}
 const HELP=`Commands:
   give <amount>   add chips to you: 500, 25k, 3m, 1b, 2t
   take <amount>   remove chips from you
@@ -3509,6 +3575,10 @@ const HELP=`Commands:
   kick <name>     close the casino on their screen
   ban <name>      lock a player out of the site
   unban <name>    let a banned player back in
+  code            make one invite code for a new player
+  codes <n>       make several (up to 50)
+  codes list      your codes and who used them
+  codes revoke <code>  stop a code from working
   leaderboardremove <name>  hide a player from the
                   leaderboard for good
   leaderboardadd <name>     put them back on it
@@ -3535,6 +3605,7 @@ function run(raw){
   if(c==='existingusers'||c==='users'){listUsers();return;}
   if(c==='announce'||c==='ann'){const t=line.slice(cmd.length).trim();if(!t)return log('Usage: announce <message>, or announce clear','er');postAnn(/^(clear|off|none)$/i.test(t)?'':t);return;}
   if(c==='ban'||c==='unban'||c==='kick'){moderate(arg,c);return;}
+  if(c==='code'||c==='codes'){codesCmd(parts.slice(1),c);return;}
   if(c==='leaderboardremove'||c==='lbremove'||c==='leaderboardadd'||c==='lbadd'){lbHide(arg,/remove/.test(c));return;}
   if(c==='help'||c==='?')log(HELP);
   else if(c==='give'||c==='add'){const n=amt(arg);if(!(n>0))return log('Usage: give <amount>, like give 1m','er');S.bal=Math.min(CAP,S.bal+n);save();balUI('up');rain(Math.min(170,30+Math.log10(n)*16));[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.06),i*80));log(`+${fmt(n)} chips. Balance is now ${fmt(S.bal)}.`,'ok');}

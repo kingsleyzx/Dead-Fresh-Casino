@@ -242,6 +242,18 @@
       if (error) throw error;
       return !!(data && data.length && lastSeg(data[0].path) !== uid);
     },
+    async codeUsed(h) {
+      await ready;
+      const { data, error } = await players().eq('data->>ic', h).neq('path', 'players/' + uid).limit(1);
+      if (error) throw error;
+      return !!(data && data.length);
+    },
+    async codeUses(hs) {
+      await ready;
+      if (!hs.length) return [];
+      const { data } = await players().in('data->>ic', hs);
+      return (data || []).map(x => ({ uid: lastSeg(x.path), un: x.data && x.data.un, ic: x.data && x.data.ic }));
+    },
     async findPlayer(un) {
       await ready;
       const { data } = await players().eq('data->>unl', String(un).replace(/^@/, '').toLowerCase()).limit(1);
