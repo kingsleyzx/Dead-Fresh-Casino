@@ -2188,8 +2188,11 @@ const qPR=()=>window.PQ&&PQ.on?20:A.lucky&&!MP.on?26:14;
 const rr=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);};
 $('qLad').innerHTML=QPAY.map((m,i)=>`<span data-i="${i}">${i}: ${m}×</span>`).join('');
 function qRack(){
-  const b=[{x:Q.W*.27,y:Q.H/2,vx:0,vy:0,n:0,in:false}],d=Q.br*2+.6,sx=Q.W*.68,order=[1,9,2,8,3,10,4,5,6,7];let k=0;
-  for(let row=0;row<4;row++)for(let i=0;i<=row;i++)b.push({x:sx+row*d*.866,y:Q.H/2+(i-row/2)*d,vx:0,vy:0,n:order[k++],in:false});
+  /* every rack is different: balls swap spots and sit a little loose, so no break shot repeats */
+  const b=[{x:Q.W*.27,y:Q.H/2,vx:0,vy:0,n:0,in:false}],d=Q.br*2+.6,sx=Q.W*.68,slots=[],jr=()=>(Math.random()-.5)*1.4;
+  for(let row=0;row<4;row++)for(let i=0;i<=row;i++)slots.push([sx+row*(d+Math.random()*.9)*.866+jr(),Q.H/2+(i-row/2)*d+jr()]);
+  for(let i=slots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
+  for(let n=1;n<=10;n++)b.push({x:slots[n-1][0],y:slots[n-1][1],vx:0,vy:0,n,in:false});
   Q.balls=b;
 }
 qRack();
@@ -2251,7 +2254,7 @@ function qUpdate(dt){
       for(let j=i+1;j<Q.balls.length;j++){const b=Q.balls[j];if(b.in)continue;
         const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
         if(d>0&&d<br*2){const nx=dx/d,ny=dy/d,ov=br*2-d;a.x-=nx*ov/2;a.y-=ny*ov/2;b.x+=nx*ov/2;b.y+=ny*ov/2;
-          const rv=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rv>0){const im=rv*.97;a.vx-=im*nx;a.vy-=im*ny;b.vx+=im*nx;b.vy+=im*ny;if(view==='pool'&&rv>60)tone(1500,.015,'sine',Math.min(.05,rv/9000));}}}}
+          const rv=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rv>0){const im=rv*(.93+Math.random()*.06),tj=rv*(Math.random()-.5)*.07;a.vx-=im*nx-tj*ny;a.vy-=im*ny+tj*nx;b.vx+=im*nx-tj*ny;b.vy+=im*ny+tj*nx;if(view==='pool'&&rv>60)tone(1500,.015,'sine',Math.min(.05,rv/9000));}}}}
   }
   if(Q.balls.every(b=>b.in||Math.hypot(b.vx,b.vy)<4)){Q.balls.forEach(b=>{b.vx=b.vy=0;});qShotEnd();}
 }

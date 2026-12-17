@@ -35,7 +35,7 @@
   const PSTY = [
     { id: 'blue', n: 'Cool Blue', cost: 100000, c: '#29d3ff', d: 'Electric blue cover with an icy glow.' },
     { id: 'chrome', n: 'Chrome', cost: 250000, c: '#dfe4ea', d: 'Polished chrome with a moving shine.' },
-    { id: 'sweet', n: 'Sweet Pink', cost: 300000, c: '#f49ac4', d: 'Pastel pink stripes, floating hearts and an anime cover.' },
+    { id: 'sweet', n: 'Sweet Pink', cost: 1000000, c: '#f49ac4', d: 'Pastel pink stripes, floating hearts and an anime cover.' },
     { id: 'gold', n: 'Gold', cost: 500000, c: '#ffd84d', d: 'Solid gold with sparkles. The flex.' }
   ];
   const PSID = {}; PSTY.forEach(x => { PSID[x.id] = x; });
