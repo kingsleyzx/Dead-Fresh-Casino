@@ -21,8 +21,25 @@
   const sum = a => a.reduce((s, v) => s + (v || 0), 0);
   const angLerp = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
 
-  /* ================= the course ================= */
-  const HOLES = [
+  /* ================= the courses =================
+     One course per difficulty: Easy is short and simple, Medium is the classic five,
+     Hard is long, with bends, ramps to jump, boost pads and a warp tube.
+     A hole is an outline (poly) or a centre line (path + width, built into an outline below). */
+  const P2 = Math.PI / 2;
+  const EASY = [
+    { n: 'Clubhouse Green', par: 2, th: 'day', path: [[0, 4.4], [0, -4.4]], w: 2.6, tee: [0, 3.5], cup: [.3, -3.2],
+      h: (x, z) => .1 * gs(x, z, -.2, .4, 2.5) - .08 * gs(x, z, .3, -3.2, 1.6) },
+    { n: 'The Windmill', par: 3, th: 'gold', path: [[0, 5.2, 2.6], [0, 2.4, 2.6], [0, 1.1, 1], [0, -1.1, 1], [0, -2.4, 2.6], [0, -5.2, 2.6]], tee: [0, 4.3], cup: [.2, -4],
+      h: (x, z) => -.07 * gs(x, z, .2, -4, 1.6), mill: { x: 0, z: 0, half: .7 } },
+    { n: 'Lagoon', par: 2, th: 'tropic', path: [[0, 4.8], [0, -4.8]], w: 3.4, tee: [.7, 3.9], cup: [-.6, -3.8],
+      h: (x, z) => -.08 * gs(x, z, -.6, -3.8, 1.6), water: [[[-1.75, 1.1], [-.35, 1.1], [-.35, -.9], [-1.75, -.9]]] },
+    { n: 'Canyon Run', par: 2, th: 'sunset', path: [[0, 5.2], [0, -5.2]], w: 2.8, tee: [0, 4.3], cup: [0, -4.1],
+      h: (x, z) => .22 * Math.exp(-(z - 2) * (z - 2) / 1.4) - .1 * gs(x, z, 0, -4.1, 1.8),
+      sliders: [{ z: -1.2, w: 1, d: .4, x0: -.8, x1: .8, T: 3, ph: 0 }] },
+    { n: 'Dead Fresh Neon', par: 3, th: 'night', path: [[1.8, 4.4], [1.8, -.8], [-3.1, -.8]], w: 2.6, tee: [1.8, 3.5], cup: [-2.2, -.8],
+      h: (x, z) => -.07 * gs(x, z, -2.2, -.8, 1.6), bumpers: [[2.55, -1.55, .25]] }
+  ];
+  const MID = [
     { n: 'Clubhouse Green', par: 2, th: 'day',
       poly: [[-1.5, 7.2], [1.5, 7.2], [1.5, -3.6], [2.3, -5.4], [1.6, -7.4], [0, -8], [-1.6, -7.4], [-2.3, -5.4], [-1.5, -3.6]],
       tee: [0, 6.2], cup: [.45, -6.1],
@@ -32,7 +49,7 @@
       poly: [[-1.6, 8], [1.6, 8], [1.6, 2.3], [.5, 1.1], [.5, -1.1], [2.5, -2.6], [2.5, -6.6], [1.7, -7.8], [-2.1, -7.8], [-2.9, -6.6], [-2.9, -2.6], [-.5, -1.1], [-.5, 1.1], [-1.6, 2.3]],
       tee: [0, 7], cup: [-1.15, -6.2],
       h: (x, z) => -.28 * sstep(-1.2, -6.6, z) + .07 * gs(x, z, 1.2, -4.6, 2) - .06 * gs(x, z, -1.15, -6.2, 2.2),
-      mill: { x: 0, zf: 1.27, half: .7 },
+      mill: { x: 0, z: 0, half: .7 },
       blocks: [{ x: 1.05, z: -4.2, w: .95, d: .32, a: .55 }] },
     { n: 'Lagoon', par: 3, th: 'tropic',
       poly: [[-3, 8], [3, 8], [3.4, 4], [3.2, -6], [2.2, -8.4], [-2.2, -8.4], [-3.2, -6], [-3.4, 4]],
@@ -51,14 +68,82 @@
       tee: [2.2, 8], cup: [2.2, -9],
       h: (x, z) => .38 * sstep(-6.5, -8.1, z),
       bumpers: [[-.15, 1.85, .3], [-2.55, 1.5, .26], [.25, -5.05, .3], [-2.45, -5.1, .26]],
-      spinner: { x: -2.2, z: -1.6, len: 1.05, w: 1.5 } }
+      spinners: [{ x: -2.2, z: -1.6, len: 1.05, w: 1.5 }] }
   ];
-  HOLES.forEach(H => {
+  const HARD = [
+    { n: 'Clubhouse Switchback', par: 4, th: 'day', path: [[0, 11.5], [0, -3], [5.6, -3], [5.6, 9.6]], w: 2.4, tee: [0, 10.5], cup: [5.6, 8.2],
+      h: (x, z) => .28 * gs(x, z, 0, 1.6, 3) - .1 * gs(x, z, 5.6, 8.2, 1.8),
+      posts: [[-.5, 6.6, .18], [.55, 3.6, .18], [-.45, -.6, .18]],
+      boosts: [{ x: 5.6, z: -1.3, a: P2, len: 1.5, w: 1.7 }],
+      jumps: [{ x: 5.6, z: 3.2, a: P2, L: 1.6, rise: .4, gap: 1.3, w: 2.5 }] },
+    { n: 'Windmill Valley', par: 4, th: 'gold',
+      path: [[-4.5, 12.5, 2.6], [-4.5, 6.5, 2.6], [0, 6.5, 2.6], [0, 2.4, 2.6], [0, 1.1, 1], [0, -1.1, 1], [0, -2.4, 2.6], [0, -7, 2.6], [5, -7, 2.6], [5, -11.6, 2.6]],
+      tee: [-4.5, 11.5], cup: [5, -10.3],
+      h: (x, z) => .26 * gs(x, z, -4.5, 9.4, 2.5) - .34 * sstep(-7.7, -10.6, z) - .08 * gs(x, z, 5, -10.3, 1.6),
+      mill: { x: 0, z: 0, half: .7 },
+      sliders: [{ z: -4.6, w: 1, d: .4, x0: -.85, x1: .85, T: 3.2, ph: 0 }],
+      posts: [[-4, 8.6, .18], [-1.6, 6.9, .18]],
+      bumpers: [[1.0, -7.8, .24]] },
+    { n: 'Lagoon Leap', par: 4, th: 'tropic', path: [[0, 14.2], [0, 4], [3.6, .4], [3.6, -9.6]], w: 2.8, tee: [0, 13.2], cup: [3.6, -8.3],
+      h: (x, z) => -.1 * gs(x, z, 3.6, -8.3, 1.8),
+      jumps: [{ x: 0, z: 8.4, a: -P2, L: 1.6, rise: .38, gap: 1.4, w: 2.9 }, { x: 3.6, z: -2.6, a: -P2, L: 1.6, rise: .4, gap: 1.5, w: 2.9 }],
+      sand: [[[2.5, -5.8], [3.6, -5.4], [4.6, -6.1], [4.1, -6.9], [3.0, -6.8]]],
+      posts: [[.7, 5.6, .18], [4.4, -4.9, .18]] },
+    { n: 'Canyon Gauntlet', par: 5, th: 'sunset', path: [[0, 15.4], [0, -1], [-4.6, -5.6], [-4.6, -13]], w: 2.8, tee: [0, 14.4], cup: [-4.6, -11.6],
+      h: (x, z) => .5 * Math.exp(-(z - 11.6) * (z - 11.6) / 2) - .14 * gs(x, z, -4.6, -11.6, 2),
+      sliders: [{ z: 8.2, w: 1, d: .4, x0: -.85, x1: .85, T: 3, ph: 0 }, { z: 5, w: 1, d: .4, x0: -.85, x1: .85, T: 2.6, ph: .33 }, { z: 1.8, w: 1, d: .4, x0: -.85, x1: .85, T: 3.4, ph: .66 }],
+      jumps: [{ x: -2.76, z: -3.76, a: -3 * Math.PI / 4, L: 1.4, rise: .38, gap: 1.3, w: 2.9 }],
+      spinners: [{ x: -4.6, z: -8.4, len: 1, w: 1.6 }] },
+    { n: 'Neon Serpent', par: 5, th: 'night', path: [[4.5, 12.8], [4.5, 6], [-4.5, 6], [-4.5, -1], [4.5, -1], [4.5, -9.4]], w: 2.6, tee: [4.5, 11.8], cup: [4.5, -7.8],
+      h: (x, z) => -.08 * gs(x, z, 4.5, -7.8, 1.6),
+      boosts: [{ x: 2, z: 6, a: Math.PI, len: 1.6, w: 1.8 }, { x: -1.8, z: -1, a: 0, len: 1.6, w: 1.8 }],
+      bumpers: [[-1.4, 6.65, .26], [-3.0, 5.35, .26], [1.2, -.35, .26], [2.6, -1.6, .26]],
+      spinners: [{ x: -4.5, z: 2.5, len: 1, w: 1.5 }],
+      tubes: [{ a: [-5.2, 6.75], b: [-3.6, -1.1], o: 0 }],
+      jumps: [{ x: 4.5, z: -4.1, a: -P2, L: 1.5, rise: .38, gap: 1.3, w: 2.7 }] }
+  ];
+  const COURSES = { easy: EASY, mid: MID, hard: HARD };
+  const CNAME = { easy: 'Short course', mid: 'Classic course', hard: 'Long course' };
+  /* a centre line with widths becomes an outline (mitred corners) */
+  function lane(P, W) {
+    const L = [], Rt = [], n = P.length;
+    for (let i = 0; i < n; i++) {
+      const w = (P[i][2] || W) / 2, dir = (a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); return [dx / l, dz / l]; };
+      const d0 = i > 0 ? dir(P[i - 1], P[i]) : null, d1 = i < n - 1 ? dir(P[i], P[i + 1]) : null;
+      let nx, nz, k = 1;
+      if (!d0) { nx = -d1[1]; nz = d1[0]; } else if (!d1) { nx = -d0[1]; nz = d0[0]; }
+      else { const ax = -d0[1] - d1[1], az = d0[0] + d1[0], al = Math.hypot(ax, az); nx = ax / al; nz = az / al; k = 1 / (nx * -d0[1] + nz * d0[0]); }
+      L.push([P[i][0] + nx * w * k, P[i][1] + nz * w * k]); Rt.push([P[i][0] - nx * w * k, P[i][1] - nz * w * k]);
+    }
+    return L.concat(Rt.reverse());
+  }
+  /* a jump: the kicker ramp rises toward the lip, then there's a gap to clear */
+  const jloc = (j, x, z) => { const dx = x - j.x, dz = z - j.z, c = Math.cos(j.a), s = Math.sin(j.a); return [dx * c + dz * s, -dx * s + dz * c]; };
+  const jworld = (j, u, v) => { const c = Math.cos(j.a), s = Math.sin(j.a); return [j.x + u * c - v * s, j.z + u * s + v * c]; };
+  function rampH(j, x, z) { const [u, v] = jloc(j, x, z); return u > -j.L && u < 0 && Math.abs(v) < j.w / 2 ? j.rise * Math.pow((u + j.L) / j.L, 1.5) : 0; }
+  Object.values(COURSES).forEach(list => list.forEach(H => {
+    if (H.path && !H.poly) H.poly = lane(H.path, H.w || 2.6);
+    if (H.spinner) H.spinners = [H.spinner];
+    if (H.mill) { H.mill.z = H.mill.z || 0; if (H.mill.zf == null) H.mill.zf = H.mill.z + 1.27; }
+    if (H.jumps) {
+      const base = H.h; H.h = (x, z) => { let y = base(x, z); for (const j of H.jumps) y += rampH(j, x, z); return y; };
+      H.water = (H.water || []).concat(H.jumps.map(j => [jworld(j, 0, -j.w / 2), jworld(j, j.gap, -j.w / 2), jworld(j, j.gap, j.w / 2), jworld(j, 0, j.w / 2)]));
+    }
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (const [x, z] of H.poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     H.bb = { x0, x1, z0, z1, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, rx: (x1 - x0) / 2, rz: (z1 - z0) / 2, r: Math.hypot(x1 - x0, z1 - z0) / 2 };
-  });
-  const PAR = HOLES.map(H => H.par), PARS = sum(PAR);
+  }));
+  let HOLES = MID, PAR = HOLES.map(H => H.par), PARS = sum(PAR), COURSE = 'mid';
+  function setCourse(lv) { if (!COURSES[lv]) lv = 'mid'; COURSE = lv; HOLES = COURSES[lv]; PAR = HOLES.map(H => H.par); PARS = sum(PAR); }
+  /* where to look from a spot: a few steps further along the hole's centre line, or the cup */
+  function aimPoint(H, x, z, ahead) {
+    if (!H.path) return H.cup;
+    const P = H.path, proj = (px, pz) => { let best = 1e9, bs = 0, s = 0; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); let t = ((px - a[0]) * dx + (pz - a[1]) * dz) / (L * L); t = Math.max(0, Math.min(1, t)); const d = Math.hypot(a[0] + dx * t - px, a[1] + dz * t - pz); if (d < best - 1e-6) { best = d; bs = s + t * L; } s += L; } return bs; };
+    const s0 = proj(x, z) + (ahead || 3.2), sc = proj(H.cup[0], H.cup[1]);
+    if (s0 >= sc - .5) return H.cup;
+    let s = 0; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (s + L >= s0) { const t = (s0 - s) / L; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; } s += L; }
+    return H.cup;
+  }
 
   const TH = {
     day: { sky: [0x2f9bff, 0xa8e4ff, 0xd8f4ff], ground: ['#62c95a', '#58bd50'], turf: ['#6fdc5f', '#5ccc52'], wall: 0xff4d5e, cap: 0xffffff, post: 0xffffff, knob: 0xffd23f, flag: '#ff3d6e',
@@ -67,9 +152,9 @@
       sun: [0xffe6c0, .58], sunDir: [.7, .5, .45], hemi: [0xfff4e0, 0xb0b070, .58], ink: '#2a1838', fogN: 50, fogF: 160 },
     tropic: { sky: [0x18aaff, 0x8ff0ff, 0xd8fbff], ground: ['#ffe08a', '#ffd46b'], turf: ['#4fe08a', '#3ccf7a'], wall: 0x2ec4d6, cap: 0xffffff, post: 0xffffff, knob: 0xff6fa8, flag: '#ff4f9a', water: '#22d3ee',
       sun: [0xffffff, .55], sunDir: [-.3, .85, -.3], hemi: [0xffffff, 0xd8c890, .6], ink: '#14304a', fogN: 50, fogF: 170 },
-    sunset: { sky: [0x6a4cff, 0xff9aa8, 0xffc08a], ground: ['#ffa463', '#f29458'], turf: ['#6fd95a', '#5ec94e'], wall: 0xe8583a, cap: 0xffd27a, post: 0xffd27a, knob: 0x7a46ff, flag: '#7a46ff',
+    sunset: { sky: [0x6a4cff, 0xff9aa8, 0xffc08a], ground: ['#ffa463', '#f29458'], turf: ['#6fd95a', '#5ec94e'], wall: 0xe8583a, cap: 0xffd27a, post: 0xffd27a, knob: 0x7a46ff, flag: '#7a46ff', water: '#ff6a1f', wl: '#ffe14d', hz: 'lava', rim: 0x5a2a1e,
       sun: [0xffe0c0, .6], sunDir: [.7, .45, -.6], hemi: [0xffe8f0, 0xc08060, .55], ink: '#2a1236', fogN: 50, fogF: 160 },
-    night: { sky: [0x140a36, 0x5a3aa8, 0x2a1660], ground: ['#2f8a5a', '#2a7d52'], turf: ['#4fd27a', '#42c26e'], wall: 0x6b3cff, cap: 0xffffff, post: 0x8a5cff, knob: 0xffffff, flag: '#3dffa2', neon: 1,
+    night: { sky: [0x140a36, 0x5a3aa8, 0x2a1660], ground: ['#2f8a5a', '#2a7d52'], turf: ['#4fd27a', '#42c26e'], wall: 0x6b3cff, cap: 0xffffff, post: 0x8a5cff, knob: 0xffffff, flag: '#3dffa2', neon: 1, water: '#2b1466', wl: '#b48cff', hz: 'void', rim: 0x8a5cff,
       sun: [0xc8c0ff, .4], sunDir: [-.4, .85, .3], hemi: [0xd8d0ff, 0x6a5aa0, .62], ink: '#0d0820', fogN: 40, fogF: 120 }
   };
 
@@ -128,13 +213,13 @@
     for (let i = 0; i < 110; i++) { g.fillStyle = rr() < .7 ? '#f0bf45' : '#fff1b0'; g.beginPath(); g.arc(rr() * S, rr() * S, 2 + rr() * 2.5, 0, 7); g.fill(); }
     return c;
   }
-  function waterCanvas(base) {
+  function waterCanvas(base, lightCol) {
     seed = 27; const S = 512, c = cnv(S), g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, S, S);
     g.lineCap = 'round';
     for (let i = 0; i < 46; i++) {
       const x = rr() * S, y = rr() * S, w = 26 + rr() * 34, light = rr() < .7;
       wrapDraw(g, S, x, y, w, (px, py) => {
-        g.strokeStyle = light ? 'rgba(255,255,255,.75)' : shade(base, -30); g.lineWidth = light ? 5 : 4; g.beginPath();
+        g.strokeStyle = light ? (lightCol || 'rgba(255,255,255,.75)') : shade(base, -30); g.lineWidth = light ? 5 : 4; g.beginPath();
         g.moveTo(px - w / 2, py); g.quadraticCurveTo(px - w / 4, py - 9, px, py); g.quadraticCurveTo(px + w / 4, py + 9, px + w / 2, py); g.stroke();
       });
     }
@@ -194,6 +279,21 @@
   function labelCanvas(t) {
     const c = cnv(256, 64), g = c.getContext('2d'); g.font = 'bold 30px Rubik, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#1d1636'; rrect(g, 6, 6, 244, 52, 26); g.fill(); g.fillStyle = '#ff9ad5'; g.fillText(t.slice(0, 14), 128, 33); return c;
+  }
+  function kickCanvas() {
+    const c = cnv(128, 64), g = c.getContext('2d'); g.fillStyle = '#ffd23f'; g.fillRect(0, 0, 128, 64);
+    g.fillStyle = '#ff4fa3'; g.beginPath(); g.moveTo(24, 6); g.lineTo(70, 32); g.lineTo(24, 58); g.lineTo(46, 32); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(29,22,54,.25)'; g.fillRect(0, 0, 128, 4); g.fillRect(0, 60, 128, 4); return c;
+  }
+  function boostCanvas() {
+    const c = cnv(128, 64), g = c.getContext('2d'); g.fillStyle = '#132a4a'; g.fillRect(0, 0, 128, 64);
+    g.lineJoin = 'round'; g.beginPath(); g.moveTo(26, 8); g.lineTo(74, 32); g.lineTo(26, 56); g.lineTo(44, 32); g.closePath();
+    g.shadowColor = '#7cf7ff'; g.shadowBlur = 12; g.fillStyle = '#7cf7ff'; g.fill(); g.shadowBlur = 0; g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(32, 16); g.lineTo(64, 32); g.lineTo(32, 48); g.lineTo(42, 32); g.closePath(); g.fill();
+    g.fillStyle = '#ffd23f'; g.fillRect(0, 0, 128, 5); g.fillRect(0, 59, 128, 5); return c;
+  }
+  function tubeTag(t, col) {
+    const c = cnv(256, 86), g = c.getContext('2d'); g.fillStyle = '#1d1636'; rrect(g, 6, 6, 244, 74, 30); g.fill();
+    g.fillStyle = col; g.font = '900 46px Rubik, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 128, 46); return c;
   }
   function gradCanvas() {
     const c = cnv(4, 1), g = c.getContext('2d');
@@ -439,13 +539,13 @@
       g.computeVertexNormals(); const m = new T.Mesh(g, mat); m.receiveShadow = true; m.userData.noInk = 1; grp.add(m); return m;
     };
     R.wnorm = null;
-    if (CO.water.length || H.th === 'tropic') { const wt = tex('water' + H.th, () => waterCanvas(th.water || '#1fd2e8')).clone(); wt.needsUpdate = true; R.wnorm = wt; }
+    if (CO.water.length || H.th === 'tropic') { const wt = tex('water' + H.th, () => waterCanvas(th.water || '#1fd2e8', th.wl)).clone(); wt.needsUpdate = true; R.wnorm = wt; }
     if (CO.water.length) {
-      const wm = Mt({ map: R.wnorm, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      const wm = th.hz && th.hz !== 'water' ? new T.MeshBasicMaterial({ map: R.wnorm, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) : Mt({ map: R.wnorm, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       for (const P of CO.water) {
         shapeMesh(P, wm, .012);
         const rim = []; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); rim.push({ x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, yaw: Math.atan2(-(b[1] - a[1]), b[0] - a[0]), L }); }
-        const rm = new T.InstancedMesh(box, Mt({ color: 0xffffff }), rim.length);
+        const rm = new T.InstancedMesh(box, Mt({ color: th.rim || 0xffffff }), rim.length);
         rim.forEach((r, k) => { E.set(0, r.yaw, 0); Q.setFromEuler(E); M.compose(P3.set(r.x, h(r.x, r.z) + .025, r.z), Q, S3.set(r.L + .18, .05, .18)); rm.setMatrixAt(k, M); });
         rm.receiveShadow = true; grp.add(rm);
       }
@@ -484,17 +584,17 @@
       const m = new T.Mesh(new T.BoxGeometry(s.w, .44, s.d), [wallMat, wallMat, Mt({ color: th.cap }), wallMat, hz, hz]);
       m.castShadow = m.receiveShadow = true; grp.add(m); R.sliders.push({ s, m });
     }
-    R.spin = null;
-    if (H.spinner) {
-      const s = H.spinner, y = h(s.x, s.z), g = new T.Group(); g.position.set(s.x, y, s.z);
+    R.spins = [];
+    for (const sp of H.spinners || []) {
+      const y = h(sp.x, sp.z), g = new T.Group(); g.position.set(sp.x, y, sp.z);
       const hub = new T.Mesh(new T.CylinderGeometry(.2, .24, .38, 24), Mt({ color: 0xffd23f })); hub.position.y = .17; hub.castShadow = true; g.add(hub);
-      const bar = new T.Mesh(new T.BoxGeometry(s.len * 2, .16, .16), Mt({ color: 0xff4fa3 })); bar.position.y = .15; bar.castShadow = true; g.add(bar);
-      const glow = new T.Mesh(new T.BoxGeometry(s.len * 2 + .02, .04, .18), new T.MeshBasicMaterial({ color: 0x7cf7ff })); glow.position.y = .25; glow.userData.noInk = 1; g.add(glow);
-      grp.add(g); R.spin = { s, g };
+      const bar = new T.Mesh(new T.BoxGeometry(sp.len * 2, .16, .16), Mt({ color: 0xff4fa3 })); bar.position.y = .15; bar.castShadow = true; g.add(bar);
+      const glow = new T.Mesh(new T.BoxGeometry(sp.len * 2 + .02, .04, .18), new T.MeshBasicMaterial({ color: 0x7cf7ff })); glow.position.y = .25; glow.userData.noInk = 1; g.add(glow);
+      grp.add(g); R.spins.push({ s: sp, g });
     }
     R.mill = null;
     if (H.mill) {
-      const m = H.mill, y = h(0, 0), g = new T.Group(); g.position.set(m.x, y, 0);
+      const m = H.mill, y = h(m.x, m.z), g = new T.Group(); g.position.set(m.x, y, m.z);
       const wm = Mt({ color: 0xfff3dc }), red = Mt({ color: 0xff4d5e });
       const lb = new T.Mesh(new T.BoxGeometry(.8, 2.1, 2.2), wm); lb.position.set(-.9, .85, 0);
       const rb = lb.clone(); rb.position.x = .9;
@@ -516,6 +616,43 @@
       g.add(blades); grp.add(g); R.mill = { m, blades, y };
     }
 
+    // a strip that lies on the ground: u along the direction a, v across it
+    const draped = (o, u0, u1, w, segs, lift, ru) => {
+      const pos = [], uv = [], idx = [];
+      for (let k = 0; k <= segs; k++) { const u = u0 + (u1 - u0) * k / segs; for (const sd of [-1, 1]) { const [x, z] = jworld(o, u, sd * w / 2); pos.push(x, h(x, z) + lift, z); uv.push(k / segs * ru, sd > 0 ? 1 : 0); } }
+      for (let k = 0; k < segs; k++) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+      return g;
+    };
+    const fixUp = g => { const n = g.attributes.normal; let up = 0; for (let k = 0; k < n.count; k++) up += n.getY(k); if (up < 0) { const ix = g.index.array; for (let k = 0; k < ix.length; k += 3) { const t2 = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t2; } g.computeVertexNormals(); } return g; };
+    for (const j of H.jumps || []) {
+      const kt = tex('kick', kickCanvas);
+      const m = new T.Mesh(fixUp(draped(j, -j.L, -.001, j.w - .1, 16, .012, j.L / .55)), Mt({ map: kt, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+      m.receiveShadow = true; m.userData.noInk = 1; grp.add(m);
+      // the lip: a bright edge so you can see where it drops away
+      const [lx, lz] = jworld(j, -.04, 0), lip = new T.Mesh(new T.BoxGeometry(.08, .06, j.w - .1), Mt({ color: 0xffffff }));
+      lip.position.set(lx, h(lx, lz) + .01, lz); lip.rotation.y = -j.a; grp.add(lip);
+      // a face under the lip, down to the gap
+      const [fx, fz] = jworld(j, .02, 0), face = new T.Mesh(new T.BoxGeometry(.04, j.rise + .2, j.w - .1), Mt({ color: th.wall }));
+      face.position.set(fx, h(fx, fz) + j.rise / 2 - .1, fz); face.rotation.y = -j.a; grp.add(face);
+    }
+    R.boostTex = null;
+    for (const b of H.boosts || []) {
+      const bt = R.boostTex || (R.boostTex = tex('boost', boostCanvas));
+      const m = new T.Mesh(fixUp(draped(b, 0, b.len, b.w, 6, .014, b.len / .5)), new T.MeshBasicMaterial({ map: bt, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+      m.userData.noInk = 1; grp.add(m);
+    }
+    for (const tb of H.tubes || []) {
+      for (const [p, c, out] of [[tb.a, 0xff4fa3, 0], [tb.b, 0x3dffa2, 1]]) {
+        const y = h(p[0], p[1]);
+        const hole = new T.Mesh(new T.CircleGeometry(.34, 32).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0x120c24, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+        hole.position.set(p[0], y + .006, p[1]); hole.userData.noInk = 1; grp.add(hole);
+        const rim = new T.Mesh(new T.TorusGeometry(.37, .07, 12, 36).rotateX(Math.PI / 2), Mt({ color: c })); rim.position.set(p[0], y + .03, p[1]); grp.add(rim);
+        const tag = new T.Sprite(new T.SpriteMaterial({ map: tex('tube' + out, () => tubeTag(out ? 'EXIT' : 'WARP', out ? '#3dffa2' : '#ff4fa3')), transparent: true, depthWrite: false }));
+        tag.position.set(p[0], y + .62, p[1]); tag.scale.set(.9, .3, 1); grp.add(tag);
+      }
+    }
+
     deco(H, th, grp, i);
     linearize(grp);
     inkAll(grp);
@@ -529,6 +666,15 @@
       const a = rr() * Math.PI * 2, r = r0 + rr() * (r1 - r0), x = bb.cx + Math.cos(a) * (bb.rx + r), z = bb.cz + Math.sin(a) * (bb.rz + r);
       if (pip(H.poly, x, z) || polyD(H.poly, x, z) < margin) continue;
       if (avoidTee && Math.hypot(x - H.tee[0], z - (H.tee[1] + 3)) < 6.5) continue;
+      out.push([x, z, rr()]);
+    }
+    return out;
+  }
+  function fill(H, n, margin, k) {
+    seed = k; const out = [], bb = H.bb; let tries = 0;
+    while (out.length < n && tries++ < n * 80) {
+      const x = bb.x0 - 1 + rr() * (bb.rx * 2 + 2), z = bb.z0 - 1 + rr() * (bb.rz * 2 + 2);
+      if (pip(H.poly, x, z) || polyD(H.poly, x, z) < margin) continue;
       out.push([x, z, rr()]);
     }
     return out;
@@ -595,7 +741,7 @@
     };
     if (H.th === 'day') {
       trees(scatter(H, 24, 2.5, 20, 2.6, 11 + hi, true), ['#3fc64a', '#5fd84e', '#2fae46', '#8be05a'], 0x8a5532);
-      bushes(scatter(H, 14, 1, 6, 1.3, 21, true), ['#2fae46', '#47c650']);
+      bushes(scatter(H, 14, 1, 6, 1.3, 21, true).concat(fill(H, H.path ? 10 : 0, 1.2, 23)), ['#2fae46', '#47c650']);
       blooms(scatter(H, 10, 1, 5, 1.3, 31, true), ['#ff4f7b', '#ffd23f', '#ffffff', '#b05cff'], .08);
       rocks(scatter(H, 8, 1.5, 10, 1.4, 51, true), 0xc9c3d8);
       house(H.bb.cx - 3, H.bb.z0 - 13, 9, 5, 3.2, 0xfff3dc, 0xff4d5e, 0);
@@ -603,7 +749,7 @@
     } else if (H.th === 'gold') {
       trees(scatter(H, 22, 2.5, 20, 2.6, 12 + hi, true), ['#ff9b3d', '#ffc93d', '#ff6a3d', '#9bd24a'], 0x8a5532);
       const rows = []; for (let k = 0; k < 4; k++) for (let j = 0; j < 9; j++) rows.push([H.bb.x1 + 3.4 + k * 1.9, H.bb.z0 + 1 + j * 1.9, (k + j) % 3 / 3]);
-      blooms(rows, ['#ff3d6e', '#ffd23f', '#ff8a3d', '#c77dff'], .095);
+      blooms(rows.concat(fill(H, H.path ? 8 : 0, 1.3, 24)), ['#ff3d6e', '#ffd23f', '#ff8a3d', '#c77dff'], .095);
       const hay = Mt({ color: 0xffd36b });
       for (const [x, z] of scatter(H, 5, 3, 9, 3, 61, true)) { const b = new T.Mesh(new T.CylinderGeometry(.55, .55, .9, 24).rotateZ(Math.PI / 2), hay); b.position.set(x, gy + .55, z); b.castShadow = true; grp.add(b); }
       clouds(7);
@@ -625,7 +771,7 @@
         for (let k = 0; k < 3; k++) { const n = new T.Mesh(new T.SphereGeometry(.13, 12, 8), nutM); n.position.set(lean + Math.cos(k * 2.1) * .18, ht - .12, Math.sin(k * 2.1) * .18); g.add(n); }
         grp.add(g);
       }
-      blooms(scatter(H, 9, 1, 5, 1.3, 33, true), ['#ff3f6e', '#ffd23f', '#ff7ad1'], .08);
+      blooms(scatter(H, 9, 1, 5, 1.3, 33, true).concat(fill(H, H.path ? 8 : 0, 1.3, 25)), ['#ff3f6e', '#ffd23f', '#ff7ad1'], .08);
       clouds(8);
     } else if (H.th === 'sunset') {
       const mc = ['#e8583a', '#ff8a4c', '#d9462e'];
@@ -635,7 +781,7 @@
         const b = new T.Mesh(new T.CylinderGeometry(s * .82, s * .82, hh * .1, 10), Mt({ color: 0xffd07a })); b.position.y = hh * .62; b.userData.noInk = 1; g.add(b);
         grp.add(g);
       }
-      rocks(scatter(H, 14, 1.5, 12, 1.6, 83, true), 0xff8a4c, .8);
+      rocks(scatter(H, 14, 1.5, 12, 1.6, 83, true).concat(fill(H, H.path ? 8 : 0, 1.3, 26)), 0xff8a4c, .8);
       const cm = Mt({ color: 0x3ec45a }), fl = Mt({ color: 0xff4fa3 });
       for (const [x, z, r] of scatter(H, 9, 2.5, 12, 2.6, 85, true)) {
         const g = new T.Group(); g.position.set(x, gy, z); const hh = 1.2 + r * 1.2;
@@ -671,7 +817,7 @@
       const sign = new T.Mesh(new T.PlaneGeometry(9, 2.25), new T.MeshBasicMaterial({ map: tex('sign', signCanvas), transparent: true, depthWrite: false, fog: false }));
       sign.position.set(H.bb.cx + 1, gy + 4.6, H.bb.z0 - 6); grp.add(sign);
       trees(scatter(H, 14, 3, 18, 3, 95, true), ['#2fae6a', '#24946a', '#3fc07a'], 0x5a3a28, 1.2);
-      bushes(scatter(H, 10, 1, 6, 1.3, 97, true), ['#24946a', '#2fae6a']);
+      bushes(scatter(H, 10, 1, 6, 1.3, 97, true).concat(fill(H, H.path ? 10 : 0, 1.2, 27)), ['#24946a', '#2fae6a']);
     }
   }
 
@@ -712,8 +858,8 @@
       const hw = s.w / 2, hd = s.d / 2, P = [[x - hw, s.z - hd], [x + hw, s.z - hd], [x + hw, s.z + hd], [x - hw, s.z + hd]];
       for (let k = 0; k < 4; k++) { const im = hitSeg(P[k][0], P[k][1], P[(k + 1) % 4][0], P[(k + 1) % 4][1], .55, vx, 0, 0); if (im) { hit = 1; knock(im); } }
     }
-    if (H.spinner) {
-      const s = H.spinner, a = s.w * t, ux = Math.cos(a), uz = Math.sin(a), ax = s.x - ux * s.len, az = s.z - uz * s.len, bx = s.x + ux * s.len, bz = s.z + uz * s.len;
+    for (const s of H.spinners || []) {
+      const a = s.w * t, ux = Math.cos(a), uz = Math.sin(a), ax = s.x - ux * s.len, az = s.z - uz * s.len, bx = s.x + ux * s.len, bz = s.z + uz * s.len;
       const abx = bx - ax, abz = bz - az; let tt = ((B.x - ax) * abx + (B.z - az) * abz) / (abx * abx + abz * abz); tt = Math.max(0, Math.min(1, tt));
       const rx = ax + abx * tt - s.x, rz = az + abz * tt - s.z, im = hitSeg(ax, az, bx, bz, .6, -s.w * rz, s.w * rx, .06);
       if (im) { hit = 1; knock(im); }
@@ -725,16 +871,48 @@
   const MILLW = 1.1;
   function millClosed(t) { const q = Math.PI / 2; let a = (MILLW * t) % q; if (a > q / 2) a -= q; return Math.abs(a) < .2; }
   function slope(x, z) { const H = HOLES[G.hole], e = .02; return [(H.h(x + e, z) - H.h(x - e, z)) / (2 * e), (H.h(x, z + e) - H.h(x, z - e)) / (2 * e)]; }
+  const GAIR = 9.8;
   function physStep(dt) {
     const H = HOLES[G.hole];
     if (B.st === 'rest') { if (G.state === 'play' && moving(simT)) { B.st = 'roll'; B.t = 0; } return; }
+    // flying off a ramp: real gravity, the walls still hold it in
+    if (B.st === 'air') {
+      B.t += dt; B.vy -= GAIR * dt; B.x += B.vx * dt; B.z += B.vz * dt; B.y += B.vy * dt;
+      for (const s of CO.segs) hitSeg(s[0], s[1], s[2], s[3], s[4], 0, 0, 0);
+      for (const c of CO.circ) hitCirc(c);
+      const g = H.h(B.x, B.z) + BR;
+      if (B.y <= g || B.t > 6) { B.y = g; B.st = 'roll'; const k = .86; B.vx *= k; B.vz *= k; knock(Math.min(6, -B.vy * 1.4)); if (R.ok) emit(B.x, g - BR, B.z, 10, [[1, 1, 1], [.9, .95, 1]], .9, 1); }
+      return;
+    }
+    // inside a warp tube: it pops out of the other end
+    if (B.st === 'tube') {
+      B.t += dt;
+      if (B.t > .75) { const tb = B.tube, sp = Math.max(2.6, B.tsp); Object.assign(B, { x: tb.b[0], z: tb.b[1], vx: Math.cos(tb.o) * sp, vz: Math.sin(tb.o) * sp, st: 'roll', t: 0 }); D().tone(520, .06, 'triangle', .05); D().tone(780, .09, 'triangle', .05); }
+      return;
+    }
     if (B.st !== 'roll') return;
     B.t += dt;
     const [gx, gz] = slope(B.x, B.z), f = CO.sand.some(P => pip(P, B.x, B.z)) ? 3.4 : 1, ax = -GRAV * gx, az = -GRAV * gz;
     B.vx += ax * dt; B.vz += az * dt;
     let sp = Math.hypot(B.vx, B.vz); const dec = (MU + KD * sp) * f * dt;
     if (sp > dec) { const k = (sp - dec) / sp; B.vx *= k; B.vz *= k; sp -= dec; } else { B.vx = B.vz = 0; sp = 0; }
+    // boost pads push the ball along their arrows
+    let onPad = 0;
+    for (const b of H.boosts || []) { const [u, v] = jloc(b, B.x, B.z); if (u > 0 && u < b.len && Math.abs(v) < b.w / 2) { onPad = 1; B.vx += Math.cos(b.a) * 19 * dt; B.vz += Math.sin(b.a) * 19 * dt; const s2 = Math.hypot(B.vx, B.vz); if (s2 > 10.5) { B.vx *= 10.5 / s2; B.vz *= 10.5 / s2; } if (!B.boost) { B.boost = 1; D().tone(600, .12, 'sawtooth', .025); setTimeout(() => D().tone(900, .14, 'sawtooth', .025), 70); } } }
+    if (!onPad) B.boost = 0;
+    const pre = H.jumps ? H.jumps.map(j => jloc(j, B.x, B.z)[0]) : null;
     B.x += B.vx * dt; B.z += B.vz * dt;
+    // over the lip of a ramp: take off
+    if (pre) for (let k = 0; k < H.jumps.length; k++) {
+      const j = H.jumps[k], [u, v] = jloc(j, B.x, B.z);
+      if (pre[k] < 0 && u >= 0 && Math.abs(v) < j.w / 2) {
+        const along = B.vx * Math.cos(j.a) + B.vz * Math.sin(j.a);
+        B.st = 'air'; B.t = 0; B.y = H.h(B.x, B.z) + j.rise + BR; B.vy = Math.max(0, along) * 1.5 * j.rise / j.L;
+        D().tone(300, .08, 'triangle', .05); D().tone(480, .12, 'triangle', .04); return;
+      }
+    }
+    // warp tubes
+    for (const tb of H.tubes || []) if (Math.hypot(B.x - tb.a[0], B.z - tb.a[1]) < .3) { Object.assign(B, { st: 'tube', t: 0, tube: tb, tsp: Math.hypot(B.vx, B.vz) * .85, x: tb.a[0], z: tb.a[1] }); D().tone(240, .1, 'sine', .07); setTimeout(() => D().tone(160, .14, 'sine', .07), 90); return; }
     for (const s of CO.segs) { const im = hitSeg(s[0], s[1], s[2], s[3], s[4], 0, 0, 0); if (im) knock(im); }
     for (const c of CO.circ) hitCirc(c);
     moving(simT);
@@ -752,8 +930,10 @@
   function cupSound() { const d = D(); d.tone(330, .05, 'triangle', .06); setTimeout(() => d.tone(220, .08, 'sine', .06), 90); }
   function splash() {
     const d = D(), H = HOLES[G.hole]; d.tone(140, .25, 'sawtooth', .03); d.tone(90, .35, 'sine', .05);
-    emit(B.x, H.h(B.x, B.z), B.z, 60, [[.75, .92, 1], [1, 1, 1], [.45, .8, .95]], 2.2, 2.4);
-    say('Splash! That costs a stroke. The ball goes back to where you hit it from.', 'l');
+    const hc = TH[H.th].hz === 'lava' ? [[1, .55, .1], [1, .85, .2], [1, .3, .05]] : TH[H.th].hz === 'void' ? [[.7, .5, 1], [1, 1, 1], [.4, .9, 1]] : [[.75, .92, 1], [1, 1, 1], [.45, .8, .95]];
+    emit(B.x, H.h(B.x, B.z), B.z, 60, hc, 2.2, 2.4);
+    const th = TH[H.th], hz = th.hz || 'water';
+    say((hz === 'lava' ? 'Into the lava!' : hz === 'void' ? 'Lost in the void!' : 'Splash!') + ' That costs a stroke. The ball goes back to where you hit it from.', 'l');
   }
   function emit(x, y, z, n, cols, sp, up) {
     for (let k = 0; k < n && R.pv.length < R.pN; k++) { const a = Math.random() * Math.PI * 2, v = (.3 + Math.random() * .7) * sp, c = cols[k % cols.length]; R.pv.push({ x, y, z, vx: Math.cos(a) * v, vy: up * (.5 + Math.random() * .8), vz: Math.sin(a) * v, t: 0, life: .8 + Math.random() * .9, c }); }
@@ -765,7 +945,7 @@
   /* against a friend you take turns: the one with fewer hits on this hole goes next, ties go to whoever tees off first */
   function myTurn() {
     if (G.vs !== 'mp') return true;
-    if (G.me[G.hole] || G.oh !== G.hole) return false;
+    if (G.me[G.hole] || G.oh !== G.hole || (G.olv && G.olv !== COURSE)) return false;
     if (G.op[G.hole]) return true;
     if (G.om !== 0) return false;
     return G.k < G.ok || (G.k === G.ok && G.first === 'me');
@@ -784,7 +964,7 @@
     if (G.strokes >= MAXS) { holeDone(MAXS, true); return; }
     aimCam(); hud();
   }
-  function aimCam() { const H = HOLES[G.hole]; C.gyaw = Math.atan2(B.x - H.cup[0], B.z - H.cup[1]); C.mode = 'follow'; C.k = 3.2; }
+  function aimCam() { const H = HOLES[G.hole], t = aimPoint(H, B.x, B.z); C.gyaw = Math.atan2(B.x - t[0], B.z - t[1]); C.mode = 'follow'; C.k = 3.2; }
   function newRound() {
     G.tok++; G.hole = 0; G.me = []; G.op = []; G.done = false; G.odone = false; G.oh = -1; G.ob = null; G.state = 'play'; G.shown = -1; G.ok = 0; G.om = 0; G.otAt = 0;
     if (G.vs === 'bot') G.plan = HOLES.map(H => { const o = BOT[G.level]; return Math.max(1, Math.min(MAXS, H.par + o[Math.floor(Math.random() * o.length)])); });
@@ -838,10 +1018,10 @@
     const d = D();
     if (G.state === 'play' || (d.MP.on && d.MP.g === 'golf')) return;
     d.wake(); const b = d.readBet(); if (!b) return; d.take(b);
-    G.vs = 'bot'; G.bet = b; G.opp = 'Bot · ' + LVN[G.level];
+    G.vs = 'bot'; G.bet = b; G.opp = 'Bot · ' + LVN[G.level]; setCourse(G.level);
     newRound();
     d.tone(440, .12, 'square', .04); setTimeout(() => d.tone(660, .18, 'square', .04), 180);
-    say(`Tee off! Fewer strokes than the bot over 5 holes pays ${MULT[G.level]}×. A tie gives your bet back.`, 'w');
+    say(`Tee off on the ${CNAME[G.level].toLowerCase()} (par ${PARS})! Fewer strokes than the bot over 5 holes pays ${MULT[G.level]}×. A tie gives your bet back.`, 'w');
   }
   function forfeit() {
     if (G.state !== 'play') return;
@@ -854,7 +1034,7 @@
 
   /* ---------- head-to-head: both players take turns on the same hole ---------- */
   function mpBegin(host, name) {
-    G.vs = 'mp'; G.host = !!host; G.opp = String(name || 'Friend').slice(0, 16); G.bet = D().MP.bet;
+    G.vs = 'mp'; G.host = !!host; G.opp = String(name || 'Friend').slice(0, 16); G.bet = D().MP.bet; G.olv = null; setCourse(G.level);
     newRound();
     say(`Match on vs ${G.opp}! You take turns putting on the same holes. Fewest strokes takes ${D().fmt(G.bet * 2)} chips.`, 'w');
   }
@@ -866,23 +1046,25 @@
   const r2 = v => Math.round(v * 100) / 100;
   function mpTick(o) {
     const d = D(), MP = d.MP; if (G.vs !== 'mp' || !MP.room) return;
-    const bc = B.st === 'rest' ? 0 : B.st === 'roll' ? 1 : B.st === 'sink' ? 2 : 3;
-    MP.room.presence({ gf: { v: 2, s: HOLES.map((_, i) => G.me[i] || 0), h: G.hole, n: G.strokes, k: G.k, b: B.st === 'gone' || G.done ? null : [r2(B.x), r2(B.z)], m: bc, t: r2(simT), d: G.done ? 1 : 0 } }).catch(() => { });
+    const bc = B.st === 'rest' ? 0 : B.st === 'roll' ? 1 : B.st === 'sink' ? 2 : B.st === 'tube' ? 4 : B.st === 'air' ? 5 : 3;
+    MP.room.presence({ gf: { v: 2, s: HOLES.map((_, i) => G.me[i] || 0), h: G.hole, n: G.strokes, k: G.k, b: B.st === 'gone' || G.done ? null : B.st === 'air' ? [r2(B.x), r2(B.z), r2(B.y)] : [r2(B.x), r2(B.z)], m: bc, t: r2(simT), d: G.done ? 1 : 0, lv: COURSE } }).catch(() => { });
     if (MP.st !== 'play' || G.state !== 'play') return;
     const f = o && o.gf; if (!f || typeof f !== 'object') return;
+    // both players play the course the challenger picked
+    if (COURSES[f.lv]) { G.olv = f.lv; if (!G.host && f.lv !== COURSE && G.hole === 0 && G.k === 0 && !G.me[0]) { setCourse(f.lv); startHole(0); say(`${G.opp} picked the ${CNAME[f.lv].toLowerCase()} (${LVN[f.lv]}).`, 'w'); } }
     if (Array.isArray(f.s) && f.s.length <= 5 && f.s.every(v => v == null || (Number.isInteger(v) && v >= 0 && v <= MAXS))) {
       const ns = f.s.map(v => v || undefined); if (ns.join() !== G.op.join()) { G.op = ns; card(); hud(); }
     }
     G.oh = Number.isInteger(f.h) && f.h >= 0 && f.h < 5 ? f.h : -1;
     G.on = G.oh === G.hole && Number.isInteger(f.n) ? f.n : 0;
     G.ok = G.oh === G.hole && Number.isInteger(f.k) && f.k >= 0 ? f.k : 0;
-    const m = [0, 1, 2, 3].includes(f.m) ? f.m : 0;
-    const b = Array.isArray(f.b) && f.b.length === 2 && f.b.every(v => typeof v === 'number' && isFinite(v) && Math.abs(v) < 40) ? f.b : null;
-    if (G.oh === G.hole && b) { if (!O.on) { O.on = true; O.x = b[0]; O.z = b[1]; } O.tx = b[0]; O.tz = b[1]; } else O.on = false;
+    const m = [0, 1, 2, 3, 4, 5].includes(f.m) ? f.m : 0;
+    const b = Array.isArray(f.b) && (f.b.length === 2 || f.b.length === 3) && f.b.every(v => typeof v === 'number' && isFinite(v) && Math.abs(v) < 40) ? f.b : null;
+    if (G.oh === G.hole && b) { if (!O.on || m === 4 || G.om === 4) { O.on = true; O.x = b[0]; O.z = b[1]; } O.tx = b[0]; O.tz = b[1]; O.ty = b.length === 3 ? b[2] : null; } else O.on = false;
     if (O.on && m === 2 && G.om !== 2 && R.ok) { const H = HOLES[G.hole]; D().tone(140, .25, 'sawtooth', .03); emit(O.x, H.h(O.x, O.z), O.z, 50, [[.75, .92, 1], [1, 1, 1], [.45, .8, .95]], 2.2, 2.4); }
     if (m === 3 && G.om !== 3 && G.oh === G.hole) cupSound();
     G.om = m;
-    if (typeof f.t === 'number' && isFinite(f.t) && m === 1) { G.otT = f.t; G.otAt = performance.now(); }
+    if (typeof f.t === 'number' && isFinite(f.t) && (m === 1 || m === 5)) { G.otT = f.t; G.otAt = performance.now(); }
     const was = G.odone; G.odone = !!f.d && G.op.length === 5 && G.op.every(v => v);
     const key = [G.oh, G.on, G.odone].join(); if (G.odone !== was || key !== G.shown) { G.shown = key; card(); hud(); }
     mpAdvance();
@@ -898,13 +1080,13 @@
     if (watch && G.om === 0 && C.lastOm) faceCup(O.x, O.z);
     C.lastOm = G.om;
     // the moving obstacles follow the clock of whoever is putting
-    if (watch && G.otAt && G.om === 1) { const tgt = G.otT + (now - G.otAt) / 1000; if (Math.abs(tgt - simT) > .6) simT = tgt; else simT += (tgt - simT) * .15; }
+    if (watch && G.otAt && (G.om === 1 || G.om === 5)) { const tgt = G.otT + (now - G.otAt) / 1000; if (Math.abs(tgt - simT) > .6) simT = tgt; else simT += (tgt - simT) * .15; }
     const can = canShoot();
     if (can !== G.wasMine) { G.wasMine = can; if (can && G.k + G.ok > 0) { aimCam(); D().tone(660, .08, 'triangle', .05); setTimeout(() => D().tone(880, .1, 'triangle', .05), 90); } }
-    if (can) { if (!G.turnT) G.turnT = now; if (now - G.turnT > SHOT_CLOCK * 1000) { const H = HOLES[G.hole]; shoot(H.cup[0] - B.x, H.cup[1] - B.z, .3); say('Shot clock ran out, so a soft putt was played for you.', 'l'); } }
+    if (can) { if (!G.turnT) G.turnT = now; if (now - G.turnT > SHOT_CLOCK * 1000) { const t = aimPoint(HOLES[G.hole], B.x, B.z); shoot(t[0] - B.x, t[1] - B.z, .3); say('Shot clock ran out, so a soft putt was played for you.', 'l'); } }
     else G.turnT = 0;
   }
-  function faceCup(x, z) { const H = HOLES[G.hole]; C.gyaw = Math.atan2(x - H.cup[0], z - H.cup[1]); C.mode = 'follow'; C.k = 3.2; }
+  function faceCup(x, z) { const H = HOLES[G.hole], t = aimPoint(H, x, z); C.gyaw = Math.atan2(x - t[0], z - t[1]); C.mode = 'follow'; C.k = 3.2; }
   function mpEnd(r, t1, t2) {
     if (G.vs !== 'mp') return;
     G.state = 'done'; G.tok++; const me = sum(G.me), op = sum(G.op);
@@ -918,7 +1100,7 @@
   /* ================= camera ================= */
   function camIntro() {
     const H = HOLES[G.hole], bb = H.bb;
-    C.gyaw = C.yaw = Math.atan2(H.tee[0] - H.cup[0], H.tee[1] - H.cup[1]);
+    const ap = aimPoint(H, H.tee[0], H.tee[1]); C.gyaw = C.yaw = Math.atan2(H.tee[0] - ap[0], H.tee[1] - ap[1]);
     C.mode = 'intro'; C.t = 0; C.k = 2.2;
     const od = Math.max(bb.rx * 1.6, bb.rz) * 1.55 + 3;
     Object.assign(C, { tx: bb.cx, ty: 0, tz: bb.cz, dist: od, pitch: 1.05, gp: .4, gd: 5.4 });
@@ -985,7 +1167,7 @@
     const k = e.key;
     if (/^Arrow/.test(k)) {
       e.preventDefault(); if (!canShoot()) return; const H = HOLES[G.hole];
-      if (!K.on) { K.on = true; K.a = Math.atan2(H.cup[1] - B.z, H.cup[0] - B.x); K.p = Math.min(1, Math.max(.15, Math.hypot(H.cup[0] - B.x, H.cup[1] - B.z) / 22)); }
+      if (!K.on) { const t = aimPoint(H, B.x, B.z); K.on = true; K.a = Math.atan2(t[1] - B.z, t[0] - B.x); K.p = Math.min(1, Math.max(.15, Math.hypot(t[0] - B.x, t[1] - B.z) / 22)); }
       if (k === 'ArrowLeft') K.a -= e.shiftKey ? .01 : .035; if (k === 'ArrowRight') K.a += e.shiftKey ? .01 : .035;
       if (k === 'ArrowUp') K.p = Math.min(1, K.p + .03); if (k === 'ArrowDown') K.p = Math.max(.02, K.p - .03);
       C.gyaw = Math.atan2(-Math.cos(K.a), -Math.sin(K.a)); C.mode = 'follow';
@@ -1016,6 +1198,8 @@
       B.x = B.dx + (H.cup[0] - B.dx) * k; B.z = B.dz + (H.cup[1] - B.dz) * k; by = H.h(H.cup[0], H.cup[1]) + BR - k * k * .3;
       if (B.t >= .38 && G.state === 'play' && R.hole === G.hole) { B.st = 'in'; holeDone(G.strokes); }
     } else if (B.st === 'in' || B.st === 'gone') by = H.h(H.cup[0], H.cup[1]) - .2;
+    else if (B.st === 'air') by = B.y;
+    else if (B.st === 'tube') by = H.h(B.x, B.z) + BR - Math.min(.5, B.t * 2.2);
     else if (B.st === 'sink') {
       B.t += dt; by -= Math.min(.3, B.t * .5);
       if (B.t > .9) {
@@ -1047,18 +1231,20 @@
     if (!rm) { const g = R.cloth.geometry, p0 = g.attributes.position, base = g.userData.base, tt = performance.now() / 1000; for (let k = 0; k < p0.count; k++) { const x = base[k * 3]; p0.setZ(k, Math.sin(x * 7 - tt * 5) * .06 * x + Math.sin(x * 13 - tt * 8) * .015 * x); } p0.needsUpdate = true; g.computeVertexNormals(); }
     // moving parts
     for (const { s, m } of R.sliders) { const mid = (s.x0 + s.x1) / 2, amp = (s.x1 - s.x0) / 2, x = mid + amp * Math.sin((t / s.T + s.ph) * Math.PI * 2); m.position.set(x, H.h(x, s.z) + .14, s.z); }
-    if (R.spin) R.spin.g.rotation.y = -R.spin.s.w * t;
+    for (const sp of R.spins) sp.g.rotation.y = -sp.s.w * t;
+    if (R.boostTex) R.boostTex.offset.x = rm ? 0 : -((performance.now() / 500) % 1);
     if (R.mill) R.mill.blades.rotation.z = MILLW * t;
     for (const b of R.bumpers) { b.t = Math.max(0, b.t - dt * 3); const k = 1 + b.t * .6; b.halo.scale.setScalar(b.r * 4 * k); b.tor.material.color.setHSL(.9 - b.t * .4, 1, .55 + b.t * .3); }
     if (R.wnorm) { R.wnorm.offset.x = (t * .02) % 1; R.wnorm.offset.y = (t * .013) % 1; }
     // the other player's ball
     turnTick(performance.now());
-    const showO = G.vs === 'mp' && G.state === 'play' && O.on && G.oh === G.hole && R.hole === G.hole && (G.ok > 0 || G.k > 0 || G.first === 'op');
+    const showO = G.vs === 'mp' && G.state === 'play' && O.on && G.om !== 4 && G.oh === G.hole && R.hole === G.hole && (G.ok > 0 || G.k > 0 || G.first === 'op');
     R.ghost.visible = R.ghostTag.visible = !!showO;
     if (showO) {
       const a = 1 - Math.exp(-dt * 14), px = O.x, pz = O.z;
       O.x += (O.tx - O.x) * a; O.z += (O.tz - O.z) * a;
       let y = H.h(O.x, O.z) + BR;
+      if (G.om === 5 && O.ty != null) { O.y = O.y == null ? O.ty : O.y + (O.ty - O.y) * a; y = O.y; } else O.y = null;
       if (G.om === 3) { const cd = Math.hypot(O.x - H.cup[0], O.z - H.cup[1]); y -= .32 * Math.max(0, 1 - cd / CUP); }
       if (G.om === 2) { O.t += dt; y -= Math.min(.3, O.t * .5); } else O.t = 0;
       const mv = Math.hypot(O.x - px, O.z - pz); if (mv > 1e-4) { R.v3.set((O.z - pz) / mv, 0, -(O.x - px) / mv); R.q.setFromAxisAngle(R.v3, mv / BR); R.ghost.quaternion.premultiply(R.q); }
@@ -1087,8 +1273,8 @@
     const d = D(); if (!d) return; const H = HOLES[G.hole], live = G.state === 'play';
     const opTot = sum(G.op), opThru = G.op.filter(v => v).length;
     const oppTxt = G.state === 'idle' ? '' : G.vs === 'bot' ? `${G.opp}: ${opThru ? opTot + ' thru ' + opThru : '–'}` : `${d.esc(G.opp)}: ${opThru ? opTot + ' thru ' + opThru : '–'}`;
-    const key = [G.state, G.hole, G.strokes, sum(G.me), oppTxt, G.done].join('|'); if (key === hudKey) return; hudKey = key; if (G.scPin || G.scAuto) card();
-    $('gfTop').innerHTML = G.state === 'idle' ? '<b>Mini Golf</b><span>5 holes · par ' + PARS + '</span>' : `<b>Hole ${G.hole + 1}/${HOLES.length}</b><span>${H.n} · Par ${H.par}</span>`;
+    const key = [G.state, G.hole, G.strokes, sum(G.me), oppTxt, G.done, COURSE].join('|'); if (key === hudKey) return; hudKey = key; if (G.scPin || G.scAuto) card();
+    $('gfTop').innerHTML = G.state === 'idle' ? '<b>Mini Golf</b><span>' + CNAME[COURSE] + ' · 5 holes · par ' + PARS + '</span>' : `<b>Hole ${G.hole + 1}/${HOLES.length}</b><span>${H.n} · Par ${H.par}</span>`;
     $('gfSt').innerHTML = G.state === 'idle' ? '<span>Place a bet and tee off</span>' : `<b>${live && !G.done ? 'Strokes ' + G.strokes : 'Total ' + sum(G.me)}</b><span>You ${sum(G.me) || 0}${G.me.length ? ' thru ' + G.me.filter(v => v).length : ''}${oppTxt ? ' · ' + oppTxt : ''}</span>`;
   }
   function hudTick() {
@@ -1159,7 +1345,11 @@
     if (play) { g.disabled = true; g.textContent = 'Round in progress'; }
     else { g.disabled = false; g.textContent = G.state === 'done' ? 'Play again' : 'Tee off'; }
   }
-  $('gfDiff').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; G.level = b.dataset.v; try { localStorage.setItem('dfc-golf-lv', G.level); } catch (_) { } ui(); });
+  $('gfDiff').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return; G.level = b.dataset.v; try { localStorage.setItem('dfc-golf-lv', G.level); } catch (_) { }
+    if (G.state !== 'play') { setCourse(G.level); G.me = []; G.op = []; G.hole = 0; if (G.state === 'done') G.state = 'idle'; $('gfBan').hidden = true; if (R.ok) { loadHole(0); C.mode = 'idle'; } hud(); card(); }
+    ui();
+  });
   $('gfQuit').addEventListener('click', forfeit);
   $('gfView').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
@@ -1204,6 +1394,7 @@
   // no browser right-click menu over the course; right-drag turns the camera instead
   $('gfs').addEventListener('contextmenu', e => e.preventDefault());
   try { const l = localStorage.getItem('dfc-golf-lv'); if (MULT[l]) G.level = l; } catch (_) { }
+  setCourse(G.level);
 
   function show(on) {
     R.on = on; applySize(on); if (!on) { const s = $('gfs'); if (s) s.classList.remove('gfull'); return; }
@@ -1214,6 +1405,6 @@
 
   window.GF = {
     show, go, ui, mpBegin, mpTick, mpEnd, mpAbort, get busy() { return G.state === 'play'; },
-    _G: G, _B: B, _R: R, _C: C, _H: HOLES, _O: O, _turn: () => canShoot(), _shoot: (a, p) => shoot(Math.cos(a), Math.sin(a), p), _hole: i => startHole(i)
+    _G: G, _B: B, _R: R, _C: C, get _H() { return HOLES; }, _O: O, _course: lv => { setCourse(lv); }, _turn: () => canShoot(), _shoot: (a, p) => shoot(Math.cos(a), Math.sin(a), p), _hole: i => startHole(i)
   };
 })();

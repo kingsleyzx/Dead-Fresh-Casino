@@ -798,6 +798,7 @@ kbd{font:700 13px Rubik,sans-serif;background:var(--p1);border:1px solid var(--l
 #gfs:fullscreen .ggrip,#gfs.gfull .ggrip{display:none}
 #gfs:fullscreen .gview,#gfs.gfull .gview{right:10px}
 #gfs.scon .gban{top:22%}
+#gfDiff button small{display:block;font-size:11px;font-weight:600;opacity:.75;margin-top:1px}
 #gfs .ghint{bottom:60px;max-width:calc(100% - 24px)}
 #gfs.scon .ghint{display:none}
 .gscov{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);width:min(580px,calc(100% - 20px));padding:10px 12px 8px;border-radius:18px;background:#fff8e6;color:#1d1636;border:3px solid #1d1636;box-shadow:0 6px 0 #1d1636,0 20px 40px rgba(0,0,0,.35);z-index:2;animation:gscin .28s cubic-bezier(.2,1.4,.4,1)}
@@ -1135,11 +1136,11 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 
       <div id="o-golf" hidden>
         <span class="lab">Opponent</span>
-        <div class="seg" id="gfDiff"><button data-v="easy">Easy 1.5×</button><button data-v="mid">Medium 2.2×</button><button data-v="hard">Hard 4×</button></div>
+        <div class="seg" id="gfDiff"><button data-v="easy">Easy 1.5×<small>Short course</small></button><button data-v="mid">Medium 2.2×<small>Classic course</small></button><button data-v="hard">Hard 4×<small>Long course</small></button></div>
         <span class="lab" style="margin-top:12px">Scorecard</span>
         <div class="gsc" id="gfCard"></div>
         <div class="cbtns"><button id="gfQuit" disabled>Forfeit round</button></div>
-        <p class="note" style="margin-top:10px">Five holes, fewest strokes wins. Beat the bot's total and your bet is multiplied; a tie gives it back. Drag back from the ball to aim (further back hits harder) and let go to putt. Water costs a stroke, and 8 strokes is the most a hole can cost. Against a friend you take turns on the same hole, watching each other's putts, and the lower total takes both bets. Drag the corner of the course to resize it, or go full screen.</p>
+        <p class="note" style="margin-top:10px">Five holes, fewest strokes wins. Each difficulty has its own course: Easy is short, Medium is the classic five, and Hard is long, with bends, ramps to jump, boost pads and a warp tube. Beat the bot's total and your bet is multiplied; a tie gives it back. Drag back from the ball to aim (further back hits harder) and let go to putt. Water costs a stroke, and 8 strokes is the most a hole can cost. Against a friend you take turns on the same hole, watching each other's putts, and the lower total takes both bets. Drag the corner of the course to resize it, or go full screen.</p>
       </div>
 
       <button class="go" id="go">Drop ball</button>
