@@ -22,6 +22,26 @@
   const CRATE_PCT = .01, CHARM_PCT = .05, WPN_PCT = .03, CRATE_MIN = 10000, WPN_MIN = 25000, DUPE_BACK = .5;
   const PCT = { skin: CRATE_PCT, charm: CHARM_PCT, weapon: WPN_PCT }, MIN = { skin: CRATE_MIN, charm: CRATE_MIN, weapon: WPN_MIN };
   const CNAME = { skin: 'Lucky Crate', charm: 'Charm Crate', weapon: 'Weapon Crate' };
+  /* ================= titles: earned in games, shown next to your name ================= */
+  const TT = [
+    { id: 'rocket', n: 'Rocket Man', c: '#ff7a1a', d: 'Cash out Crash at 50× or higher' },
+    { id: 'mines', n: 'Minesweeper', c: '#ff4d4d', d: 'Clear 10 tiles in one Mines round' },
+    { id: 'plinko', n: 'Plinko Prophet', c: '#a46bff', d: 'Land a Plinko ball in an edge slot' },
+    { id: 'road', n: 'Road Runner', c: '#ffd84d', d: 'Cross every lane in Chicken Dash on Hard or Daredevil' },
+    { id: 'shark', n: 'Pool Shark', c: '#3dffa2', d: 'Win 10 Pool matches against players', need: 10 },
+    { id: 'ice', n: 'Ice Cold', c: '#8fe3ff', d: 'Win 10 Table Hockey matches', need: 10 },
+    { id: 'gm', n: 'Grandmaster', c: '#ffd84d', d: 'Beat the Hard chess bot' },
+    { id: 'ace', n: 'Hole in One', c: '#c6f42d', d: 'Ace a hole in mini golf' },
+    { id: 'party', n: 'Party Animal', c: '#ff5ec4', d: 'Win 25 party games', need: 25 },
+    { id: 'chosen', n: 'The Chosen One', c: '#c6f42d', d: 'Pull a Secret skin' },
+    { id: 'void', n: 'Void Walker', c: '#a46bff', d: 'Get a Secret weapon' },
+    { id: 'goat', n: "History's Greatest Gambler", c: '#ffd84d', d: 'Make 100,000,000 chips profit across Crash, Plinko, Mines and Wheel' },
+    { id: 'loser', n: "History's Greatest Loser", c: '#ff3b3b', d: 'Lose 100,000,000 chips' }
+  ];
+  const TTID = Object.fromEntries(TT.map(t => [t.id, t]));
+  const TTI = {"rocket": "<path d=\"M12 2.5c3.2 2.1 5 6 5 9.8l-2.2 4.2H9.2L7 12.3C7 8.5 8.8 4.6 12 2.5z\" fill=\"currentColor\" fill-opacity=\".25\"/><circle cx=\"12\" cy=\"9.5\" r=\"2\"/><path d=\"M9.2 16.5 7 19.5M14.8 16.5l2.2 3M12 17v4.5\"/>", "mines": "<circle cx=\"10.5\" cy=\"14\" r=\"6.5\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"M15 9.5l2.5-2.5\"/><path d=\"M19 3.5v2M21.5 6h-2M20.3 4.2l-1.2 1.2\"/><circle cx=\"8.3\" cy=\"11.8\" r=\"1.4\" fill=\"currentColor\"/>", "plinko": "<circle cx=\"12\" cy=\"5\" r=\"1.6\" fill=\"currentColor\"/><circle cx=\"8\" cy=\"10\" r=\"1.6\" fill=\"currentColor\"/><circle cx=\"16\" cy=\"10\" r=\"1.6\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"15\" r=\"1.6\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"15\" r=\"1.6\" fill=\"currentColor\"/><circle cx=\"19.5\" cy=\"15\" r=\"1.6\" fill=\"currentColor\"/><path d=\"M3 20.5h18\"/>", "road": "<path d=\"M7 21 10 3M17 21 14 3\"/><path d=\"M12 5v2.5M12 11v2.5M12 17v2.5\"/>", "shark": "<path d=\"M3 17c4.5 0 7.5-3 9.5-12 1.6 6.4 4.4 10.3 8.5 12\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"M2 20.5c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5\"/>", "ice": "<path d=\"M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7\"/><path d=\"M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5\"/>", "gm": "<path d=\"M5 19h14l-1.5-9-3.5 4-2-6-2 6-3.5-4z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"M4 21.5h16\"/><circle cx=\"12\" cy=\"5\" r=\"1.3\" fill=\"currentColor\"/>", "ace": "<path d=\"M8 20V3l9 3.8L8 10.6\"/><ellipse cx=\"9.5\" cy=\"20.2\" rx=\"6\" ry=\"1.6\"/>", "party": "<path d=\"M3 21l5-13 8 8z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"M14 4.5v.01M19.5 9.5v.01M18 3l-1 2.5M21 6l-2.5 1M13 9c1.5-1 2.5-2.5 2.5-4.5\"/>", "chosen": "<path d=\"M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3.2\" fill=\"currentColor\"/>", "void": "<path d=\"M14.5 2 8 11.5h5L9.5 22 18 9.5h-5.2z\" fill=\"currentColor\" fill-opacity=\".3\"/>", "goat": "<path d=\"M3.5 18h17l-1-10-4.5 4.5L12 5l-3 7.5L4.5 8z\" fill=\"currentColor\" fill-opacity=\".35\"/><path d=\"M3.5 21h17\"/><circle cx=\"12\" cy=\"13.8\" r=\"1.3\" fill=\"currentColor\"/>", "loser": "<path d=\"M3 4.5 9 11l4-3.5 8 10\"/><path d=\"M21 12.5v5h-5\"/><path d=\"M3 21h18\"/>"};
+  const ttBadge = (id, big) => { const t = TTID[id]; return t ? `<span class="ttl tt-${id}${big ? ' big' : ''}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TTI[id]}</svg></i><b>${t.n}</b></span>` : ''; };
+
   /* charm strength by rarity: up = extra on winnings, cut = share of a loss handed back */
   const CHARM = [{ up: .10, cut: .05 }, { up: .25, cut: .08 }, { up: .45, cut: .12 }, { up: .70, cut: .16 }, { up: 1.00, cut: .20 }, { up: 1.50, cut: .25 }, { up: 2.50, cut: .35 }];
   const CHARM_PLAYS = 10;
@@ -178,6 +198,9 @@
     const op = v.opt && typeof v.opt === 'object' ? v.opt : {}; v.opt = {}; GPS.forEach(g => { if (v.gp[g.id] && op[g.id]) v.opt[g.id] = 1; });
     v.wp = Array.isArray(v.wp) ? WPN.map(w => w.id).filter(id => v.wp.includes(id)) : [];
     if (!v.wp.includes(v.we)) v.we = '';
+    v.tt = Array.isArray(v.tt) ? TT.map(t => t.id).filter(id => v.tt.includes(id)) : [];
+    if (!v.tt.includes(v.te)) v.te = '';
+    { const c = x => Math.max(0, Math.min(1e6, Math.floor(Number(x) || 0))), o = v.tc && typeof v.tc === 'object' ? v.tc : {}; v.tc = { shark: c(o.shark), ice: c(o.ice), party: c(o.party) }; }
     v.ps = Array.isArray(v.ps) ? PSTY.map(x => x.id).filter(id => v.ps.includes(id)) : [];
     // profile: bio, picture, style, showcase picks, hidden stats, last name change
     const pf = v.pf && typeof v.pf === 'object' ? v.pf : {};
@@ -783,6 +806,7 @@
   /* hands out one prize; returns what happened to it */
   function grant(win) {
     const d = D(), v = inv();
+    if (win.r === SECRET && (win.kind === 'skin' || win.kind === 'weapon')) setTimeout(() => title(win.kind === 'skin' ? 'chosen' : 'void'), 0);
     if (win.kind === 'skin') {
       const s = BYID[win.id];
       if (v.sk.includes(s.id)) { const back = dupeAmt(); d.S.bal += back; return { dup: back }; }
@@ -1043,6 +1067,7 @@
       ${potBox || charms ? `${potBox}${charms ? `<ul class="chlist">${charms}</ul>` : ''}` : '<p class="note">Nothing active. Drink a potion below, or open a Charm Crate.</p>'}
       <h2 class="shh">Potions</h2>${v.pot ? `<p class="note">Only one luck potion can be active at a time. Your ${POTS[v.pot.lv - 1].n} has ${v.pot.left} openings left.</p>` : ''}
       <div class="pots">${potCards}</div>
+      ${ttSection(v)}
       <h2 class="shh">Weapons <small>${v.wp.length} of ${WPN.length}</small></h2>
       ${wpLocker(d, v)}
       <h2 class="shh">Skins <small>${owned.length} of ${SK.length}</small></h2>
@@ -1050,11 +1075,37 @@
       <div class="ltabs"><button data-tab="all" aria-pressed="${tab === 'all'}">All owned <small>${owned.length}</small></button>${GAMES.map(g => `<button data-tab="${g}" aria-pressed="${g === tab}">${GNAME[g]} <small>${SK.filter(s => s.g === g && v.sk.includes(s.id)).length}/${SK.filter(s => s.g === g).length}</small></button>`).join('')}</div>
       <div class="locker">${classic}${list.map(card).join('') || (tab === 'all' ? '<p class="note">No skins yet. Open a Lucky Crate to get your first one.</p>' : '')}</div>`;
   }
+  function title(id) {
+    const t = TTID[id], d = D(); if (!t || !d) return; const v = inv(); if (v.tt.includes(id)) return;
+    v.tt = TT.map(x => x.id).filter(x => x === id || v.tt.includes(x)); if (!v.te) v.te = id; d.save(); refresh();
+    ttQ.push(id); setTimeout(ttNext, 700);
+  }
+  const ttQ = []; let ttBusy = false;
+  function ttNext() { // one unlock card at a time, never on top of a crate opening
+    if (ttBusy || !ttQ.length) return;
+    if (document.body.classList.contains('crlock') || (modal && !modal.hidden)) return setTimeout(ttNext, 1200);
+    const d = D(), t = TTID[ttQ.shift()]; ttBusy = true;
+    if (d.popCard) d.popCard('🏆 Title unlocked', t.n, `<li class="ttpop">${ttBadge(t.id, true)}</li><li>${t.d}</li>`, t.c, 4600);
+    [660, 880, 1320].forEach((f, i) => setTimeout(() => d.tone(f, .16, 'triangle', .05), i * 110));
+    setTimeout(() => { ttBusy = false; ttNext(); }, ttQ.length ? 4000 : 4800);
+  }
+  function tcount(k) { const t = TTID[k]; if (!t || !t.need) return; const v = inv(); if (v.tt.includes(k)) return; v.tc[k] = (v.tc[k] || 0) + 1; D().save(); if (v.tc[k] >= t.need) title(k); }
+  function ttStats() { const d = D(); if (!d) return; const S = d.S, g = S.g || {};
+    const prof = ['crash', 'plinko', 'mines', 'wheel'].reduce((a, k) => a + (g[k] ? (Number(g[k].won) || 0) - (Number(g[k].wag) || 0) : 0), 0);
+    if (prof >= 1e8) title('goat'); if ((Number(S.lost) || 0) >= 1e8) title('loser'); }
+  function ttCheck() { const v = inv(); if (v.sk.some(id => BYID[id] && BYID[id].r === SECRET)) title('chosen'); if (v.wp.some(id => WPID[id] && WPID[id].r === SECRET)) title('void'); ttStats(); }
+  function ttPay(b, m, g, w) { if (g === 'crash' && w > 0 && m >= 50) title('rocket'); ttStats(); }
+  function ttSection(v) {
+    const own = v.tt.length;
+    const cards = TT.map(t => { const has = v.tt.includes(t.id), on = v.te === t.id, n = t.need ? Math.min(t.need, v.tc[t.id] || 0) : 0;
+      return `<div class="ttc${has ? '' : ' lock'}${on ? ' eq' : ''}" style="--rc:${t.c}">${ttBadge(t.id)}<p>${t.d}</p>${!has && t.need ? `<div class="ttpr"><u style="width:${n / t.need * 100}%"></u></div><small class="ttn">${n} / ${t.need}</small>` : ''}${has ? `<button class="vsb ${on ? 'ok' : 'ghost'} sm" data-tteq="${on ? 'none' : t.id}">${on ? 'On your profile · Hide' : 'Show on profile'}</button>` : '<span class="lkd">🔒 Locked</span>'}</div>`; }).join('');
+    return `<h2 class="shh">Titles <small>${own} of ${TT.length}</small></h2><div class="ttgrid">${cards}</div>`;
+  }
   // admin tools: find a weapon by name, add weapons to the inventory
   function wpFind(q) { q = String(q || '').toLowerCase().replace(/[^a-z0-9]/g, ''); if (!q) return null; const n = w => w.n.toLowerCase().replace(/[^a-z0-9]/g, '');
     return WPN.find(w => w.id === q || n(w) === q) || WPN.find(w => n(w).includes(q) || w.id.includes(q)) || null; }
   function wpSpawn(ids) { const v = inv(), got = []; for (const id of ids) if (WPID[id] && !v.wp.includes(id)) { v.wp.push(id); got.push(id); }
-    if (got.length) { v.wp = WPN.map(w => w.id).filter(id => v.wp.includes(id)); if (!v.we) v.we = got[0]; D().save(); refresh(); } return got; }
+    if (got.length) { v.wp = WPN.map(w => w.id).filter(id => v.wp.includes(id)); if (!v.we) v.we = got[0]; D().save(); refresh(); ttCheck(); } return got; }
   function wpLocker(d, v) {
     const W = myWp();
     const cur = W ? `<div class="wpcur" style="--rc:${RAR[W.r].c};--wc:${W.c}">${wpSvg(W.id)}<div><small>Equipped</small><b>${W.n}</b><span>${W.d}</span><button class="vsb ghost sm" data-eq="wp-none">Put away</button>${d.ADMIN ? `<button class="vsb ghost sm" data-wpplay="${W.id}">▶ Play animation</button>` : ''}</div></div>`
@@ -1245,7 +1296,7 @@
   function pubProf() {
     const d = D(); if (!d) return null; const S = d.S, v = inv(), n = x => Math.round((Number(x) || 0) * 100) / 100, pf = v.pf;
     return { w: Math.floor(Number(S.wins) || 0), l: Math.floor(Number(S.losses) || 0), e: n(S.earned), lo: n(S.lost), bw: n(S.bigw), c: v.st.skin + v.st.charm + v.st.weapon, b: v.st.best, n: v.sk.length,
-      sk: (pf.sc.length ? pf.sc.map(id => BYID[id]) : rarest(v.sk, SHOW_MAX)).map(s => s.id), pick: pf.sc.length ? 1 : 0, bio: pf.bio, av: pf.av, st: pf.st, hide: pf.hide, wp: v.we || '', nw: v.wp.length };
+      sk: (pf.sc.length ? pf.sc.map(id => BYID[id]) : rarest(v.sk, SHOW_MAX)).map(s => s.id), pick: pf.sc.length ? 1 : 0, bio: pf.bio, av: pf.av, st: pf.st, hide: pf.hide, wp: v.we || '', nw: v.wp.length, tt: v.te || '' };
   }
   let profEdit = false, profPick = false;
   function avHTML(av, un) {
@@ -1262,7 +1313,7 @@
     else { const r = profOther, q = (r.pf && typeof r.pf === 'object') ? r.pf : {}; un = r.un || 'Player'; net = num(r.net); rounds = num(r.rounds); bestX = num(r.best); wag = null;
       p = { w: num(q.w), l: num(q.l), e: num(q.e), lo: num(q.lo), bw: num(q.bw), c: num(q.c), b: Number.isInteger(q.b) ? Math.max(-1, Math.min(RAR.length - 1, q.b)) : -1, n: num(q.n),
         sk: Array.isArray(q.sk) ? q.sk.filter(id => typeof id === 'string' && BYID[id]).slice(0, SHOW_MAX) : [], pick: !!q.pick, none: !r.pf,
-        bio: typeof q.bio === 'string' ? q.bio.slice(0, BIO_MAX) : '', av: okAv(q.av) ? q.av : '', st: PSID[q.st] ? q.st : '', hide: Array.isArray(q.hide) ? q.hide : [], wp: WPID[q.wp] ? q.wp : '', nw: num(q.nw) }; }
+        bio: typeof q.bio === 'string' ? q.bio.slice(0, BIO_MAX) : '', av: okAv(q.av) ? q.av : '', st: PSID[q.st] ? q.st : '', hide: Array.isArray(q.hide) ? q.hide : [], wp: WPID[q.wp] ? q.wp : '', nw: num(q.nw), tt: TTID[q.tt] ? q.tt : '' }; }
     const show = p.pick ? p.sk.map(id => BYID[id]) : rarest(p.sk, SHOW_MAX), rc = p.b >= 0 ? RAR[p.b].c : '#8fb3a2', games = p.w + p.l, wr = games ? Math.round(p.w / games * 100) : null;
     const sg = x => x > 0 ? '+' : x < 0 ? '−' : '';
     const lv = d.lvOf ? (me ? d.lvOf(d.S.xp) : { l: Math.max(1, Math.min(d.LV_MAX, Math.floor(num(profOther.lv)) || 1)) }) : null, lc = lv ? d.LVC[d.lvTier(lv.l)] : '';
@@ -1283,7 +1334,7 @@
         <div class="pcover"><i class="pfx"></i></div>
         <div class="pmain">
           <div class="pavw"><div class="pav">${avHTML(p.av, un)}</div>${lvB}</div>
-          <div class="pwho"><h1>@${d.esc(un)}</h1>${lvX}${p.bio ? `<p class="pbio">${d.esc(p.bio)}</p>` : me ? '<p class="pbio none">No bio yet. Hit Edit profile to write one.</p>' : ''}</div>
+          <div class="pwho"><div class="pnm"><h1>@${d.esc(un)}</h1>${p.tt ? ttBadge(p.tt, true) : ''}</div>${lvX}${p.bio ? `<p class="pbio">${d.esc(p.bio)}</p>` : me ? '<p class="pbio none">No bio yet. Hit Edit profile to write one.</p>' : ''}</div>
           <div class="pact">${me ? `<button class="vsb ${profEdit ? 'ok' : 'ghost'}" data-pfedit>${profEdit ? 'Done' : 'Edit profile'}</button>` : '<button class="vsb ghost" data-pfme>My profile</button>'}</div>
         </div>
         <div class="pchips"><span style="--rc:${rc}">Best pull <b>${p.b >= 0 ? RAR[p.b].n : 'None yet'}</b></span><span>Skins <b>${p.n}/${SK.length}</b></span><span>Crates <b>${p.c}</b></span>${p.wp ? `<span class="pwchip" style="--rc:${RAR[WPID[p.wp].r].c}">${wpSvg(p.wp)}<b>${WPID[p.wp].n}</b></span>` : ''}</div>`;
@@ -1368,9 +1419,10 @@
     if (!page) return;
     if (page === 'profile') { const t = e.target.closest('#profV [data-pfme],#profV [data-pfedit],#profV [data-pfpick],#profV [data-pfrar],#profV [data-pfsk],#profV [data-pfav],#profV [data-pst],#profV [data-pfun]'); if (t && !t.disabled) profClick(t); return; }
     const qm = e.target.closest('#storeV [data-qmax]'); if (qm) { qtyUI(qm.dataset.qmax, Infinity); return; }
-    const t = e.target.closest('[data-wpplay],[data-buy],[data-buypot],[data-open],[data-drink],[data-eq],[data-tab],[data-view],[data-buypass],[data-tgl],[data-buyst],[data-pst]'); if (!t) return;
+    const t = e.target.closest('[data-tteq],[data-wpplay],[data-buy],[data-buypot],[data-open],[data-drink],[data-eq],[data-tab],[data-view],[data-buypass],[data-tgl],[data-buyst],[data-pst]'); if (!t) return;
     const host = page === 'store' ? $('storeV') : $('invV'); if (!host || !host.contains(t)) return;
-    if (t.dataset.wpplay) { const d = D(); if (d && d.ADMIN) finisher(t.dataset.wpplay, d.UN || 'You', { mine: true }); }
+    if (t.dataset.tteq) { const v = inv(), id = t.dataset.tteq; v.te = id !== 'none' && v.tt.includes(id) ? id : ''; D().save(); refresh(); }
+    else if (t.dataset.wpplay) { const d = D(); if (d && d.ADMIN) finisher(t.dataset.wpplay, d.UN || 'You', { mine: true }); }
     else if (t.dataset.buy) buyCrate(t.dataset.buy, qty[t.dataset.buy]);
     else if (t.dataset.buypot) buyPot(Number(t.dataset.buypot));
     else if (t.dataset.open) openCrate(t.dataset.open, Number(t.dataset.n) || 1);
@@ -1386,5 +1438,5 @@
   function show(v) { page = v === 'store' || v === 'inventory' || v === 'profile' ? v : ''; if (!page) closeView(); if (!page && modal && !modal.hidden && !busy) closeModal(); refresh(); }
   function bal() { if (!busy) refresh(); else badge(); pill(); }
 
-  window.SHOP = { sk, charm, pill, show, bal, badge, unWait, unMark: () => { inv().pf.unAt = Date.now(); D().save(); refresh(); }, av: (av, un) => okAv(av) ? avHTML(av, un) : '', styleOf: st => PSID[st] ? st : '', gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, setProf, pubProf, _odds: odds, _inv: inv, _item: itemHTML, WPN, WPID, wpSvg, finisher, myWp: () => { const w = myWp(); return w ? w.id : ''; }, refillAmt, wpay, taxOf, refresh, wpFind, wpSpawn };
+  window.SHOP = { sk, charm, pill, show, bal, badge, unWait, unMark: () => { inv().pf.unAt = Date.now(); D().save(); refresh(); }, av: (av, un) => okAv(av) ? avHTML(av, un) : '', styleOf: st => PSID[st] ? st : '', gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, setProf, pubProf, _odds: odds, _inv: inv, _item: itemHTML, WPN, WPID, wpSvg, finisher, myWp: () => { const w = myWp(); return w ? w.id : ''; }, refillAmt, wpay, taxOf, refresh, wpFind, wpSpawn, title, tcount, ttCheck, ttPay, TT, ttBadge };
 })();

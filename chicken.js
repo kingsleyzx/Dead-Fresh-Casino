@@ -77,6 +77,7 @@
     G.state = 'end'; G.won = true; d.winSound();
     d.say(all ? `Made it all the way! ${fx(m)} for ${d.fmt(w)} chips` : `Cashed out at ${fx(m)} for ${d.fmt(w)} chips`, 'w');
     d.addRecent('chicken', fx(m), m >= 10 ? 'b' : 'w');
+    if (all && (G.lv === 'hard' || G.lv === 'dare')) window.SHOP&&SHOP.title&&SHOP.title('road');
     if (all) { G.fin = 1; G.hop = { from: G.pos, to: LV[G.lv].n, t: 0, dur: .5, safe: true, fin: true }; }
     const r = cv.getBoundingClientRect(), k = r.height / H;
     d.burst(r.left + (posX(G.pos) - G.cam) * k, r.top + GY * k, all ? 90 : 40, ['#c6f42d', '#ffd84d', '#3dffa2', '#ffffff'], 'spark', all ? 420 : 260);

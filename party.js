@@ -214,6 +214,7 @@
   function payout(m, txt) {
     if (!P.stake) return 0; const st = P.stake; P.stake = null;
     const d = D(), w = d.pay(st.b, m, st.g, !!st.pvp);
+    if (m > 1) window.SHOP&&SHOP.tcount&&SHOP.tcount('party');
     if (m > 1) d.winSound(); else if (m < 1) d.loseSound && d.loseSound();
     if (txt) note(txt(w, st.b), m > 1 ? 'w' : m < 1 ? 'l' : '');
     return w;
@@ -292,6 +293,7 @@
       if (m === 0 && D().voidTax) { const wm = (s.g.win || []).map(id => memOf(s, id)).find(x => x && x.w && window.SHOP && SHOP.taxOf(x.w) > 0); if (wm) D().voidTax(s.bet, wm.w, wm.n); }
       payout(m, w => m > 0 ? (m < s.mem.length ? `You tied for the win and take ${fmt(w)} chips.` : `You win the pot: ${fmt(w)} chips!`) : `No luck this time. The pot went to ${winNames(s)}.`);
       if (m > 0) confetti();
+      if (game === 'pool' && m > 1) window.SHOP&&SHOP.tcount&&SHOP.tcount('shark');
     }
   }
   function potFinish(H, g, score, low) {

@@ -985,7 +985,7 @@
     if (G.vs === 'bot') G.op[G.hole] = G.plan[G.hole];
     const t = picked ? 'Picked up' : term(s, H.par), good = !picked && s <= H.par;
     banner(t, picked ? `${MAXS} strokes is the most a hole can cost` : `${s} ${s === 1 ? 'stroke' : 'strokes'} · par ${H.par}`, good ? 'w' : '', s === 1 && !picked ? 'ace' : '');
-    if (s === 1 && !picked) { d.winSound(); const r = R.wrap.getBoundingClientRect(); d.burst(r.left + r.width / 2, r.top + r.height * .4, 90, ['#c6f42d', '#3dffa2', '#ffd84d', '#ffffff'], 'confetti', 420); }
+    if (s === 1 && !picked) { window.SHOP&&SHOP.title&&SHOP.title('ace'); d.winSound(); const r = R.wrap.getBoundingClientRect(); d.burst(r.left + r.width / 2, r.top + r.height * .4, 90, ['#c6f42d', '#3dffa2', '#ffd84d', '#ffffff'], 'confetti', 420); }
     else if (good) d.winSound(); else d.tone(300, .12, 'triangle', .04);
     if (R.ok) emit(H.cup[0], H.h(H.cup[0], H.cup[1]) + .05, H.cup[1], s <= H.par ? 70 : 24, [[.78, .96, .18], [.24, 1, .64], [1, .85, .3], [1, 1, 1]], 1.4, 3.2);
     G.scAuto = G.vs !== 'mp' && G.vs !== 'pt'; card(); hud();
