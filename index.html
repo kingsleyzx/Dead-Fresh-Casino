@@ -1838,7 +1838,7 @@ function balUI(dir){
 let arT=0;
 function autoRefill(){
   if(arT||!(S.bal<1)||open>0)return;
-  arT=setTimeout(()=>{arT=0;if(!(S.bal<1)||open>0)return;S.bal=START;save();balUI('up');say('Out of chips, so you were topped back up to 1,000.','w');ctoast('Auto refill: back to 1,000 chips','#ffd84d','🪙');},1400);
+  arT=setTimeout(()=>{arT=0;if(!(S.bal<1)||open>0)return;S.bal=START;save();balUI('up');say('Out of chips, so you were topped back up to 1,000.','w');ctoast('Auto refill: back to 1,000 chips','#ffd84d','🪙');},500);
 }
 function ctoast(t,col,ic){const el=$('ctoast');el.textContent=(ic||'🍀')+' '+t;el.style.setProperty('--rc',col||'#3dffa2');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');}
 function readBet(){
