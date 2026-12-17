@@ -1312,6 +1312,14 @@ table.gpt td:first-child{white-space:nowrap}
 .kv.gx3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .alt.gxcash{background:linear-gradient(180deg,#ffe680,#ffc62e);color:#2a1d00;border:3px solid var(--o);font:400 19px "Russo One",sans-serif;min-height:54px;box-shadow:0 4px 0 var(--o),0 0 22px rgba(255,216,77,.4)}
 .alt.gxcash:disabled{opacity:.5}
+.lrow .pfl{display:inline-flex;align-items:center;gap:10px;max-width:100%;text-align:left}
+.lrow .lnm{min-width:0;overflow-wrap:anywhere}
+.lav{flex:none;display:inline-grid;width:38px;height:38px;border-radius:50%;padding:2px;background:linear-gradient(135deg,#c6f42d,#3dffa2);box-shadow:0 0 0 2px #11221a}
+.lav>*{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;object-fit:cover;background:radial-gradient(circle at 35% 30%,#24503b,#0b1611 75%);font:italic 800 17px "Playfair Display",Georgia,serif;color:#f8f3e6;overflow:hidden}
+.lav .ave{font:400 21px/1 sans-serif;font-style:normal}
+.lrow:nth-child(1) .lav{background:linear-gradient(135deg,#fff3b0,#ffd84d 40%,#c8961e);box-shadow:0 0 0 2px #11221a,0 0 14px rgba(255,216,77,.6)}
+.lrow:nth-child(2) .lav{background:linear-gradient(135deg,#ffffff,#c9ced6 50%,#8d949d)}
+.lrow:nth-child(3) .lav{background:linear-gradient(135deg,#ffd0a8,#e08a4a 50%,#a4552a)}
 /* ===== casino FX: gradients, halftones, glow ===== */
 @property --cfx{syntax:'<angle>';initial-value:0deg;inherits:false}
 body:not(.shopmode){background:none}
@@ -2314,10 +2322,12 @@ function subBoard(){
 }
 $('lbRows').addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(!b)return;const r=boardRows.find(x=>x.uid===b.dataset.prof);if(!r)return;
   SHOP.setProf(r.uid===ME?null:{...r,un:nm(r.uid,r.un)});if(location.hash==='#profile')show('profile');else location.hash='#profile';});
+function lbAv(r){const pf=r.uid===ME&&window.SHOP&&SHOP.pubProf?SHOP.pubProf():r.pf,av=pf&&typeof pf.av==='string'?pf.av:'',n=nm(r.uid,r.un)||'?';
+  return `<span class="lav">${(av&&SHOP.av(av,n))||`<span>${esc((n.replace(/^@/,'')[0]||'?').toUpperCase())}</span>`}</span>`;}
 function renderBoard(rows){
   if(!rows.length){$('lbRows').innerHTML='<p class="note">Nobody is on the board yet. Place a bet to take the top spot.</p>';return;}
   const top=Math.max(1,...rows.map(r=>Math.abs(Number(r.net)||0)));
-  $('lbRows').innerHTML=rows.map((r,i)=>{const n=Number(r.net)||0;return `<div class="lrow${r.uid===ME?' me':''}"><span class="rk">${i+1}</span><span class="nm"><button type="button" class="pfl" data-prof="${esc(r.uid)}" title="View profile">${esc(nm(r.uid,r.un))}</button>${r.admin?'<em>admin</em>':''}</span><span class="bar"><i class="${n<0?'neg':''}" style="width:${Math.abs(n)/top*100}%"></i></span><b class="${n>0?'pos':n<0?'neg':''}">${n>0?'+':''}${esc(fmt(n))}</b><span class="sm">Best hit ${r.best?esc(fx(Number(r.best))):'–'} · ${esc(fmt(Number(r.rounds)||0))} bets</span></div>`;}).join('');
+  $('lbRows').innerHTML=rows.map((r,i)=>{const n=Number(r.net)||0;return `<div class="lrow${r.uid===ME?' me':''}"><span class="rk">${i+1}</span><span class="nm"><button type="button" class="pfl" data-prof="${esc(r.uid)}" title="View profile">${lbAv(r)}<span class="lnm">${esc(nm(r.uid,r.un))}</span></button>${r.admin?'<em>admin</em>':''}</span><span class="bar"><i class="${n<0?'neg':''}" style="width:${Math.abs(n)/top*100}%"></i></span><b class="${n>0?'pos':n<0?'neg':''}">${n>0?'+':''}${esc(fmt(n))}</b><span class="sm">Best hit ${r.best?esc(fx(Number(r.best))):'–'} · ${esc(fmt(Number(r.rounds)||0))} bets</span></div>`;}).join('');
 }
 let chatUnsub=null,chatGame=null;
 function subChat(g){
