@@ -989,13 +989,21 @@
   function closeView() { if (!viewer) return; viewer.hidden = true; if (!modal || modal.hidden) document.body.classList.remove('crlock'); if (viewBack && viewBack.isConnected) viewBack.focus(); }
 
   /* ================= pages ================= */
-  let page = '', tab = 'all', stab = 'crates';
+  let page = '', tab = 'all', stab = 'crates', itab = 'crates';
+  try { const x = localStorage.getItem('dfc-itab'); if (['crates', 'boosts', 'weapons', 'skins', 'titles'].includes(x)) itab = x; } catch (e) {}
   try { const x = localStorage.getItem('dfc-stab'); if (['crates', 'potions', 'passes', 'styles'].includes(x)) stab = x; } catch (e) {}
   const STABS = [
     ['crates', 'Crates', '<path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5z"/><path d="M3 8.5 12 13l9-4.5M12 13v7"/>'],
     ['potions', 'Potions', '<path d="M9.5 3h5M10 3v5.2L5.6 16.4A3 3 0 0 0 8.2 21h7.6a3 3 0 0 0 2.6-4.6L14 8.2V3"/><path d="M7.5 14h9"/>'],
     ['passes', 'Game passes', '<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M15 6v12" stroke-dasharray="2 2"/><path d="M7 10.5h4M7 13.5h3"/>'],
     ['styles', 'Profile styles', '<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/><path d="M18.5 3.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7L16 6l1.7-.8z"/>']
+  ];
+  const ITABS = [
+    ['crates', 'Crates', '<path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5z"/><path d="M3 8.5 12 13l9-4.5M12 13v7"/>'],
+    ['boosts', 'Potions & boosts', '<path d="M9.5 3h5M10 3v5.2L5.6 16.4A3 3 0 0 0 8.2 21h7.6a3 3 0 0 0 2.6-4.6L14 8.2V3"/><path d="M7.5 14h9"/>'],
+    ['weapons', 'Weapons', '<path d="M14.5 4.5 20 3l-1.5 5.5-9 9-3-3z"/><path d="m6.5 14.5-2 2 3 3 2-2M4.5 16.5 3 21l4.5-1.5"/>'],
+    ['skins', 'Skins', '<path d="M8 3.5 4 6l1.6 4 1.9-.8V20.5h9V9.2l1.9.8L20 6l-4-2.5c-.6 1.5-2 2.5-4 2.5S8.6 5 8 3.5z"/>'],
+    ['titles', 'Titles', '<path d="M7 4h10v4.5a5 5 0 0 1-10 0z"/><path d="M12 13.5V17M8.5 20.5h7l-.7-3.5H9.2z"/>']
   ];
   const CRATE_SVG = (a, b, c) => `<svg viewBox="0 0 160 120" aria-hidden="true"><ellipse cx="80" cy="110" rx="56" ry="7" fill="#000" opacity=".35"/><g stroke="#101b16" stroke-width="3" stroke-linejoin="round"><path d="M28 50h104v52a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6z" fill="${a}"/><path d="M22 34a8 8 0 0 1 8-8h100a8 8 0 0 1 8 8v18H22z" fill="${b}"/><path d="M28 64h104M28 84h104" stroke-width="2" opacity=".5"/><path d="M48 26v82M112 26v82" stroke="${c}" stroke-width="7"/><path d="M48 26v82M112 26v82" stroke-width="2" fill="none"/><rect x="68" y="44" width="24" height="26" rx="5" fill="${c}"/></g><circle cx="80" cy="57" r="4" fill="#101b16"/><path d="M80 57v7" stroke="#101b16" stroke-width="3"/><path d="M34 31h40" stroke="#fff" stroke-width="3" opacity=".35" stroke-linecap="round"/></svg>`;
   const LUCKY = () => CRATE_SVG('#2f7a52', '#3a9c6a', '#ffd84d'), CHARMC = () => CRATE_SVG('#4b2a8c', '#6a3fc0', '#3dffa2');
@@ -1067,25 +1075,27 @@
     return `
       <div class="shtop">
         <div><h1><em class="neon-t">Inventory</em></h1><p>Your crates, potions, boosts and skins. Open crates here, drink potions, and pick the look for every table.</p></div>
-        <div class="shstat"><span><small>Skins</small><b>${owned.length}/${SK.length}</b></span><span><small>Crates opened</small><b>${v.st.skin + v.st.charm + v.st.weapon}</b></span><span><small>Best pull</small><b style="color:${v.st.best >= 0 ? RAR[v.st.best].c : 'inherit'}">${v.st.best >= 0 ? RAR[v.st.best].n : '–'}</b></span><a class="invlink" href="#store"><small>Casino Shop</small><b>Buy more →</b></a></div>
+        <div class="shstat"><span><small>Skins</small><b>${owned.length}/${SK.length}</b></span><span><small>Crates opened</small><b>${v.st.skin + v.st.charm + v.st.weapon}</b></span><span><small>Best pull</small><b style="color:${v.st.best >= 0 ? RAR[v.st.best].c : 'inherit'}">${v.st.best >= 0 ? RAR[v.st.best].n : '–'}</b></span></div>
       </div>
       <p class="msg shmsg ${noteK}" aria-live="polite">${noteTxt}</p>
-      <h2 class="shh">Crates</h2>
+      <div class="shtabs itabs" role="tablist" aria-label="Inventory sections">${ITABS.map(([k, n, ic]) => `<button role="tab" data-itab="${k}" aria-selected="${itab === k}" class="${itab === k ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${n}${itCount(k, v, owned)}</button>`).join('')}</div>
+      ${itab !== 'crates' ? '' : `<h2 class="shh">Crates</h2>
       <div class="icrates">${crateCard('skin', LUCKY(), 'Lucky Crate')}${crateCard('weapon', WEAPC(), 'Weapon Crate')}${crateCard('charm', CHARMC(), 'Charm Crate')}</div>
       <div class="autorow">${v.gp.skip ? `<span><b>Auto Skip</b> game pass · crates open instantly</span>${passSwitch('skip', v.opt.skip)}` : `<span><b>Auto Skip</b> · skip the reel every time. Get the game pass in the shop.</span><a class="vsb ghost" href="#store">Game passes →</a>`}</div>
-      <p class="note" style="margin-top:8px">Odds right now: </p><ul class="odds">${oddsRow(L)}</ul>
-      <h2 class="shh">Active boosts</h2>
+      <p class="note" style="margin-top:8px">Odds right now: </p><ul class="odds">${oddsRow(L)}</ul>`}
+      ${itab !== 'boosts' ? '' : `<h2 class="shh">Active boosts</h2>
       ${potBox || charms ? `${potBox}${charms ? `<ul class="chlist">${charms}</ul>` : ''}` : '<p class="note">Nothing active. Drink a potion below, or open a Charm Crate.</p>'}
       <h2 class="shh">Potions</h2>${v.pot ? `<p class="note">Only one luck potion can be active at a time. Your ${POTS[v.pot.lv - 1].n} has ${v.pot.left} openings left.</p>` : ''}
-      <div class="pots">${potCards}</div>
-      ${ttSection(v)}
-      <h2 class="shh">Weapons <small>${v.wp.length} of ${WPN.length}</small></h2>
-      ${wpLocker(d, v)}
-      <h2 class="shh">Skins <small>${owned.length} of ${SK.length}</small></h2>
+      <div class="pots">${potCards}</div>`}
+      ${itab !== 'titles' ? '' : ttSection(v)}
+      ${itab !== 'weapons' ? '' : `<h2 class="shh">Weapons <small>${v.wp.length} of ${WPN.length}</small></h2>
+      ${wpLocker(d, v)}`}
+      ${itab !== 'skins' ? '' : `<h2 class="shh">Skins <small>${owned.length} of ${SK.length}</small></h2>
       <ul class="odds rcount">${byR}</ul>
       <div class="ltabs"><button data-tab="all" aria-pressed="${tab === 'all'}">All owned <small>${owned.length}</small></button>${GAMES.map(g => `<button data-tab="${g}" aria-pressed="${g === tab}">${GNAME[g]} <small>${SK.filter(s => s.g === g && v.sk.includes(s.id)).length}/${SK.filter(s => s.g === g).length}</small></button>`).join('')}</div>
-      <div class="locker">${classic}${list.map(card).join('') || (tab === 'all' ? '<p class="note">No skins yet. Open a Lucky Crate to get your first one.</p>' : '')}</div>`;
+      <div class="locker">${classic}${list.map(card).join('') || (tab === 'all' ? '<p class="note">No skins yet. Open a Lucky Crate to get your first one.</p>' : '')}</div>`}`;
   }
+  function itCount(k, v, owned) { const n = k === 'crates' ? v.cr.skin + v.cr.charm + v.cr.weapon : k === 'boosts' ? POTS.reduce((a, P) => a + (v.pt[P.lv] || 0), 0) : 0; return n ? `<small class="itn">${n}</small>` : ''; }
   function title(id) {
     const t = TTID[id], d = D(); if (!t || !d) return; const v = inv(); if (v.tt.includes(id)) return;
     v.tt = TT.map(x => x.id).filter(x => x === id || v.tt.includes(x)); if (!v.te) v.te = id; d.save(); refresh();
@@ -1109,7 +1119,7 @@
   function ttSection(v) {
     const own = v.tt.length;
     const cards = TT.map(t => { const has = v.tt.includes(t.id), on = v.te === t.id, n = t.need ? Math.min(t.need, v.tc[t.id] || 0) : 0;
-      return `<div class="ttc${has ? '' : ' lock'}${on ? ' eq' : ''}" style="--rc:${t.c}">${ttBadge(t.id)}<p>${t.d}</p>${!has && t.need ? `<div class="ttpr"><u style="width:${n / t.need * 100}%"></u></div><small class="ttn">${n} / ${t.need}</small>` : ''}${has ? `<button class="vsb ${on ? 'ok' : 'ghost'} sm" data-tteq="${on ? 'none' : t.id}">${on ? 'On your profile · Hide' : 'Show on profile'}</button>` : '<span class="lkd">🔒 Locked</span>'}</div>`; }).join('');
+      return `<div class="ttc${has ? '' : ' lock'}${on ? ' eq' : ''}" style="--rc:${t.c}"><span class="ttw">${ttBadge(t.id)}${has ? '' : '<span class="ttlk" aria-label="Locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>'}</span><p>${t.d}</p>${!has && t.need ? `<div class="ttpr"><u style="width:${n / t.need * 100}%"></u></div><small class="ttn">${n} / ${t.need}</small>` : ''}${has ? `<button class="vsb ${on ? 'ok' : 'ghost'} sm" data-tteq="${on ? 'none' : t.id}">${on ? 'On your profile · Hide' : 'Show on profile'}</button>` : '<span class="lkd">Locked</span>'}</div>`; }).join('');
     return `<h2 class="shh">Titles <small>${own} of ${TT.length}</small></h2><div class="ttgrid">${cards}</div>`;
   }
   // admin tools: find a weapon by name, add weapons to the inventory
@@ -1430,8 +1440,9 @@
     if (!page) return;
     if (page === 'profile') { const t = e.target.closest('#profV [data-pfme],#profV [data-pfedit],#profV [data-pfpick],#profV [data-pfrar],#profV [data-pfsk],#profV [data-pfav],#profV [data-pst],#profV [data-pfun]'); if (t && !t.disabled) profClick(t); return; }
     const qm = e.target.closest('#storeV [data-qmax]'); if (qm) { qtyUI(qm.dataset.qmax, Infinity); return; }
-    const t = e.target.closest('[data-stab],[data-tteq],[data-wpplay],[data-buy],[data-buypot],[data-open],[data-drink],[data-eq],[data-tab],[data-view],[data-buypass],[data-tgl],[data-buyst],[data-pst]'); if (!t) return;
+    const t = e.target.closest('[data-itab],[data-stab],[data-tteq],[data-wpplay],[data-buy],[data-buypot],[data-open],[data-drink],[data-eq],[data-tab],[data-view],[data-buypass],[data-tgl],[data-buyst],[data-pst]'); if (!t) return;
     const host = page === 'store' ? $('storeV') : $('invV'); if (!host || !host.contains(t)) return;
+    if (t.dataset.itab) { itab = t.dataset.itab; try { localStorage.setItem('dfc-itab', itab); } catch (er) {} refresh(); return; }
     if (t.dataset.stab) { stab = t.dataset.stab; try { localStorage.setItem('dfc-stab', stab); } catch (er) {} refresh(); }
     else if (t.dataset.tteq) { const v = inv(), id = t.dataset.tteq; v.te = id !== 'none' && v.tt.includes(id) ? id : ''; D().save(); refresh(); }
     else if (t.dataset.wpplay) { const d = D(); if (d && d.ADMIN) finisher(t.dataset.wpplay, d.UN || 'You', { mine: true }); }
