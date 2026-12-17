@@ -1828,16 +1828,23 @@ let dirty=false,synced=false,writing=false;
 function balUI(dir){
   const b=$('balBox');b.classList.remove('up','down');if(dir){b.classList.add(dir);setTimeout(()=>b.classList.remove(dir),600);}
   $('refill').hidden=!(S.bal<START);$('refill').classList.toggle('wait',open>0);
+  autoRefill();
   const net=S.won-S.wag;$('sNet').textContent=(net>0?'+':'')+fmt(net);$('sNet').className='num '+(net>0?'pos':net<0?'neg':'');
   $('sWag').textContent=fmt(S.wag);$('sRounds').textContent=S.rounds.toLocaleString();$('sBest').textContent=S.best?fx(S.best):'–';
   if(view==='games')statsUI();
   SHOP.bal();
 }
-function ctoast(t,col){const el=$('ctoast');el.textContent='🍀 '+t;el.style.setProperty('--rc',col||'#3dffa2');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');}
+/* out of chips with nothing left in play: top back up to 1,000 on its own */
+let arT=0;
+function autoRefill(){
+  if(arT||!(S.bal<1)||open>0)return;
+  arT=setTimeout(()=>{arT=0;if(!(S.bal<1)||open>0)return;S.bal=START;save();balUI('up');say('Out of chips, so you were topped back up to 1,000.','w');ctoast('Auto refill: back to 1,000 chips','#ffd84d','🪙');},1400);
+}
+function ctoast(t,col,ic){const el=$('ctoast');el.textContent=(ic||'🍀')+' '+t;el.style.setProperty('--rc',col||'#3dffa2');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');}
 function readBet(){
   const v=Math.floor(Number($('bet').value));
   if(!(v>=1)){say('Enter a bet of at least 1 chip.','l');return 0;}
-  if(v>S.bal){say(S.bal<1?'Out of chips. Tap Refill to top up.':'Not enough chips for that bet.','l');return 0;}
+  if(v>S.bal){say(S.bal<1?'Out of chips. Topping you back up…':'Not enough chips for that bet.','l');return 0;}
   return v;
 }
 function take(b,g){g=g||view;S.bal-=b;S.wag+=b;S.rounds++;open++;openG[g]=(openG[g]||0)+1;S.g=S.g||{};if(GN[g]){const o=S.g[g]||(S.g[g]={bets:0,wag:0,won:0});o.bets++;o.wag+=b;}save();balUI('down');}
