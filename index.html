@@ -3259,16 +3259,16 @@ const ANN_PATH='grants/00000000-0000-0000-0000-000000a11ce0';let ANN=null,annSee
 const ago=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago';};
 function annUI(){const box=$('annc'),has=ANN&&ANN.t;box.hidden=!(has||ADMIN);$('anf').hidden=!ADMIN;
   const tx=$('antx');tx.textContent=has?ANN.t:'No announcement right now. Post one and every player sees it here.';tx.classList.toggle('none',!has);
-  $('anmeta').textContent=has?`@${okUN(ANN.by)?ANN.by:'admin'} · ${ago(ANN.ts||Date.now())}`:'';$('anclr').hidden=!has;}
+  $('anmeta').textContent=has?ago(ANN.ts||Date.now()):'';$('anclr').hidden=!has;}
 function subAnn(){if(!DB)return;try{DB.doc(ANN_PATH).onSnapshot(snap=>{const d=snap.exists?snap.data():null;
-  ANN=d&&typeof d.t==='string'&&d.t.trim()?{t:d.t.slice(0,240),by:d.by,ts:Number(d.ts)||0}:null;
+  ANN=d&&typeof d.t==='string'&&d.t.trim()?{t:d.t.slice(0,240),ts:Number(d.ts)||0}:null;
   const k=ANN?ANN.ts:0;if(annSeen!==null&&ANN&&k>annSeen){$('annc').classList.remove('fresh');void $('annc').offsetWidth;$('annc').classList.add('fresh');if(casinoOpen)ctoast('Announcement: '+ANN.t.slice(0,80),'#ffd84d','📣');}
   annSeen=k;annUI();},()=>{});}catch(e){}}
 setInterval(()=>{if(ANN)annUI();},60000);
 async function postAnn(t){
   if(!ADMIN)return false;if(!DB){log('Not connected to the server.','er');return false;}
   t=String(t||'').trim().slice(0,240);
-  try{await DB.doc(ANN_PATH).set(t?{t,by:UN||'admin',ts:Date.now()}:{t:'',by:UN||'admin',ts:Date.now()});
+  try{await DB.doc(ANN_PATH).set({t,ts:Date.now()});
     log(t?'Announced to every player: '+t:'Announcement cleared.','ok');return true;}
   catch(e){log('Could not post that: '+(e&&e.message||'unknown error'),'er');return false;}}
 $('anf').addEventListener('submit',async e=>{e.preventDefault();const v=$('ani').value.trim();if(!v)return;if(await postAnn(v))$('ani').value='';else{toggleAdm(true);}});
