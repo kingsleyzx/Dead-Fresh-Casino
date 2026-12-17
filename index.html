@@ -1320,6 +1320,8 @@ table.gpt td:first-child{white-space:nowrap}
 .lrow:nth-child(1) .lav{background:linear-gradient(135deg,#fff3b0,#ffd84d 40%,#c8961e);box-shadow:0 0 0 2px #11221a,0 0 14px rgba(255,216,77,.6)}
 .lrow:nth-child(2) .lav{background:linear-gradient(135deg,#ffffff,#c9ced6 50%,#8d949d)}
 .lrow:nth-child(3) .lav{background:linear-gradient(135deg,#ffd0a8,#e08a4a 50%,#a4552a)}
+.fav{position:relative;flex:none;display:inline-grid}
+.fav .dot{position:absolute;right:-2px;bottom:-1px;width:13px!important;height:13px!important;border:2.5px solid #11221a!important}
 /* ===== casino FX: gradients, halftones, glow ===== */
 @property --cfx{syntax:'<angle>';initial-value:0deg;inherits:false}
 body:not(.shopmode){background:none}
@@ -2926,7 +2928,7 @@ $('clubV').addEventListener('click',e=>{if(!e.target.closest('[data-invite]'))re
 $('storyGo').addEventListener('click',()=>$('about').scrollIntoView({behavior:'smooth'}));
 
 /* ================= friends ================= */
-const FR={mine:[],added:[],names:new Map(),ok:false,html:''};const frIgnored=new Set();
+const FR={mine:[],added:[],names:new Map(),av:new Map(),avT:0,ok:false,html:''};const frIgnored=new Set();
 function isFr(id){return !!id&&FR.mine.includes(id)&&FR.added.includes(id);}
 function frName(id){const u=FR.names.get(id);return okUN(u)?u:'Player';}
 function frPeer(id){return R?R.peers().find(p=>p.by===id&&!p.isMe)||null:null;}
@@ -2936,9 +2938,15 @@ async function frLoad(){
   try{const [mine,added]=await Promise.all([LC.friendList(),LC.addedMe()]);FR.mine=mine;FR.added=added;
     const ids=[...new Set([...mine,...added])].filter(i=>!FR.names.has(i));
     if(ids.length)for(const p of await LC.playersByIds(ids))FR.names.set(p.uid,p.un);
-    FR.ok=true;frUI();vsUI();}
+    FR.ok=true;frUI();vsUI();frAvLoad();}
   catch(e){$('fRows').innerHTML='<p class="note">Could not load friends. Refresh to try again.</p>';}
 }
+// friends' profile pictures come from their public leaderboard rows
+async function frAvLoad(){const all=[...new Set([...FR.mine,...FR.added])];if(!DB||!all.length)return;
+  const stale=Date.now()-FR.avT>120000,need=stale?all:all.filter(i=>!FR.av.has(i));if(!need.length)return;if(stale)FR.avT=Date.now();
+  await Promise.all(need.map(async id=>{try{const q=await DB.doc('board/'+id).get();const d=q&&q.exists?q.data():null;FR.av.set(id,d&&d.pf&&typeof d.pf.av==='string'?d.pf.av:'');}catch(e){if(!FR.av.has(id))FR.av.set(id,'');}}));
+  FR.html='';frUI();}
+function frAv(id,on){return `<span class="fav">${lbAv({uid:id,un:frName(id),pf:{av:FR.av.get(id)||''}})}<span class="dot${on?' on':''}"></span></span>`;}
 function frUI(){
   const box=$('fRows');if(!box)return;let h;
   if(!window.LC||!DB)h='<p class="note">Friends need a connection to the server.</p>';
@@ -2947,12 +2955,12 @@ function frUI(){
     const inc=FR.added.filter(i=>!FR.mine.includes(i)&&!frIgnored.has(i)),pend=FR.mine.filter(i=>!FR.added.includes(i));
     const mut=FR.mine.filter(i=>FR.added.includes(i)).map(id=>({id,p:frPeer(id)})).sort((a,b)=>(!!b.p-!!a.p)||frName(a.id).localeCompare(frName(b.id)));
     h='';
-    if(inc.length)h+='<div class="fsec">Friend requests</div>'+inc.map(id=>`<div class="frow"><span class="dot"></span><span class="fi"><b>${esc(frName(id))}</b><small>wants to be friends</small></span><span class="fa"><button class="vsb ok sm" data-fa="acc" data-id="${esc(id)}">Accept</button><button class="vsb ghost sm" data-fa="ign" data-id="${esc(id)}">Ignore</button></span></div>`).join('');
+    if(inc.length)h+='<div class="fsec">Friend requests</div>'+inc.map(id=>`<div class="frow">${frAv(id)}<span class="fi"><b>${esc(frName(id))}</b><small>wants to be friends</small></span><span class="fa"><button class="vsb ok sm" data-fa="acc" data-id="${esc(id)}">Accept</button><button class="vsb ghost sm" data-fa="ign" data-id="${esc(id)}">Ignore</button></span></div>`).join('');
     if(mut.length)h+=`<div class="fsec">Friends · ${mut.filter(f=>f.p).length} online</div>`+mut.map(({id,p})=>{const pr=p&&p.presence||{},busy=!!pr.busy;
       const where=!p?'Offline':busy?'In a match':Object.prototype.hasOwnProperty.call(GN,pr.g)?'Playing '+GN[pr.g]:'Online';
       const ch=p&&!busy&&!MP.on&&!myInv?`<button class="vsb sm" data-fa="ch" data-g="hockey" data-id="${esc(id)}">Hockey</button><button class="vsb sm" data-fa="ch" data-g="pool" data-id="${esc(id)}">Pool</button><button class="vsb sm" data-fa="ch" data-g="chess" data-id="${esc(id)}">Chess</button><button class="vsb sm" data-fa="ch" data-g="golf" data-id="${esc(id)}">Golf</button>`:'';
-      return `<div class="frow"><span class="dot${p?' on':''}"></span><span class="fi"><b>${esc(frName(id))}</b><small>${esc(where)}</small></span><span class="fa">${ch}<button class="fx" data-fa="rm" data-id="${esc(id)}" title="Remove friend" aria-label="Remove ${esc(frName(id))}">✕</button></span></div>`;}).join('');
-    if(pend.length)h+='<div class="fsec">Waiting for them to add you back</div>'+pend.map(id=>`<div class="frow"><span class="dot"></span><span class="fi"><b>${esc(frName(id))}</b><small>request sent</small></span><span class="fa"><button class="fx" data-fa="rm" data-id="${esc(id)}" title="Cancel request" aria-label="Cancel request to ${esc(frName(id))}">✕</button></span></div>`).join('');
+      return `<div class="frow">${frAv(id,!!p)}<span class="fi"><b>${esc(frName(id))}</b><small>${esc(where)}</small></span><span class="fa">${ch}<button class="fx" data-fa="rm" data-id="${esc(id)}" title="Remove friend" aria-label="Remove ${esc(frName(id))}">✕</button></span></div>`;}).join('');
+    if(pend.length)h+='<div class="fsec">Waiting for them to add you back</div>'+pend.map(id=>`<div class="frow">${frAv(id)}<span class="fi"><b>${esc(frName(id))}</b><small>request sent</small></span><span class="fa"><button class="fx" data-fa="rm" data-id="${esc(id)}" title="Cancel request" aria-label="Cancel request to ${esc(frName(id))}">✕</button></span></div>`).join('');
     if(!h)h='<p class="note">No friends yet. Add someone by their username, or share the link and get them to join.</p>';
   }
   if(h!==FR.html){FR.html=h;box.innerHTML=h;}
