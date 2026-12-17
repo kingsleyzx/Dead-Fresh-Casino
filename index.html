@@ -2624,7 +2624,7 @@ function renderBoard(rows){
   rows=rows.filter(r=>!BANNED.has(r.uid)).slice(0,10);
   if(!rows.length){$('lbRows').innerHTML='<p class="note">Nobody is on the board yet. Place a bet to take the top spot.</p>';return;}
   const top=Math.max(1,...rows.map(r=>Math.abs(Number(r.net)||0)));
-  $('lbRows').innerHTML=rows.map((r,i)=>{const n=Number(r.net)||0;return `<div class="lrow${r.uid===ME?' me':''}"><span class="rk">${i+1}</span><span class="nm"><button type="button" class="pfl" data-prof="${esc(r.uid)}" title="View profile">${lbAv(r)}<span class="lnm">${esc(nm(r.uid,r.un))}</span></button>${r.admin?'<em>admin</em>':''}</span><span class="bar"><i class="${n<0?'neg':''}" style="width:${Math.abs(n)/top*100}%"></i></span><b class="${n>0?'pos':n<0?'neg':''}">${n>0?'+':''}${esc(fmt(n))}</b><span class="sm">Best hit ${r.best?esc(fx(Number(r.best))):'–'} · ${esc(fmt(Number(r.rounds)||0))} bets</span></div>`;}).join('');
+  $('lbRows').innerHTML=rows.map((r,i)=>{const n=Number(r.net)||0;return `<div class="lrow${r.uid===ME?' me':''}"><span class="rk">${i+1}</span><span class="nm"><button type="button" class="pfl" data-prof="${esc(r.uid)}" title="View profile">${lbAv(r)}<span class="lnm">${esc(nm(r.uid,r.un))}</span></button></span><span class="bar"><i class="${n<0?'neg':''}" style="width:${Math.abs(n)/top*100}%"></i></span><b class="${n>0?'pos':n<0?'neg':''}">${n>0?'+':''}${esc(fmt(n))}</b><span class="sm">Best hit ${r.best?esc(fx(Number(r.best))):'–'} · ${esc(fmt(Number(r.rounds)||0))} bets</span></div>`;}).join('');
 }
 let chatUnsub=null,chatGame=null;
 function subChat(g){
