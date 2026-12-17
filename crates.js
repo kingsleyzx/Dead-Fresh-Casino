@@ -624,10 +624,9 @@
       bets: ['Bets placed', rounds.toLocaleString(), '', wag !== null ? `${d.fmt(wag)} chips bet` : ''], c: ['Crates opened', d.fmt(p.c).replace(/\.00$/, ''), '']
     };
     const vis = k => !p.hide.includes(k), big = ['net', 'wr', 'bw', 'bx'].filter(vis), small = ['w', 'l', 'e', 'lo', 'bets', 'c'].filter(vis);
-    const sty = p.st ? PSID[p.st] : null;
     const head = `
       <div class="prcard ps-${p.st || 'def'}" style="--rc:${rc}">
-        <div class="pcover">${sty ? `<em class="pstag">${sty.n}</em>` : ''}</div>
+        <div class="pcover"><i class="pfx"></i></div>
         <div class="pmain">
           <div class="pav">${avHTML(p.av, un)}</div>
           <div class="pwho"><h1>@${d.esc(un)}</h1>${p.bio ? `<p class="pbio">${d.esc(p.bio)}</p>` : me ? '<p class="pbio none">No bio yet. Hit Edit profile to write one.</p>' : ''}</div>
