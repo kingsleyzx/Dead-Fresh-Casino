@@ -478,7 +478,67 @@
   }
 
   /* ================= the Mythic (and Secret) cutscene ================= */
+  /* the Secret pull: a vault door unlocks, code rain, a glitching word and a decoded name */
+  function secretScene(win, after) {
+    const d = D(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sk = win.kind === 'skin' ? BYID[win.id] : null, name = sk ? sk.n : `${GNAME[win.g]} charm`, game = sk ? GNAME[sk.g] : 'Charm';
+    const el = document.createElement('div'); el.className = 'scut';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', `Secret pull: ${name}`);
+    const bolts = Array.from({ length: 8 }, (_, i) => `<g transform="rotate(${i * 45})"><rect class="sc-bolt" x="-8" y="-160" width="16" height="34" rx="5"/></g>`).join('');
+    const notch = Array.from({ length: 48 }, (_, i) => `<rect x="-1.6" y="-174" width="3.2" height="${i % 4 ? 7 : 14}" transform="rotate(${i * 7.5})"/>`).join('');
+    const orbit = Array.from({ length: 16 }, (_, i) => `<i style="--a:${(i * 22.5).toFixed(1)}deg;--z:${1 + (i % 3) * .5}"></i>`).join('');
+    el.innerHTML = `<canvas class="sc-rain"></canvas><div class="sc-vig"></div>
+      <div class="sc-door"><svg viewBox="-180 -180 360 360" aria-hidden="true"><circle r="176" class="sc-ring"/><g class="sc-notch">${notch}</g><circle r="152" class="sc-face"/><g class="sc-bolts">${bolts}</g><circle r="118" class="sc-inner"/>
+        <g class="sc-wheel"><circle r="78" class="sc-wr"/>${[0, 60, 120].map(a => `<rect x="-7" y="-100" width="14" height="200" rx="7" transform="rotate(${a})"/>`).join('')}<circle r="30" class="sc-hub"/><text y="8" text-anchor="middle">DF</text></g></svg>
+        <p class="sc-lbl">Dead Fresh Vault</p></div>
+      <div class="sc-flash"></div><div class="sc-wave"></div><div class="sc-wave b"></div>
+      <div class="sc-stage"><p class="sc-pre"></p><h2 class="sc-word" data-t="SECRET">${'SECRET'.split('').map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</h2>
+        <div class="sc-cardw"><div class="sc-orbit">${orbit}</div><div class="sc-card">${itemHTML(win)}</div></div>
+        <p class="sc-name">&nbsp;</p><p class="sc-odds">${game} · 0.01% · 1 in 10,000</p><p class="sc-tap">Tap anywhere to continue</p></div><div class="sc-scan"></div>`;
+    document.body.appendChild(el); document.body.classList.add('crlock');
+    // code rain
+    const cv = el.querySelector('.sc-rain'), g = cv.getContext('2d'), dpr = Math.min(1.5, devicePixelRatio || 1);
+    const fit = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
+    fit(); addEventListener('resize', fit);
+    const FS = 18 * dpr, GL = 'DEADFRESHCARLTON0123456789$◆', cols = Array.from({ length: Math.ceil(cv.width / FS) }, () => ({ y: -Math.random() * 40, v: .35 + Math.random() * .6 }));
+    let raf = 0, rain = false;
+    const tick = () => {
+      g.fillStyle = 'rgba(1,6,3,.16)'; g.fillRect(0, 0, cv.width, cv.height); g.font = `700 ${FS}px Rubik,monospace`;
+      cols.forEach((c, i) => { const ch = GL[Math.floor(Math.random() * GL.length)], y = c.y * FS;
+        g.fillStyle = '#eaffd0'; g.fillText(ch, i * FS, y); g.fillStyle = Math.random() < .5 ? 'rgba(61,255,162,.75)' : 'rgba(198,244,45,.7)'; g.fillText(GL[Math.floor(Math.random() * GL.length)], i * FS, y - FS);
+        c.y += c.v; if (y > cv.height && Math.random() > .97) c.y = -Math.random() * 10; });
+      raf = requestAnimationFrame(tick);
+    };
+    // decode: random glyphs settle into the real text
+    const decode = (node, text, ms) => { const t0 = performance.now(), A = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&';
+      const step = now => { const k = Math.min(1, (now - t0) / ms), n = Math.floor(text.length * k);
+        node.textContent = text.slice(0, n) + text.slice(n).replace(/\S/g, () => A[Math.floor(Math.random() * A.length)]); if (k < 1 && node.isConnected) requestAnimationFrame(step); else node.textContent = text; };
+      requestAnimationFrame(step); };
+    const T = []; let stage = 0, ended = false, tickI = 0;
+    const FX = {
+      1: () => { tickI = setInterval(() => d.tone(1700 + Math.random() * 300, .015, 'square', .018), 85); },
+      2: () => { clearInterval(tickI); d.tone(55, .5, 'sine', .16); d.tone(95, .18, 'square', .04); },
+      3: () => { d.tone(120, .7, 'sawtooth', .03); d.tone(240, .5, 'triangle', .05); if (!rain) { rain = true; tick(); } },
+      4: () => { decode(el.querySelector('.sc-pre'), 'Access granted', 600); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => d.tone(f, .5, 'triangle', .05), i * 70)); },
+      5: () => { d.tone(1568, .25, 'sine', .04); setTimeout(() => d.tone(2093, .3, 'sine', .035), 90); },
+      6: () => { decode(el.querySelector('.sc-name'), name, 900); },
+      7: () => {}
+    };
+    const go = k => { for (let j = stage + 1; j <= k; j++) { el.classList.add('s' + j); FX[j](); } stage = Math.max(stage, k); };
+    const at = (ms, k) => T.push(setTimeout(() => go(k), ms));
+    if (calm) { el.classList.add('fast'); go(7); clearInterval(tickI); }
+    else { requestAnimationFrame(() => go(1)); at(1250, 2); at(1650, 3); at(1950, 4); at(2550, 5); at(2900, 6); at(3500, 7); }
+    const end = () => {
+      if (ended) return;
+      if (stage < 7) { T.forEach(clearTimeout); el.classList.add('fast'); go(7); clearInterval(tickI); el.querySelector('.sc-name').textContent = name; el.querySelector('.sc-pre').textContent = 'Access granted'; return; }
+      ended = true; T.forEach(clearTimeout); clearInterval(tickI); el.classList.add('out'); cut = null;
+      setTimeout(() => { cancelAnimationFrame(raf); removeEventListener('resize', fit); el.remove(); if (modal && !modal.hidden) document.body.classList.add('crlock'); after && after(); }, 380);
+    };
+    cut = { end };
+    el.addEventListener('click', end);
+  }
   function cutscene(win, after) {
+    if (win.r === SECRET) return secretScene(win, after);
     const d = D(), sec = win.r === SECRET, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const el = document.createElement('div'); el.className = 'mcut' + (sec ? ' sec' : '') + (calm ? ' calm' : '');
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', `${RAR[win.r].n} pull`);
@@ -499,7 +559,7 @@
     let ended = false, ready = false;
     T.push(setTimeout(() => { ready = true; }, calm ? 200 : 1300));
     const end = () => {
-      if (ended) return; if (!ready) { el.classList.add('fast'); ready = true; return; }
+      if (ended) return; if (!ready) { el.classList.add('fast', 'done'); ready = true; return; }
       ended = true; T.forEach(clearTimeout); el.classList.add('out'); cut = null;
       setTimeout(() => { el.remove(); if (modal && !modal.hidden) document.body.classList.add('crlock'); after && after(); }, 380);
     };
