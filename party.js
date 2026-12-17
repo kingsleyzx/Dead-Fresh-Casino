@@ -284,6 +284,7 @@
     if (s.g.ph !== 'end') { stake(key, s.bet, game, { pvp: 1 }); return; }
     if (P.stake && P.stake.key === key) {
       const m = Math.min(8, Math.max(0, num(s.g.res && s.g.res[P.me], 0)));
+      if (m === 0 && D().voidTax) { const wm = (s.g.win || []).map(id => memOf(s, id)).find(x => x && x.w && window.SHOP && SHOP.taxOf(x.w) > 0); if (wm) D().voidTax(s.bet, wm.w, wm.n); }
       payout(m, w => m > 0 ? (m < s.mem.length ? `You tied for the win and take ${fmt(w)} chips.` : `You win the pot: ${fmt(w)} chips!`) : `No luck this time. The pot went to ${winNames(s)}.`);
       if (m > 0) confetti();
     }

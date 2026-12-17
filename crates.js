@@ -46,15 +46,26 @@
      you win a party game. f is the finisher: slash, smash or shot. */
   const WPN = [
     { id: 'club', s: '1,100 chip refills', r: 0, n: 'Wooden Club', t: 'club', f: 'smash', c: '#c98a4b', b: { refill: 1100 }, d: 'Auto refill and Refill give 1,100 chips instead of 1,000' },
-    { id: 'dagger', s: 'Lucky Crates 2% off', r: 0, n: 'Iron Dagger', t: 'dagger', f: 'slash', c: '#b9c4cc', b: { skin: .02 }, d: 'Lucky Crates cost 2% less' },
-    { id: 'sabre', s: 'Charm Crates 3% off', r: 1, n: 'Steel Sabre', t: 'sabre', f: 'slash', c: '#d8e6f0', b: { charmc: .03 }, d: 'Charm Crates cost 3% less' },
+    { id: 'dagger', s: 'Lucky Crates 5% off', r: 0, n: 'Iron Dagger', t: 'dagger', f: 'slash', c: '#b9c4cc', b: { skin: .05 }, d: 'Lucky Crates cost 5% less' },
+    { id: 'knuckles', s: '2% of losses back', r: 0, n: 'Brass Knuckles', t: 'knuckles', f: 'smash', c: '#d9a92c', b: { back: .02 }, d: 'Get 2% of every lost bet back' },
+    { id: 'kunai', s: 'Weapon Crates 3% off', r: 0, n: 'Shadow Kunai', t: 'kunai', f: 'shot', c: '#9aa3ad', b: { wcheap: .03 }, d: 'Weapon Crates cost 3% less' },
+    { id: 'sabre', s: 'Lucky Crates 10% off', r: 1, n: 'Steel Sabre', t: 'sabre', f: 'slash', c: '#d8e6f0', b: { skin: .1 }, d: 'Lucky Crates cost 10% less' },
     { id: 'xbow', s: 'Potions +10 openings', r: 1, n: 'Crossbow', t: 'xbow', f: 'shot', c: '#9be7c4', b: { pot: 10 }, d: 'Luck potions last 110 openings instead of 100' },
+    { id: 'mace', s: '3% refund on losses', r: 1, n: 'Spiked Mace', t: 'mace', f: 'smash', c: '#8c9aa3', b: { refund: .03 }, d: '3% chance a losing bet is refunded in full' },
+    { id: 'rapier', s: '+2% on winnings', r: 1, n: 'Silver Rapier', t: 'rapier', f: 'slash', c: '#e6ebf0', b: { boost: .02 }, d: 'Every win pays 2% more' },
     { id: 'spear', s: '+5% crate luck', r: 2, n: 'Frost Spear', t: 'spear', f: 'shot', c: '#7fe3ff', b: { luck: .05 }, d: '+5% luck on every crate you open' },
     { id: 'revolver', s: 'Dupes pay 20% more', r: 2, n: 'Chrome Revolver', t: 'gun', f: 'shot', c: '#e6ebf0', b: { dupe: 1.2 }, d: 'Duplicate skins and weapons pay 20% more chips' },
-    { id: 'hammer', s: 'Charms +2 plays', r: 3, n: 'Thunder Hammer', t: 'hammer', f: 'smash', c: '#c77dff', b: { chp: 2 }, d: 'Charms last 12 plays instead of 10' },
-    { id: 'scythe', s: '+10% luck · crates 5% off', r: 4, n: 'Golden Scythe', t: 'scythe', f: 'slash', c: '#ffd84d', b: { luck: .1, cheap: .05 }, d: '+10% crate luck and every crate costs 5% less' },
-    { id: 'axe', s: '+15% luck · 1,500 refills', r: 5, n: 'Hellfire Axe', t: 'axe', f: 'smash', c: '#ff3b2e', b: { luck: .15, refill: 1500 }, d: '+15% crate luck and refills give 1,500 chips' },
-    { id: 'katana', s: '+25% luck · crates 10% off', r: 6, n: 'Void Katana', t: 'katana', f: 'void', c: '#c6f42d', b: { luck: .25, cheap: .1, refill: 2000 }, d: '+25% crate luck, every crate 10% cheaper, refills give 2,000 chips' }
+    { id: 'trident', s: '5% free crate openings', r: 2, n: 'Tide Trident', t: 'trident', f: 'shot', c: '#29d3ff', b: { free: .05 }, d: '5% chance a crate you open is not used up' },
+    { id: 'chakram', s: '+6% on versus wins', r: 2, n: 'Ember Chakram', t: 'chakram', f: 'slash', c: '#ff9f43', b: { pvp: .06 }, d: 'Win 6% more in head-to-head matches and party pots' },
+    { id: 'hammer', s: 'Charms +5 plays', r: 3, n: 'Thunder Hammer', t: 'hammer', f: 'smash', c: '#c77dff', b: { chp: 5 }, d: 'Charms last 15 plays instead of 10' },
+    { id: 'halberd', s: '+8% luck · Weapon Crates 8% off', r: 3, n: 'Royal Halberd', t: 'halberd', f: 'slash', c: '#4db8ff', b: { luck: .08, wcheap: .08 }, d: '+8% crate luck and Weapon Crates cost 8% less' },
+    { id: 'flail', s: '+12% on 5× wins', r: 3, n: 'Storm Flail', t: 'flail', f: 'smash', c: '#7fe3ff', b: { bigw: .12 }, d: 'Wins of 5× or more pay an extra 12%' },
+    { id: 'scythe', s: '+20% luck · crates 15% off · ×1.05 chips', r: 4, n: 'Golden Scythe', t: 'scythe', f: 'slash', c: '#ffd84d', b: { luck: .2, cheap: .15, boost: .05 }, d: '+20% crate luck, every crate 15% cheaper, and every win pays ×1.05' },
+    { id: 'bow', s: '+15% luck · 6% refund on losses', r: 4, n: 'Sunfire Longbow', t: 'bow', f: 'shot', c: '#ffb020', b: { luck: .15, refund: .06 }, d: '+15% crate luck and a 6% chance a losing bet is refunded' },
+    { id: 'claymore', s: '+8% winnings · charms +4 plays', r: 4, n: 'Crown Claymore', t: 'claymore', f: 'slash', c: '#ffd84d', b: { boost: .08, chp: 4 }, d: 'Every win pays 8% more and charms last 4 extra plays' },
+    { id: 'axe', s: '+30% luck · 2,000 refills', r: 5, n: 'Hellfire Axe', t: 'axe', f: 'smash', c: '#ff3b2e', b: { luck: .3, refill: 2000 }, d: '+30% crate luck and refills give 2,000 chips' },
+    { id: 'staff', s: '+25% luck · 10% of losses back', r: 5, n: 'Bloodmoon Scepter', t: 'staff', f: 'shot', c: '#ff2e4d', b: { luck: .25, back: .1, refill: 1500 }, d: '+25% crate luck, 10% of every lost bet back, refills give 1,500 chips' },
+    { id: 'katana', s: '+50% luck · crates 25% off · void tax', r: 6, n: 'Void Katana', t: 'katana', f: 'void', c: '#c6f42d', b: { luck: .5, cheap: .25, tax: .2 }, d: '+50% crate luck, every crate 25% cheaper, and when you beat someone there is a 20% chance they lose 50% more' }
   ];
   const WPID = {}; WPN.forEach(w => { WPID[w.id] = w; });
   const AVE = ['⛳', '🏌️', '👑', '💎', '🔥', '🍀', '🎲', '🦅', '🐐', '🌙', '⚡', '🎱'];
@@ -214,18 +225,35 @@
   /* ================= weapon passives ================= */
   const myWp = () => { const d = D(); const v = d && d.S.inv; return v && WPID[v.we] && Array.isArray(v.wp) && v.wp.includes(v.we) ? WPID[v.we] : null; };
   const wb = k => { const w = myWp(); return w && w.b[k] || 0; };
-  const disc = kind => wb('cheap') + (kind === 'skin' ? wb('skin') : kind === 'charm' ? wb('charmc') : 0);
+  const disc = kind => wb('cheap') + (kind === 'skin' ? wb('skin') : kind === 'charm' ? wb('charmc') : kind === 'weapon' ? wb('wcheap') : 0);
   const dupeAmt = kind => Math.floor((kind === 'weapon' ? WPN_MIN : CRATE_MIN) * DUPE_BACK * (wb('dupe') || 1));
   const refillAmt = () => wb('refill') || 1000;
   const potRolls = () => POT_ROLLS + wb('pot');
   const charmPlays = () => CHARM_PLAYS + wb('chp');
+  /* applied to every settled bet after charms: returns the new payout and a short note for the toast */
+  function wpay(b, w, m, pvp) {
+    const W = myWp(); if (!W || !(b > 0)) return null; const B = W.b; let nw = w, why = '';
+    if (w > b) {
+      let up = (B.boost || 0) + (pvp ? B.pvp || 0 : 0) + (m >= 5 ? B.bigw || 0 : 0);
+      if (up > 0) { nw = b + (w - b) * (1 + up); why = 'bonus'; }
+    } else if (w < b && !pvp) {
+      if (B.refund && Math.random() < B.refund) { nw = b; why = 'refund'; }
+      else if (B.back) { nw = w + (b - w) * B.back; why = 'back'; }
+    }
+    nw = Math.floor(nw * 100) / 100; const extra = Math.round((nw - w) * 100) / 100;
+    return extra > 0 ? { w: nw, extra, why, n: W.n, c: W.c } : null;
+  }
+  /* Void Katana: when its owner beats you, 20% chance you lose half your stake again */
+  const taxOf = id => { const w = WPID[id]; return w && w.b.tax || 0; };
 
   /* ================= odds ================= */
   function luck() { const p = inv().pot; return (p ? POTS[p.lv - 1].boost : 0) + wb('luck'); }
   const potL = () => { const p = inv().pot; return p ? POTS[p.lv - 1].boost : 0; };
-  function weights(L) { return RAR.map((r, k) => r.w * (1 + L * k / 4)); }
-  function odds(L) { const w = weights(L), t = w.reduce((a, b) => a + b, 0); return w.map(x => x / t); }
-  function rollRar(L) { const o = odds(L); let x = Math.random(); for (let k = 0; k < o.length; k++) { if ((x -= o[k]) < 0) return k; } return 0; }
+  const WPN_SECRET = .002; // 1 in 50,000 before luck
+  const baseW = kind => RAR.map((r, k) => kind === 'weapon' ? (k === SECRET ? WPN_SECRET : k === 0 ? r.w + RAR[SECRET].w - WPN_SECRET : r.w) : r.w);
+  function weights(L, kind) { return baseW(kind).map((w, k) => w * (1 + L * k / 4)); }
+  function odds(L, kind) { const w = weights(L, kind), t = w.reduce((a, b) => a + b, 0); return w.map(x => x / t); }
+  function rollRar(L, kind) { const o = odds(L, kind); let x = Math.random(); for (let k = 0; k < o.length; k++) { if ((x -= o[k]) < 0) return k; } return 0; }
   const pickSkin = r => { const l = SK.filter(s => s.r === r); return l[Math.floor(Math.random() * l.length)]; };
   const pickCharm = r => ({ kind: 'charm', r, g: CGAMES[Math.floor(Math.random() * CGAMES.length)] });
   const price = pct => { const d = D(); return d ? Math.max(1, Math.floor(d.S.bal * pct)) : 1; };
@@ -252,6 +280,14 @@
     ${L('wg-black', [[0, '#050505'], [.45, '#2b2b2e'], [.55, '#3a3a3e'], [1, '#050505']])}
     ${L('wg-purple', [[0, '#e9dcff'], [.25, '#9b78d6'], [.55, '#3d2466'], [.8, '#5b3d8a'], [1, '#1d1030']], 1)}
     ${L('wg-grip', [[0, '#2b0e0a'], [.4, '#6a2418'], [.55, '#8a3a26'], [1, '#1c0806']])}
+    ${L('wg-ember', [[0, '#3a1204'], [.3, '#c4560f'], [.46, '#ffe0a0'], [.56, '#ff9f43'], [.8, '#8a2a06'], [1, '#2a0c02']])}
+    ${L('wg-royal', [[0, '#0a1f4a'], [.3, '#3f7fd9'], [.46, '#e6f3ff'], [.56, '#6aa8ff'], [.8, '#1d4a9a'], [1, '#081634']])}
+    ${L('wg-royalv', [[0, '#e6f3ff'], [.3, '#6aa8ff'], [.7, '#1d4a9a'], [1, '#081634']], 1)}
+    ${L('wg-blood', [[0, '#1a0206'], [.3, '#7a0a1c'], [.48, '#ff5a6e'], [.56, '#c4102e'], [.8, '#4a0410'], [1, '#120104']])}
+    ${L('wg-storm', [[0, '#0b2a3a'], [.3, '#3fa8d0'], [.46, '#e8fbff'], [.56, '#7fe3ff'], [.8, '#1d6a8a'], [1, '#06202c']])}
+    <radialGradient id="wg-ball" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".18" stop-color="#d9e2e7"/><stop offset=".55" stop-color="#5d6a73"/><stop offset="1" stop-color="#14191c"/></radialGradient>
+    <radialGradient id="wg-orbR" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff0f2"/><stop offset=".25" stop-color="#ff5a6e"/><stop offset=".6" stop-color="#b0001e"/><stop offset="1" stop-color="#2a0006"/></radialGradient>
+    <radialGradient id="wg-orbB" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#9ff0ff"/><stop offset=".65" stop-color="#1d8ab8"/><stop offset="1" stop-color="#062030"/></radialGradient>
     ${L('wg-lime', [[0, '#3d5a08'], [.45, '#e4ff8a'], [.6, '#a7d219'], [1, '#2a3d06']])}
     <radialGradient id="wg-gemR" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd0d6"/><stop offset=".35" stop-color="#ff2e4d"/><stop offset="1" stop-color="#4a0010"/></radialGradient>
     <radialGradient id="wg-gemG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f4ffd0"/><stop offset=".35" stop-color="#c6f42d"/><stop offset="1" stop-color="#1f3304"/></radialGradient>
@@ -271,6 +307,123 @@
   const sh = (d, o, w) => `<path d="${d}" fill="none" stroke="#000" stroke-opacity="${o || .45}" stroke-width="${w || 1}" stroke-linecap="round"/>`;
   const stud = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#wg-iron)" ${SW}/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${r * .32}" fill="#fff" opacity=".8"/>`;
   const WART = {
+    knuckles: () => `<g filter="url(#wf-shadow)">
+      ${[46, 82, 118, 154].map(x => `<path d="M${x - 7} 60L${x} 40L${x + 7} 60Z" fill="url(#wg-iron)" ${SW}/><path d="M${x} 40L${x + 7} 60H${x}Z" fill="#000" opacity=".3"/>`).join('')}
+      <path fill-rule="evenodd" d="M46 56H154A24 24 0 0 1 154 104H46A24 24 0 0 1 46 56ZM34 80a12 12 0 1 0 24 0a12 12 0 1 0-24 0ZM70 80a12 12 0 1 0 24 0a12 12 0 1 0-24 0ZM106 80a12 12 0 1 0 24 0a12 12 0 1 0-24 0ZM142 80a12 12 0 1 0 24 0a12 12 0 1 0-24 0Z" fill="url(#wg-gold)" ${SW}/>
+      ${[46, 82, 118, 154].map(x => `<circle cx="${x}" cy="80" r="12" fill="none" stroke="#3d2803" stroke-width="2" opacity=".7"/><path d="M${x - 10} 74a12 12 0 0 1 16-6" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.4"/>`).join('')}
+      ${hl('M40 60Q100 54 160 60', .8, 1.2)}
+      <path d="M50 104Q100 114 150 104L142 140Q100 158 58 140Z" fill="url(#wg-goldv)" ${SW}/>
+      ${sh('M66 122Q100 132 134 122', .45, 1.2)}${sh('M70 134Q100 144 130 134', .35, 1)}${hl('M56 108Q100 117 144 108', .5, 1)}
+      <circle cx="100" cy="124" r="6" fill="url(#wg-gemR)" ${SW}/><circle cx="98" cy="122" r="1.8" fill="#fff" opacity=".8"/></g>`,
+    kunai: () => `<g filter="url(#wf-shadow)">
+      <path d="M100 8L117 66L107 112H93L83 66Z" fill="url(#wg-steel)" ${SW}/>
+      <path d="M100 8L100 112H93L83 66Z" fill="#000" opacity=".18"/>
+      <path d="M100 18V104" stroke="#2a333a" stroke-width="1.6"/>${hl('M98 14L86 66L94 108', .8)}${hl('M102 14L114 66', .45, .7)}
+      <rect x="94" y="112" width="12" height="7" rx="1.5" fill="url(#wg-iron)" ${SW}/>
+      <rect x="95" y="119" width="10" height="50" rx="2" fill="url(#wg-black)" ${SW}/>
+      ${[124, 132, 140, 148, 156, 164].map(y => `<path d="M95 ${y}L105 ${y + 5}M105 ${y}L95 ${y + 5}" stroke="#8a1a24" stroke-width="2.2"/>`).join('')}
+      <circle cx="100" cy="182" r="12" fill="none" stroke="${K}" stroke-width="7"/><circle cx="100" cy="182" r="12" fill="none" stroke="url(#wg-iron)" stroke-width="5"/>${hl('M90 177a11 11 0 0 1 14-6', .7)}
+      <path d="M100 194Q94 198 96 200M100 194Q108 198 106 200" stroke="#c4102e" stroke-width="2" fill="none" stroke-linecap="round"/></g>`,
+    mace: () => `<g filter="url(#wf-shadow)">
+      <rect x="95" y="84" width="10" height="104" rx="3" fill="url(#wg-woodd)" ${SW}/>
+      <rect x="94" y="140" width="12" height="44" rx="3" fill="url(#wg-wrap)" ${SW}/>
+      <path d="M93 184H107L104 194H96Z" fill="url(#wg-iron)" ${SW}/>
+      <rect x="90" y="84" width="20" height="10" rx="3" fill="url(#wg-ironv)" ${SW}/>
+      ${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<g transform="rotate(${a} 100 54)"><path d="M93 26L100 2L107 26Z" fill="url(#wg-steel)" ${SW}/><path d="M100 2L107 26H100Z" fill="#000" opacity=".25"/></g>`).join('')}
+      <circle cx="100" cy="54" r="30" fill="url(#wg-ball)" ${SW}/>
+      <path d="M72 54H128M100 26V82" stroke="#000" stroke-opacity=".35" stroke-width="1.2"/><circle cx="100" cy="54" r="30" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="5"/>
+      ${stud(88, 44, 3)}${stud(112, 44, 3)}${stud(88, 66, 3)}${stud(112, 66, 3)}${stud(100, 54, 3.6)}
+      <path d="M80 36a28 28 0 0 1 18-10" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/></g>`,
+    rapier: () => `<g filter="url(#wf-shadow)">
+      <path d="M98 4L102 4L103.4 128H96.6Z" fill="url(#wg-chrome)" ${SW}/>${hl('M99.2 8V124', .9, .7)}
+      <path d="M100 128C68 128 62 150 70 168" fill="none" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M100 128C68 128 62 150 70 168" fill="none" stroke="url(#wg-chrome)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M100 128C132 128 138 150 130 168" fill="none" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M100 128C132 128 138 150 130 168" fill="none" stroke="url(#wg-chrome)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M104 130C126 140 122 168 104 186" fill="none" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M104 130C126 140 122 168 104 186" fill="none" stroke="url(#wg-chrome)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M78 124Q100 112 122 124Q118 136 100 136Q82 136 78 124Z" fill="url(#wg-chromev)" ${SW}/>${hl('M82 123Q100 114 118 123', .9)}
+      <path d="M60 128H140" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M60 128H140" stroke="url(#wg-chromev)" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="60" cy="128" r="4" fill="url(#wg-ball)" ${SW}/><circle cx="140" cy="128" r="4" fill="url(#wg-ball)" ${SW}/>
+      <rect x="94" y="136" width="12" height="46" rx="4" fill="url(#wg-wire)" ${SW}/>
+      <circle cx="100" cy="189" r="8" fill="url(#wg-ball)" ${SW}/><circle cx="100" cy="189" r="3" fill="url(#wg-gemB)"/></g>`,
+    trident: () => `<g filter="url(#wf-shadow)">
+      <rect x="96" y="64" width="8" height="132" rx="3" fill="url(#wg-storm)" ${SW}/>
+      ${[100, 118, 160, 176].map(y => `<rect x="94.5" y="${y}" width="11" height="4" rx="1.5" fill="url(#wg-goldv)" ${SW}/>`).join('')}
+      <path d="M70 56Q100 80 130 56L132 66Q100 94 68 66Z" fill="url(#wg-goldv)" ${SW}/>
+      <path d="M100 2L109 28L104 72H96L91 28Z" fill="url(#wg-frost)" ${SW}/>${hl('M99 8L93 28L97 70', .85)}
+      <path d="M68 60C64 44 62 28 66 12L74 30L73 34C72 42 74 52 78 62Z" fill="url(#wg-frost)" ${SW}/>
+      <path d="M132 60C136 44 138 28 134 12L126 30L127 34C128 42 126 52 122 62Z" fill="url(#wg-frost)" ${SW}/>
+      <path d="M74 30L82 24M126 30L118 24" stroke="url(#wg-frost)" stroke-width="3" stroke-linecap="round"/>
+      <g filter="url(#wf-glow)"><path d="M100 4L108 28M66 14L73 30M134 14L127 30" stroke="#bff4ff" stroke-width=".9" fill="none"/></g>
+      <circle cx="100" cy="74" r="6" fill="url(#wg-orbB)" ${SW}/><circle cx="98" cy="72" r="1.8" fill="#fff" opacity=".85"/></g>`,
+    chakram: () => `<g filter="url(#wf-shadow)">
+      <g filter="url(#wf-blur)" opacity=".55"><circle cx="100" cy="100" r="74" fill="none" stroke="#ff7a1a" stroke-width="8"/></g>
+      ${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<g transform="rotate(${a} 100 100)"><path d="M100 18C116 18 128 22 138 30L124 32C116 27 108 25 100 25Z" fill="url(#wg-ember)" ${SW}/></g>`).join('')}
+      <path fill-rule="evenodd" d="M100 22a78 78 0 1 0 .01 0ZM100 50a50 50 0 1 1-.01 0Z" fill="url(#wg-ember)" ${SW}/>
+      <circle cx="100" cy="100" r="64" fill="none" stroke="#3a1204" stroke-width="1.4" opacity=".7"/><circle cx="100" cy="100" r="70" fill="none" stroke="#ffe0a0" stroke-width=".8" opacity=".7"/>
+      <g filter="url(#wf-glow)"><circle cx="100" cy="100" r="78" fill="none" stroke="#ffb020" stroke-width="1.4"/></g>
+      <path d="M62 66A54 54 0 0 1 138 66" fill="none" stroke="${K}" stroke-width="14"/><path d="M62 66A54 54 0 0 1 138 66" fill="none" stroke="url(#wg-hwrap)" stroke-width="12"/>
+      ${[[100, 22], [178, 100], [100, 178], [22, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="url(#wg-gemR)" ${SW}/>`).join('')}
+      ${hl('M50 66A62 62 0 0 1 100 36', .55, 1.4)}</g>`,
+    halberd: () => `<g filter="url(#wf-shadow)">
+      <rect x="96" y="30" width="8" height="166" rx="3" fill="url(#wg-woodd)" ${SW}/>
+      <rect x="95" y="150" width="10" height="34" rx="3" fill="url(#wg-wire)" ${SW}/>
+      <path d="M100 2L108 24L104 42H96L92 24Z" fill="url(#wg-steel)" ${SW}/>${hl('M99 6L94 24L97 40', .85)}
+      <path d="M104 44H122C142 40 154 30 160 20C172 52 168 84 152 104C146 96 136 92 122 92H104Z" fill="url(#wg-royal)" ${SW}/>
+      <path d="M160 20C172 52 168 84 152 104" fill="none" stroke="#e6f3ff" stroke-width="1.6"/>${sh('M112 50H124C140 46 150 38 156 32', .4, 1)}
+      <path d="M118 58Q132 68 118 80M132 54Q148 68 134 86" fill="none" stroke="#ffd84d" stroke-width="1.4" opacity=".9"/>
+      <path d="M96 52L62 66L96 80Z" fill="url(#wg-royalv)" ${SW}/>${hl('M94 54L66 66', .45)}
+      <rect x="93" y="42" width="14" height="54" rx="2" fill="url(#wg-goldv)" ${SW}/><circle cx="100" cy="69" r="4.6" fill="url(#wg-gemB)" ${SW}/>
+      <rect x="94" y="110" width="12" height="5" rx="1.5" fill="url(#wg-goldv)" ${SW}/>
+      <path d="M96 98Q86 110 90 126M104 98Q112 112 108 124" stroke="#2f6fd0" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M95.5 192H104.5L100 199Z" fill="url(#wg-goldv)" ${SW}/></g>`,
+    flail: () => `<g filter="url(#wf-shadow)">
+      <rect x="94" y="122" width="12" height="70" rx="4" fill="url(#wg-black)" ${SW}/>
+      <rect x="93" y="140" width="14" height="42" rx="3" fill="url(#wg-wire)" ${SW}/>
+      <rect x="91" y="116" width="18" height="9" rx="2.5" fill="url(#wg-ironv)" ${SW}/><circle cx="100" cy="194" r="6" fill="url(#wg-ball)" ${SW}/>
+      ${[[100, 110, 90], [102, 100, 70], [106, 90, 60], [111, 81, 55], [116, 73, 50]].map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="3.4" ry="6" transform="rotate(${a - 90} ${x} ${y})" fill="none" stroke="${K}" stroke-width="3.6"/><ellipse cx="${x}" cy="${y}" rx="3.4" ry="6" transform="rotate(${a - 90} ${x} ${y})" fill="none" stroke="url(#wg-iron)" stroke-width="2"/>`).join('')}
+      ${[0, 40, 80, 120, 160, 200, 240, 280, 320].map(a => `<g transform="rotate(${a} 124 42)"><path d="M119 18L124 0L129 18Z" fill="url(#wg-storm)" ${SW}/></g>`).join('')}
+      <circle cx="124" cy="42" r="25" fill="url(#wg-orbB)" ${SW}/>
+      <g filter="url(#wf-glow)" class="wzap"><path d="M118 28L110 44H120L114 58L132 38H122L128 28Z" fill="#f2fdff" stroke="#29d3ff" stroke-width="1"/></g>
+      <path d="M106 28a24 24 0 0 1 14-9" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/></g>`,
+    bow: () => `<g filter="url(#wf-shadow)">
+      <g filter="url(#wf-blur)" opacity=".55"><path d="M118 10C66 40 66 160 118 190" fill="none" stroke="#ff9f1a" stroke-width="7"/></g>
+      <path d="M118 8L122 10L120 98" stroke="none"/>
+      <path d="M120 10V190" stroke="#fff6c9" stroke-width="1.2"/>
+      <path d="M118 8C62 40 62 160 118 192L124 188C74 156 74 44 124 12Z" fill="url(#wg-gold)" ${SW}/>
+      <path d="M119 10C66 42 66 158 119 190" fill="none" stroke="#fff6c9" stroke-width="1" opacity=".8"/>
+      <rect x="70" y="84" width="14" height="32" rx="5" fill="url(#wg-hwrap)" ${SW}/>
+      <g filter="url(#wf-glow)"><path d="M118 8L130 2L124 12ZM118 192L130 198L124 188Z" fill="#ffb020" stroke="#ff6a1a" stroke-width=".8"/>
+      <path d="M96 40c6-4 10-4 14-2M92 160c6 4 10 4 14 2" stroke="#ff6a1a" stroke-width="1.2" fill="none"/></g>
+      <path d="M40 100H170" stroke="${K}" stroke-width="3.6"/><path d="M40 100H170" stroke="url(#wg-woodd)" stroke-width="2.2"/>
+      <path d="M170 100L158 94V106Z" fill="url(#wg-steel)" ${SW}/>
+      <path d="M40 100L30 92H44L50 100L44 108H30Z" fill="#ff5a2e" ${SW}/>
+      <circle cx="77" cy="100" r="3.6" fill="url(#wg-gemR)" ${SW}/></g>`,
+    claymore: () => `<g filter="url(#wf-shadow)">
+      <path d="M100 4L114 22L113 130H87L86 22Z" fill="url(#wg-steel)" ${SW}/>
+      <path d="M100 4L100 130H87L86 22Z" fill="#fff" opacity=".1"/>
+      <path d="M96 26H104L103 122H97Z" fill="#56656f" ${SW}/>${hl('M99 28V120', .6, .7)}
+      ${hl('M98 8L88 22L89 128', .85)}${sh('M102 8L112 22L111 128', .45)}
+      <path d="M95 40q5 4 10 0M95 56q5 4 10 0M95 72q5 4 10 0" stroke="#ffd84d" stroke-width="1" fill="none" opacity=".85"/>
+      <path d="M50 124Q100 116 150 124L148 136Q100 128 52 136Z" fill="url(#wg-goldv)" ${SW}/>
+      <path d="M52 130L36 146M148 130L164 146" stroke="${K}" stroke-width="8" stroke-linecap="round"/><path d="M52 130L36 146M148 130L164 146" stroke="url(#wg-gold)" stroke-width="5.5" stroke-linecap="round"/>
+      <circle cx="34" cy="148" r="6" fill="url(#wg-gold)" ${SW}/><circle cx="166" cy="148" r="6" fill="url(#wg-gold)" ${SW}/>
+      <path d="M88 118H112L108 134H92Z" fill="url(#wg-gold)" ${SW}/><circle cx="100" cy="127" r="4.4" fill="url(#wg-gemR)" ${SW}/>
+      <rect x="93" y="136" width="14" height="44" rx="4" fill="url(#wg-wrap)" ${SW}/>
+      <path d="M88 186L92 180H108L112 186L106 196H94Z" fill="url(#wg-gold)" ${SW}/>
+      <path d="M90 182L94 174L98 180L100 172L102 180L106 174L110 182" fill="url(#wg-goldv)" ${SW}/>
+      <circle cx="100" cy="188" r="3.4" fill="url(#wg-gemB)"/></g>`,
+    staff: () => `<g filter="url(#wf-shadow)">
+      <g filter="url(#wf-blur)" opacity=".7"><circle cx="100" cy="44" r="24" fill="#ff2e4d"/></g>
+      <rect x="95.5" y="70" width="9" height="126" rx="3" fill="url(#wg-black)" ${SW}/>
+      ${[86, 120, 150, 182].map(y => `<rect x="93" y="${y}" width="14" height="6" rx="2" fill="url(#wg-goldv)" ${SW}/>`).join('')}
+      <path d="M100 102Q92 118 100 134Q108 150 100 166" stroke="#c4102e" stroke-width="1.6" fill="none" opacity=".9"/>
+      <path d="M62 20C54 44 66 72 92 78L100 70L108 78C134 72 146 44 138 20C138 46 122 64 100 64C78 64 62 46 62 20Z" fill="url(#wg-blood)" ${SW}/>
+      ${hl('M66 30C66 50 80 62 96 66', .45, 1)}
+      <path d="M62 20L56 8L68 16ZM138 20L144 8L132 16Z" fill="url(#wg-gold)" ${SW}/>
+      <circle cx="100" cy="40" r="20" fill="url(#wg-orbR)" ${SW}/>
+      <g filter="url(#wf-glow)"><circle cx="100" cy="40" r="20" fill="none" stroke="#ff8a9a" stroke-width="1"/><path d="M90 44a12 12 0 0 0 20-4a10 10 0 0 1-20 4Z" fill="#2a0006" opacity=".7"/></g>
+      <circle cx="93" cy="33" r="4" fill="#fff" opacity=".75"/>
+      <path d="M90 76L100 92L110 76Z" fill="url(#wg-gold)" ${SW}/><circle cx="100" cy="82" r="3" fill="url(#wg-gemR)"/>
+      ${[[64, 70, 1.6], [138, 66, 1.4], [80, 14, 1.2], [126, 12, 1.4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ff5a6e" opacity=".85"/>`).join('')}</g>`,
     club: () => `<g filter="url(#wf-shadow)">
       <path d="M86 150C79 112 77 62 79 32 81 14 119 14 121 32 123 62 121 112 114 150Z" fill="url(#wg-wood)" ${SW}/>
       ${sh('M90 140C86 110 85 70 86 40', .35, 1.4)}${sh('M108 146C112 116 114 80 113 44', .3, 1.2)}${sh('M98 120c-2-8 2-14 0-22', .4, .9)}${hl('M84 46C83 70 85 110 90 146', .35, 1.6)}
@@ -388,7 +541,7 @@
       <rect x="91.5" y="188" width="14" height="7" rx="2" fill="#070707" stroke="#c6f42d" stroke-width="1"/>
       ${[[120, 30, 2.4], [86, 70, 1.8], [118, 96, 1.6], [126, 58, 1.3], [84, 118, 1.6]].map(([x, y, r]) => `<rect x="${x}" y="${y}" width="${r * 2}" height="${r * 2}" fill="#c6f42d" opacity=".75" transform="rotate(45 ${x} ${y})"/>`).join('')}</g>`
   };
-  function wpSvg(id, cls) { wDefs(); const w = WPID[id]; if (!w) return ''; const body = WART[w.t](), k = { hammer: .8, axe: .84, gun: .88, xbow: .9 }[w.t] || .92; return `<svg class="wsvg ${cls || ''}" viewBox="0 0 200 200" aria-hidden="true"><g transform="translate(100 100) scale(${k}) translate(-100 -100)">${w.t === 'gun' ? body : `<g transform="rotate(45 100 100)">${body}</g>`}</g></svg>`; }
+  function wpSvg(id, cls) { wDefs(); const w = WPID[id]; if (!w) return ''; const body = WART[w.t](), k = { hammer: .8, axe: .84, gun: .88, xbow: .9, knuckles: .9, chakram: .9, halberd: .86, mace: .88, flail: .88, bow: .86, staff: .9 }[w.t] || .92; return `<svg class="wsvg ${cls || ''}" viewBox="0 0 200 200" aria-hidden="true"><g transform="translate(100 100) scale(${k}) translate(-100 -100)">${w.t === 'gun' || w.t === 'knuckles' || w.t === 'chakram' ? body : `<g transform="rotate(45 100 100)">${body}</g>`}</g></svg>`; }
   /* ================= previews ================= */
   const CLOVER = '<svg class="clv" viewBox="0 0 24 24" aria-hidden="true"><g fill="#3dffa2" stroke="#101b16" stroke-width="1.3"><circle cx="8.5" cy="8.5" r="4.3"/><circle cx="15.5" cy="8.5" r="4.3"/><circle cx="8.5" cy="15.5" r="4.3"/><circle cx="15.5" cy="15.5" r="4.3"/></g><path d="M12 12l5 10" stroke="#101b16" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="#c6f42d"/></svg>';
   function gemSvg(p) {
@@ -579,12 +732,15 @@
     const v = inv(); if (!v.cr[kind]) { note('No crates of that kind left. Buy more in the Casino Shop.', 'l'); return; }
     n = Math.max(1, Math.min(5, Math.floor(n) || 1, v.cr[kind]));
     const P = v.pot ? POTS[v.pot.lv - 1] : null, L0 = luck(), wins = [], W = myWp();
+    let kept = 0; const fr = wb('free');
     for (let i = 0; i < n; i++) {
       const L = luck(); v.cr[kind]--; v.st[kind]++;
+      if (fr && Math.random() < fr) { v.cr[kind]++; kept++; }
       if (v.pot) { v.pot.left--; if (v.pot.left <= 0) v.pot = null; }
-      const w = rollItem(kind, rollRar(L)); wins.push(w); if (w.r > v.st.best) v.st.best = w.r;
+      const w = rollItem(kind, rollRar(L, kind)); wins.push(w); if (w.r > v.st.best) v.st.best = w.r;
     }
     d.save(); busy = true; lastKind = kind;
+    if (kept && d.ctoast) setTimeout(() => d.ctoast(`${W ? W.n : 'Weapon'}: ${kept === 1 ? 'that crate was' : kept + ' crates were'} free`, W ? W.c : '#29d3ff', '🔱'), 400);
     const m = modalEl(), box = $('reels'), res = $('rRes'), multi = n > 1;
     const what = CNAME[kind];
     $('crTitle').textContent = multi ? `Opening ${n} ${what}s` : `Opening a ${what}`;
@@ -596,7 +752,7 @@
     box.className = 'reels' + (multi ? ' multi' : '');
     box.innerHTML = wins.map(() => '<div class="reel"><div class="rstrip"></div><i class="rmark"></i></div>').join('');
     const strips = [...box.querySelectorAll('.rstrip')];
-    strips.forEach((st, i) => { const list = []; for (let k = 0; k < N; k++) list.push(k === at ? wins[i] : rollItem(kind, rollRar(L0))); st.innerHTML = list.map(it => itemHTML(it)).join(''); st.style.transform = 'translate3d(0,0,0)'; });
+    strips.forEach((st, i) => { const list = []; for (let k = 0; k < N; k++) list.push(k === at ? wins[i] : rollItem(kind, rollRar(L0, kind))); st.innerHTML = list.map(it => itemHTML(it)).join(''); st.style.transform = 'translate3d(0,0,0)'; });
     requestAnimationFrame(() => {
       /* offset sizes ignore the box's pop-in scale, so the stop lands on the prize */
       const view = box.querySelector('.reel').clientWidth, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -775,7 +931,7 @@
   const MYSTERY = sub => `<div class="ritem r${SECRET} mys" style="--rc:${RAR[SECRET].c}"><div class="rart"><span class="qm">?</span></div><b>???</b><span>${sub}</span><i>${RAR[SECRET].n}</i></div>`;
   function viewCrate(kind) {
     const d = D(); if (!d) return;
-    const v = inv(), L = luck(), o = odds(L);
+    const v = inv(), L = luck(), o = odds(L, kind);
     if (!viewer) {
       viewer = document.createElement('div'); viewer.id = 'crView'; viewer.className = 'crm cview'; viewer.hidden = true;
       viewer.setAttribute('role', 'dialog'); viewer.setAttribute('aria-modal', 'true'); viewer.setAttribute('aria-labelledby', 'cvTitle');
@@ -814,7 +970,8 @@
   const LUCKY = () => CRATE_SVG('#2f7a52', '#3a9c6a', '#ffd84d'), CHARMC = () => CRATE_SVG('#4b2a8c', '#6a3fc0', '#3dffa2');
   const WEAPC = () => `<div class="wcrate">${CRATE_SVG('#23282e', '#3a424b', '#ff3b2e')}${wpSvg('katana', 'wcx a')}${wpSvg('axe', 'wcx b')}</div>`;
   const POT_SVG = c => `<svg viewBox="0 0 60 80" aria-hidden="true"><g stroke="#101b16" stroke-width="2.5" stroke-linejoin="round"><rect x="23" y="6" width="14" height="8" rx="2" fill="#a47148"/><path d="M25 14h10v12c9 4 15 12 15 22a20 20 0 0 1-40 0c0-10 6-18 15-22z" fill="#e9fff4" fill-opacity=".25"/><path d="M12 46a18 18 0 0 0 36 0z" fill="${c}"/></g><circle cx="22" cy="52" r="3" fill="#fff" opacity=".7"/><circle cx="33" cy="58" r="2" fill="#fff" opacity=".5"/><path d="M18 34q-3 6-3 12" stroke="#fff" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/></svg>`;
-  const oddsRow = L => odds(L).map((p, k) => `<li class="r${k}" style="--rc:${RAR[k].c}"><i></i>${RAR[k].n}<b>${(p * 100).toFixed(p < .1 ? 2 : 1)}%</b></li>`).join('');
+  const pctS = p => { const x = p * 100; return x >= 10 ? x.toFixed(1) : x >= .1 ? x.toFixed(2).replace(/0$/, '') : x >= .01 ? x.toFixed(2) : x.toFixed(3); };
+  const oddsRow = (L, kind) => odds(L, kind).map((p, k) => `<li class="r${k}" style="--rc:${RAR[k].c}"><i></i>${RAR[k].n}<b>${pctS(p)}%</b></li>`).join('');
   const potLine = v => v.pot ? `+${POTS[v.pot.lv - 1].boost * 100}% · ${v.pot.left} left` : 'None';
   function shopHTML(d, v) {
     const L = luck(), cp = cratePrice('skin'), hp = cratePrice('charm'), wpp = cratePrice('weapon'), have = v.cr.skin + v.cr.charm + v.cr.weapon;
@@ -835,15 +992,15 @@
       <div class="crates">
         <article class="crate">${LUCKY()}
           <div><h2>Lucky Crate</h2><p>One random skin for Chess, Plinko, Crash, Mines, Pool, Wheel or Table Hockey. Already own it? You get ${d.fmt(dupeAmt())} chips instead.</p>
-          <ul class="odds">${oddsRow(L)}</ul>${buyBtn('skin', cp)}<button class="vsb ghost cview-b" data-view="skin">See what's inside</button>${v.cr.skin ? `<p class="own">You have ${v.cr.skin} unopened</p>` : ''}</div>
+          <ul class="odds">${oddsRow(L, 'skin')}</ul>${buyBtn('skin', cp)}<button class="vsb ghost cview-b" data-view="skin">See what's inside</button>${v.cr.skin ? `<p class="own">You have ${v.cr.skin} unopened</p>` : ''}</div>
         </article>
         <article class="crate ch">${CHARMC()}
           <div><h2>Charm Crate</h2><p>A charm for one game. For your next ${charmPlays()} bets there it adds 10–100% to your winnings and hands back 5–20% of what you lose. Head-to-head matches don't count.</p>
-          <ul class="odds">${oddsRow(L)}</ul>${buyBtn('charm', hp)}<button class="vsb ghost cview-b" data-view="charm">See what's inside</button>${v.cr.charm ? `<p class="own">You have ${v.cr.charm} unopened</p>` : ''}</div>
+          <ul class="odds">${oddsRow(L, 'charm')}</ul>${buyBtn('charm', hp)}<button class="vsb ghost cview-b" data-view="charm">See what's inside</button>${v.cr.charm ? `<p class="own">You have ${v.cr.charm} unopened</p>` : ''}</div>
         </article>
         <article class="crate wp">${WEAPC()}
           <div><h2>Weapon Crate</h2><p>One of ${WPN.length} weapons to flex on your profile. Equip one for a passive boost across the casino (cheaper crates, more luck, bigger refills) and a finisher that plays when you win a party game.</p>
-          <ul class="odds">${oddsRow(L)}</ul>${buyBtn('weapon', wpp)}<button class="vsb ghost cview-b" data-view="weapon">See what's inside</button>${v.cr.weapon ? `<p class="own">You have ${v.cr.weapon} unopened</p>` : ''}</div>
+          <ul class="odds">${oddsRow(L, 'weapon')}</ul>${buyBtn('weapon', wpp)}<button class="vsb ghost cview-b" data-view="weapon">See what's inside</button>${v.cr.weapon ? `<p class="own">You have ${v.cr.weapon} unopened</p>` : ''}</div>
         </article>
       </div>
       <p class="note" style="margin-top:10px">Odds shown ${L ? `include +${Math.round(L * 100)}% luck` : 'without a luck potion'}. Luck counts when you open a crate, not when you buy it.</p>
@@ -1070,5 +1227,5 @@
   function show(v) { page = v === 'store' || v === 'inventory' || v === 'profile' ? v : ''; if (!page) closeView(); if (!page && modal && !modal.hidden && !busy) closeModal(); refresh(); }
   function bal() { if (!busy) refresh(); else badge(); pill(); }
 
-  window.SHOP = { sk, charm, pill, show, bal, badge, unWait, unMark: () => { inv().pf.unAt = Date.now(); D().save(); refresh(); }, av: (av, un) => okAv(av) ? avHTML(av, un) : '', styleOf: st => PSID[st] ? st : '', gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, setProf, pubProf, _odds: odds, _inv: inv, _item: itemHTML, WPN, WPID, wpSvg, finisher, myWp: () => { const w = myWp(); return w ? w.id : ''; }, refillAmt };
+  window.SHOP = { sk, charm, pill, show, bal, badge, unWait, unMark: () => { inv().pf.unAt = Date.now(); D().save(); refresh(); }, av: (av, un) => okAv(av) ? avHTML(av, un) : '', styleOf: st => PSID[st] ? st : '', gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, setProf, pubProf, _odds: odds, _inv: inv, _item: itemHTML, WPN, WPID, wpSvg, finisher, myWp: () => { const w = myWp(); return w ? w.id : ''; }, refillAmt, wpay, taxOf };
 })();
