@@ -897,10 +897,10 @@
     const W = myWp();
     const cur = W ? `<div class="wpcur" style="--rc:${RAR[W.r].c};--wc:${W.c}">${wpSvg(W.id)}<div><small>Equipped</small><b>${W.n}</b><span>${W.d}</span><button class="vsb ghost sm" data-eq="wp-none">Put away</button></div></div>`
       : `<p class="note">${v.wp.length ? 'No weapon equipped. Pick one below.' : 'No weapons yet. Open a Weapon Crate to get your first one.'}</p>`;
-    const cards = WPN.map(w => { const has = v.wp.includes(w.id), on = v.we === w.id, rc = RAR[w.r].c;
+    const cards = WPN.filter(w => v.wp.includes(w.id)).map(w => { const has = true, on = v.we === w.id, rc = RAR[w.r].c;
       if (!has && w.r === SECRET) return `<div class="lk wlk lock r6" style="--rc:${rc}"><div class="rart"><span class="qm">?</span></div><b>???</b><i>Secret</i><span class="lkd">${RAR[SECRET].w}% from a Weapon Crate</span></div>`;
       return `<div class="lk wlk r${w.r} ${has ? '' : 'lock'} ${on ? 'eq' : ''}" style="--rc:${rc};--wc:${w.c}"><div class="rart wart">${wpSvg(w.id)}</div><b>${w.n}</b><i>${RAR[w.r].n}</i><span class="wpd">${w.d}</span>${has ? `<button class="vsb ${on ? 'ok' : 'ghost'}" data-eq="${w.id}" ${on ? 'disabled' : ''}>${on ? 'Equipped' : 'Equip'}</button>` : '<span class="lkd">From the Weapon Crate</span>'}</div>`; }).join('');
-    return `${cur}<div class="locker wlocker">${cards}</div>`;
+    return cards ? `${cur}<div class="locker wlocker">${cards}</div>` : cur;
   }
   /* ================= the party finisher: plays when the winner has a weapon ================= */
   let finEl = null;
