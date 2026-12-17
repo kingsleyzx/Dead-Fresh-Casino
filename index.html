@@ -954,6 +954,34 @@ kbd{font:700 13px Rubik,sans-serif;background:var(--p1);border:1px solid var(--l
 .ps-gold .pact .vsb.ghost{border-color:#d9a92c;color:#ffe27a}
 @keyframes goldsh{to{background-position:0 0,100% 0}}
 @keyframes crown{50%{transform:translateY(-5px) rotate(-3deg)}}
+/* --- Sweet Pink: pastel anime --- */
+.prcard.ps-sweet{color:#5b3550;border:2px solid #f7b8d4;background:radial-gradient(120% 60% at 50% 0,rgba(255,255,255,.65),transparent 60%),repeating-linear-gradient(90deg,#ffe4f0 0 22px,#fff5fa 22px 44px);box-shadow:0 0 0 4px rgba(255,214,234,.18),0 0 54px -12px rgba(255,150,200,.65),0 24px 60px -30px #000}
+.prcard.ps-sweet::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(247,184,212,.5) 2px,transparent 2.6px) 0 0/26px 26px;-webkit-mask:linear-gradient(90deg,transparent 40%,#000);mask:linear-gradient(90deg,transparent 40%,#000)}
+.ps-sweet .pcover{height:230px;background:url(img/styles/sweet.jpg) center 46%/cover #fde6f1}
+.ps-sweet .pcover::after{background:linear-gradient(180deg,transparent 72%,rgba(255,236,245,.6) 90%,#ffeef6)}
+.ps-sweet .pfx{z-index:2;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'><path d='M12 21 2.6 11.8A5.6 5.6 0 0 1 12 4a5.6 5.6 0 0 1 9.4 7.8z' fill='%23fff' fill-opacity='.85' stroke='%23f49ac4' stroke-width='1.6'/></svg>") 6% 26%/22px no-repeat,url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'><path d='M12 21 2.6 11.8A5.6 5.6 0 0 1 12 4a5.6 5.6 0 0 1 9.4 7.8z' fill='%23ffd6ea' stroke='%23e2609c' stroke-width='1.4'/></svg>") 16% 14%/15px no-repeat,url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'><path d='M12 21 2.6 11.8A5.6 5.6 0 0 1 12 4a5.6 5.6 0 0 1 9.4 7.8z' fill='%23fff' fill-opacity='.85' stroke='%23d9a5ec' stroke-width='1.6'/></svg>") 27% 34%/18px no-repeat;animation:sweetf 3.2s ease-in-out infinite;filter:drop-shadow(0 2px 4px rgba(226,96,156,.35))}
+@keyframes sweetf{50%{transform:translateY(-6px)}}
+.ps-sweet .pav{padding:5px;background:conic-gradient(from var(--sang),#ffd6ea,#f08cb8 25%,#d9b8ec 50%,#ffffff 75%,#ffd6ea);animation:sspin 5s linear infinite;box-shadow:0 0 0 5px #ffeef6,0 10px 26px -8px rgba(180,80,140,.55)}
+.ps-sweet .pwho h1{background:linear-gradient(100deg,#e2609c 0%,#f49ac4 30%,#b07cd8 55%,#e2609c 80%,#f49ac4 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:glint 7s linear infinite;filter:drop-shadow(0 2px 0 #fff)}
+.ps-sweet .pbio{color:#6e4a63}.ps-sweet .pbio.none{color:#a77d98}
+.ps-sweet .pchips span{background:rgba(255,255,255,.8);border-color:#f7b8d4;color:#9b6f8c}.ps-sweet .pchips b{color:#5b3550}
+.ps-sweet .pact .vsb.ghost,.ps-sweet .psec .vsb.ghost{background:#fff;border-color:#f08cb8;color:#c2477f}
+.ps-sweet .pact .vsb.ok{background:#f08cb8;color:#fff;border-color:#c2477f;box-shadow:0 0 12px rgba(240,140,184,.5)}
+.ps-sweet .shh{color:#5b3550}.ps-sweet .shh small,.ps-sweet .pin>.note{color:#9b6f8c}
+.prcard.ps-sweet .pin .pft,.prcard.ps-sweet .pin .pflist{background:rgba(255,255,255,.82);border:1.5px solid #f7c4dc;box-shadow:0 6px 18px -10px rgba(226,96,156,.45)}
+.ps-sweet .pft small,.ps-sweet .pft span,.ps-sweet .pflist dt,.ps-sweet .pflist dd small{color:#9b6f8c}.ps-sweet .pft b,.ps-sweet .pflist dd{color:#5b3550}
+.ps-sweet .pflist div{border-bottom-color:rgba(226,96,156,.18)}
+.ps-sweet .pft.pos b,.ps-sweet .pflist .pos dd{color:#139a63}.ps-sweet .pft.neg b,.ps-sweet .pflist .neg dd{color:#e0446a}
+.ps-sweet .pedit,.ps-sweet .pkbar,.ps-sweet .pfshow,.ps-sweet .pkgrid{color:var(--ink)}
+.pmini.ps-sweet{--ring:conic-gradient(#ffd6ea,#f08cb8,#d9b8ec,#ffd6ea);border-color:#f7b8d4;background:repeating-linear-gradient(90deg,#ffe4f0 0 6px,#fff5fa 6px 12px)}
+.pmini.ps-sweet .pmc{background:url(img/styles/sweet.jpg) center 30%/cover}.pmini.ps-sweet .pma{box-shadow:0 0 0 2px #fff0f7}
+.pmini.ps-sweet .pmn{background:linear-gradient(90deg,#e2609c,#b07cd8)}.pmini.ps-sweet .pmb{background:rgba(155,111,140,.4)}
+.psty.psty-sweet{color:#5b3550;background:linear-gradient(160deg,#fff3f9,#ffd9ea 60%,#f3d6f6) padding-box,linear-gradient(120deg,#f49ac4,#d9b8ec 50%,#ffd6ea) border-box;border:2px solid transparent;box-shadow:0 0 30px -10px rgba(244,154,196,.7)}
+.psty.psty-sweet p{color:#8e6381}.psty.psty-sweet h3 small{background:#f08cb8;color:#fff}
+.psty.psty-sweet .vsb{background:linear-gradient(180deg,#f7a8cc,#e2609c);border-color:#b8417a;color:#fff;box-shadow:0 0 12px rgba(226,96,156,.45)}
+.psty.psty-sweet .vsb:disabled{opacity:.55}.psty.psty-sweet .vsb.ghost{background:#fff;color:#c2477f;border-color:#f08cb8;box-shadow:none}.psty.psty-sweet .vsb.ok{background:#fff;color:#139a63;border-color:#7fd8b0;box-shadow:none}
+.pmini.ps-sweet .pmc{background-position:center 46%}
+@media(max-width:600px){.ps-sweet .pcover{height:170px}.ps-sweet .pwho{padding-top:10px}}
 /* shop minis follow the new looks */
 .pmini.ps-blue .pmc{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='24'><path d='M7 0l7 4v8l-7 4-7-4V4z' fill='none' stroke='white' stroke-opacity='.15'/></svg>") 0 0/28px 24px,radial-gradient(60% 90% at 20% 110%,rgba(0,255,214,.5),transparent 60%),linear-gradient(120deg,#020a22,#0a2f8f 40%,#0f6fd8 70%,#04154a)}
 .pmini.ps-gold{border-color:#d9a92c}.pmini.ps-gold .pmc{background:repeating-conic-gradient(from -90deg at 50% 115%,rgba(20,12,0,.5) 0 3deg,transparent 3deg 9deg),linear-gradient(115deg,#5a3d06,#f9d76b 20%,#b8860b 38%,#fff3b0 50%,#c8961e 64%,#f7d36a 80%,#6b4a08)}

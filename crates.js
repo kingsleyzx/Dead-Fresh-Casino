@@ -35,6 +35,7 @@
   const PSTY = [
     { id: 'blue', n: 'Cool Blue', cost: 100000, c: '#29d3ff', d: 'Electric blue cover with an icy glow.' },
     { id: 'chrome', n: 'Chrome', cost: 250000, c: '#dfe4ea', d: 'Polished chrome with a moving shine.' },
+    { id: 'sweet', n: 'Sweet Pink', cost: 300000, c: '#f49ac4', d: 'Pastel pink stripes, floating hearts and an anime cover.' },
     { id: 'gold', n: 'Gold', cost: 500000, c: '#ffd84d', d: 'Solid gold with sparkles. The flex.' }
   ];
   const PSID = {}; PSTY.forEach(x => { PSID[x.id] = x; });
@@ -647,7 +648,7 @@
       <div class="gps">${GPS.map(g => { const own = v.gp[g.id], on = v.opt[g.id]; return `<article class="gp ${own ? 'own' : ''}">${GP_SVG}<div><h3>${g.n}${own ? '<small>Owned</small>' : ''}</h3><p>${g.d}</p>${own ? passSwitch(g.id, on) : `<button class="go" data-buypass="${g.id}" ${g.cost > d.S.bal ? 'disabled' : ''}>${g.cost > d.S.bal ? `Need ${d.fmt(g.cost)} chips` : `Buy for ${d.fmt(g.cost)} chips`}</button>`}</div></article>`; }).join('')}</div>
       <h2 class="shh">Profile styles</h2>
       <p class="note">Change how your profile looks to everyone who opens it from the leaderboard. Buy once, swap any time from your profile.</p>
-      <div class="pstys">${PSTY.map(x => { const own = v.ps.includes(x.id), on = v.pf.st === x.id; return `<article class="psty" style="--rc:${x.c}">${styleMini(x.id)}<div><h3>${x.n}${own ? '<small>Owned</small>' : ''}</h3><p>${x.d}</p>${own ? `<button class="vsb ${on ? 'ok' : 'ghost'}" data-pst="${x.id}" ${on ? 'disabled' : ''}>${on ? 'Equipped' : 'Equip'}</button>` : `<button class="vsb" data-buyst="${x.id}" ${x.cost > d.S.bal ? 'disabled' : ''}>Buy · ${d.fmt(x.cost)}</button>`}</div></article>`; }).join('')}</div>
+      <div class="pstys">${PSTY.map(x => { const own = v.ps.includes(x.id), on = v.pf.st === x.id; return `<article class="psty psty-${x.id}" style="--rc:${x.c}">${styleMini(x.id)}<div><h3>${x.n}${own ? '<small>Owned</small>' : ''}</h3><p>${x.d}</p>${own ? `<button class="vsb ${on ? 'ok' : 'ghost'}" data-pst="${x.id}" ${on ? 'disabled' : ''}>${on ? 'Equipped' : 'Equip'}</button>` : `<button class="vsb" data-buyst="${x.id}" ${x.cost > d.S.bal ? 'disabled' : ''}>Buy · ${d.fmt(x.cost)}</button>`}</div></article>`; }).join('')}</div>
       <p class="note" style="margin-top:22px">Everything here is bought with play chips. There's no real money anywhere in the casino.</p>`;
   }
   const GP_SVG = '<svg class="gpi" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="10" width="40" height="28" rx="7" fill="#c6f42d" stroke="#101b16" stroke-width="2.5"/><path d="M4 19h40" stroke="#101b16" stroke-width="2.5"/><path d="M14 25l6 4.5-6 4.5zM23 25l6 4.5-6 4.5z" fill="#101b16"/><path d="M33 25v9" stroke="#101b16" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="11" r="6" fill="#ffd84d" stroke="#101b16" stroke-width="2"/><path d="M35.5 11l1.8 1.8 3.4-3.6" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
