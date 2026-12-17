@@ -70,7 +70,7 @@ html{scrollbar-color:#2f5a42 #07110c}
 .bal .num{font-size:20px;transition:color .3s}
 .bal.up .num{color:var(--lime)}.bal.down .num{color:var(--pink)}
 .bal svg{flex:none}
-.refill{border:2px solid var(--o);background:var(--gold);color:#2a1d00;border-radius:10px;padding:5px 12px;font-weight:700;min-height:36px}
+.refill{border:2px solid var(--o);background:var(--gold);color:#2a1d00;border-radius:10px;padding:5px 12px;font-weight:700;min-height:36px}.refill.wait{opacity:.6}
 .view{padding:clamp(18px,3vw,34px) max(3vw,16px) 44px;max-width:1320px;margin:0 auto;width:100%}
 footer{padding:20px max(3vw,16px) 30px;font-size:14px;color:var(--mut);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 .note{font-size:14px;color:var(--mut);margin:0}
@@ -1695,13 +1695,13 @@ const fresh=()=>({bal:START,wag:0,won:0,rounds:0,best:0,g:{}});
 let S=fresh();
 try{Object.assign(S,JSON.parse(localStorage.getItem('lucky-chips')||'{}'));}catch(e){}
 const save=()=>{dirty=true;try{localStorage.setItem('lucky-chips',JSON.stringify(S));}catch(e){}};
-let open=0;
+let open=0;const openG={};
 const A={lucky:false,peek:false};
 let shownBal=null;
 let dirty=false,synced=false,writing=false;
 function balUI(dir){
   const b=$('balBox');b.classList.remove('up','down');if(dir){b.classList.add(dir);setTimeout(()=>b.classList.remove(dir),600);}
-  $('refill').hidden=!(S.bal<START&&open===0);
+  $('refill').hidden=!(S.bal<START);$('refill').classList.toggle('wait',open>0);
   const net=S.won-S.wag;$('sNet').textContent=(net>0?'+':'')+fmt(net);$('sNet').className='num '+(net>0?'pos':net<0?'neg':'');
   $('sWag').textContent=fmt(S.wag);$('sRounds').textContent=S.rounds.toLocaleString();$('sBest').textContent=S.best?fx(S.best):'–';
   if(view==='games')statsUI();
@@ -1714,8 +1714,8 @@ function readBet(){
   if(v>S.bal){say(S.bal<1?'Out of chips. Tap Refill to top up.':'Not enough chips for that bet.','l');return 0;}
   return v;
 }
-function take(b,g){g=g||view;S.bal-=b;S.wag+=b;S.rounds++;open++;S.g=S.g||{};if(GN[g]){const o=S.g[g]||(S.g[g]={bets:0,wag:0,won:0});o.bets++;o.wag+=b;}save();balUI('down');}
-function pay(b,m,g,pvp){open=Math.max(0,open-1);let w=Math.floor(b*m*100)/100;const cx=g&&!pvp&&GN[g]?SHOP.charm(g,b,w):null;if(cx){w=cx.w;if(cx.extra>0)ctoast(w>b?`Charm bonus +${fmt(cx.extra)} chips`:`Charm saved ${fmt(cx.extra)} chips`,SHOP.RAR[cx.r].c);}S.bal+=w;S.won+=w;{const df=Math.round((w-b)*100)/100;if(df>0){S.wins=(S.wins||0)+1;S.earned=(S.earned||0)+df;if(df>(S.bigw||0))S.bigw=df;}else if(df<0){S.losses=(S.losses||0)+1;S.lost=(S.lost||0)-df;}}if(g&&GN[g]){S.g=S.g||{};const o=S.g[g]||(S.g[g]={bets:0,wag:0,won:0});o.won+=w;}if(w>0&&m>S.best)S.best=m;save();balUI(w>b?'up':w<b?'down':'');
+function take(b,g){g=g||view;S.bal-=b;S.wag+=b;S.rounds++;open++;openG[g]=(openG[g]||0)+1;S.g=S.g||{};if(GN[g]){const o=S.g[g]||(S.g[g]={bets:0,wag:0,won:0});o.bets++;o.wag+=b;}save();balUI('down');}
+function pay(b,m,g,pvp){open=Math.max(0,open-1);{const k=openG[g]>0?g:Object.keys(openG).find(x=>openG[x]>0);if(k)openG[k]--;}let w=Math.floor(b*m*100)/100;const cx=g&&!pvp&&GN[g]?SHOP.charm(g,b,w):null;if(cx){w=cx.w;if(cx.extra>0)ctoast(w>b?`Charm bonus +${fmt(cx.extra)} chips`:`Charm saved ${fmt(cx.extra)} chips`,SHOP.RAR[cx.r].c);}S.bal+=w;S.won+=w;{const df=Math.round((w-b)*100)/100;if(df>0){S.wins=(S.wins||0)+1;S.earned=(S.earned||0)+df;if(df>(S.bigw||0))S.bigw=df;}else if(df<0){S.losses=(S.losses||0)+1;S.lost=(S.lost||0)-df;}}if(g&&GN[g]){S.g=S.g||{};const o=S.g[g]||(S.g[g]={bets:0,wag:0,won:0});o.won+=w;}if(w>0&&m>S.best)S.best=m;save();balUI(w>b?'up':w<b?'down':'');
   if(m>=5&&w>0)bigWin(m,w);else if(w>b){const r=$('balBox').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,22,['#ffd84d','#ffffff'],'spark',170);}
   if(g)announce(g,b,w,m);
   return w;}
@@ -2684,7 +2684,7 @@ $('dbl').onclick=()=>{betIn.value=Math.max(1,Math.min(Math.floor(S.bal),Math.flo
 $('max').onclick=()=>{betIn.value=Math.max(1,Math.floor(S.bal));};
 try{const b=localStorage.getItem('lucky-chips-bet');if(b)betIn.value=b;}catch(e){}
 betIn.addEventListener('change',()=>{try{localStorage.setItem('lucky-chips-bet',betIn.value);}catch(e){}});
-$('refill').onclick=()=>{S.bal=START;save();balUI('up');say('Topped up to 1,000 chips.','w');};
+$('refill').onclick=()=>{if(open>0){const k=Object.keys(openG).find(x=>openG[x]>0),pt=window.PARTY&&PARTY.on;const t=`You still have a ${pt?'Party':GN[k]||'game'} bet in play. Finish or forfeit it, then tap Refill.`,to=pt?'party':k;if(to&&to!==view&&(pt||GN[to])){location.hash='#'+to;setTimeout(()=>say(t,'l'),120);}else say(t,'l');return;}S.bal=START;save();balUI('up');say('Topped up to 1,000 chips.','w');};
 let armed=null;
 $('reset').onclick=e=>{const b=e.currentTarget;if(!ADMIN)return;
   if(open){say('Finish your open bets first.','l');return;}
