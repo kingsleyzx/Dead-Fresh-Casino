@@ -729,8 +729,7 @@
           <div class="pwho"><h1>@${d.esc(un)}</h1>${p.bio ? `<p class="pbio">${d.esc(p.bio)}</p>` : me ? '<p class="pbio none">No bio yet. Hit Edit profile to write one.</p>' : ''}</div>
           <div class="pact">${me ? `<button class="vsb ${profEdit ? 'ok' : 'ghost'}" data-pfedit>${profEdit ? 'Done' : 'Edit profile'}</button>` : '<button class="vsb ghost" data-pfme>My profile</button>'}</div>
         </div>
-        <div class="pchips"><span style="--rc:${rc}">Best pull <b>${p.b >= 0 ? RAR[p.b].n : 'None yet'}</b></span><span>Skins <b>${p.n}/${SK.length}</b></span><span>Crates <b>${p.c}</b></span></div>
-      </div>`;
+        <div class="pchips"><span style="--rc:${rc}">Best pull <b>${p.b >= 0 ? RAR[p.b].n : 'None yet'}</b></span><span>Skins <b>${p.n}/${SK.length}</b></span><span>Crates <b>${p.c}</b></span></div>`;
     const edit = !(me && profEdit) ? '' : (() => {
       const w = unWait(), auto = /^Player\d{4}$/.test(un);
       return `<div class="pedit">
@@ -748,14 +747,14 @@
     const picker = !(me && profPick) ? '' : `<div class="pkbar"><span>Pick up to ${SHOW_MAX} skins to show. <b>${v.pf.sc.length}/${SHOW_MAX}</b> chosen.</span><button class="vsb ghost" data-pfrar>Use my rarest</button><button class="vsb ok" data-pfpick>Done</button></div>
       <div class="pkgrid">${owned.map(s => { const i = v.pf.sc.indexOf(s.id); return `<button class="pk ${i >= 0 ? 'on' : ''}" data-pfsk="${s.id}">${itemHTML({ kind: 'skin', id: s.id, r: s.r })}${i >= 0 ? `<em>${i + 1}</em>` : ''}</button>`; }).join('') || '<p class="note">No skins yet.</p>'}</div>`;
     const tile = k => { const [n, val, cls, sub] = ST[k]; return `<div class="pft ${cls || ''}"><small>${n}</small><b>${val}</b>${sub ? `<span>${sub}</span>` : ''}</div>`; };
-    return `${head}${edit}
+    return `${head}<div class="pin">${edit}
       <div class="psec"><h2 class="shh">Showcase <small>${p.pick ? 'picked by ' + (me ? 'you' : 'them') : 'rarest skins'}</small></h2>${me && !profPick && owned.length ? '<button class="vsb ghost" data-pfpick>Choose skins</button>' : ''}</div>
       ${picker || (show.length ? `<div class="pfshow">${show.map(s => itemHTML({ kind: 'skin', id: s.id, r: s.r })).join('')}</div>` : `<p class="note">${me ? 'No skins yet. <a href="#store">Buy a Lucky Crate</a> and your pulls can go here.' : 'No skins to show yet.'}</p>`)}
       ${big.length || small.length ? `<h2 class="shh">Stats</h2>` : ''}
       ${!me && p.none ? '<p class="note">This player has not played since profiles were added, so only their leaderboard numbers are shown.</p>' : ''}
       ${big.length ? `<div class="pfbig">${big.map(tile).join('')}</div>` : ''}
       ${small.length ? `<dl class="pflist">${small.map(k => `<div class="${ST[k][2]}"><dt>${ST[k][0]}</dt><dd>${ST[k][1]}${ST[k][3] ? `<small>${ST[k][3]}</small>` : ''}</dd></div>`).join('')}</dl>` : ''}
-      ${big.length || small.length ? '<p class="note pfnote">Wins, losses, earned and lost count every bet from December 16, 2026 on. Net profit and bets placed are all time.</p>' : ''}`;
+      ${big.length || small.length ? '<p class="note pfnote">Wins, losses, earned and lost count every bet from December 16, 2026 on. Net profit and bets placed are all time.</p>' : ''}</div></div>`;
   }
   /* crop an uploaded photo to a small square so it fits in the profile */
   function upload(file) {
