@@ -1508,6 +1508,7 @@ table.gpt td:first-child{white-space:nowrap}
 .lvp .lvt{font:700 10px Rubik,sans-serif;letter-spacing:.14em;color:var(--lc)}
 .lvp i{display:block;width:70px;height:7px;border-radius:9px;background:#0007;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff14}
 .lvp u{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 60%,#fff),var(--lc));box-shadow:0 0 8px var(--lc);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.lvp{font:inherit;color:inherit;cursor:pointer}.lvp:hover{filter:brightness(1.15)}.lvp:focus-visible{outline:2px solid var(--lc);outline-offset:2px}
 .lvp.up{animation:lvup .9s cubic-bezier(.2,.8,.2,1)}
 @keyframes lvup{0%{transform:scale(1)}25%{transform:scale(1.22);box-shadow:0 0 34px var(--lc)}100%{transform:scale(1)}}
 @media(max-width:600px){.lvp{padding:3px}.lvp i,.lvp .lvt{display:none}}
@@ -1518,6 +1519,25 @@ table.gpt td:first-child{white-space:nowrap}
 .pxp u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 60%,#fff),var(--lc));box-shadow:0 0 10px var(--lc)}
 .pxp small{display:block;margin-top:5px;font:600 12px Rubik,sans-serif;color:#cfe3d8}
 .pxp small b{color:var(--lc);font-family:"Russo One",sans-serif;font-weight:400}
+#lvCard{--lc:#3dffa2;position:fixed;right:18px;bottom:18px;z-index:85;width:min(300px,calc(100vw - 36px));padding:14px 18px 12px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--lc) 22%,#0d1a13),#0b1510 70%);border:2px solid var(--lc);box-shadow:0 0 30px color-mix(in srgb,var(--lc) 40%,transparent),0 16px 40px -10px #000;pointer-events:none}
+#lvCard.on{animation:lvcin .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes lvcin{from{transform:translateY(30px) scale(.9);opacity:0}}
+#lvCard p{margin:0;font:700 11px Rubik,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--lc)}
+#lvCard h3{margin:2px 0 6px;font:400 26px "Russo One",sans-serif;color:#fff}
+#lvCard ul{margin:0;padding:0;list-style:none;font:600 14px Rubik,sans-serif;color:#e6f5ec}
+#lvCard li{padding:2px 0}#lvCard .go2{pointer-events:auto;margin-top:4px;font-size:12px}#lvCard .go2 a{color:var(--lc)}
+.lvr .lvrb{position:relative;width:min(560px,100%);max-height:min(86vh,760px);display:flex;flex-direction:column;padding:22px 22px 14px;border-radius:20px;background:linear-gradient(180deg,#14261d,#0c1712);border:2px solid #2c4a3a;box-shadow:0 30px 80px -20px #000}
+.lvr h2{margin:0;font:400 28px "Russo One",sans-serif;color:#fff}
+.lvrs{margin:4px 0 6px;font:700 13px Rubik,sans-serif;color:#c6f42d}
+.lvr .note{margin:0 0 12px;font-size:13px}
+.lvrx{position:absolute;right:12px;top:10px;width:36px;height:36px;border-radius:50%;border:2px solid #2c4a3a;background:#0b1510;color:#fff;font-size:22px;cursor:pointer}
+.lvrl{list-style:none;margin:0;padding:0 4px 0 0;overflow-y:auto;display:grid;gap:7px}
+.lvrl li{--lc:#3dffa2;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;background:#0b1510;border:1px solid #23392d;opacity:.75}
+.lvrl li b{display:grid;place-items:center;height:34px;border-radius:10px;background:var(--lc);color:#101b16;font:400 16px "Russo One",sans-serif}
+.lvrl li span{font:600 14px Rubik,sans-serif;color:#e6f5ec}.lvrl li small{display:block;font-weight:500;font-size:12px;color:#9fbcae}
+.lvrl li i{font-style:normal;font-size:16px}
+.lvrl li.got{opacity:1;border-color:color-mix(in srgb,var(--lc) 45%,#23392d)}.lvrl li.got i{color:var(--lc)}
+.lvrl li.nx{opacity:1;border:2px solid var(--lc);box-shadow:0 0 16px color-mix(in srgb,var(--lc) 35%,transparent)}
 @media(max-width:600px){.plv{min-width:30px;height:30px;font-size:14px}}
 .pavw{position:relative;flex:none}
 .lrow .pfl{position:relative}.lrow .lvtag{position:absolute;left:24px;top:24px;margin:0;min-width:20px;height:17px;padding:0 4px;font-size:10px;border:2px solid #0d1712;border-radius:7px}
@@ -1713,7 +1733,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 </script>
 <header class="top">
   <button class="who" id="who" type="button" hidden aria-label="Change your username"></button>
-  <span class="lvp" id="lvP" hidden><b id="lvN">1</b><span class="lvt">LVL</span><i><u id="lvF"></u></i></span>
+  <button type="button" class="lvp" id="lvP" hidden aria-label="Level rewards"><b id="lvN">1</b><span class="lvt">LVL</span><i><u id="lvF"></u></i></button>
   <span class="badge" id="admBadge" hidden>Lucky mode</span>
   <a class="invb pfb" id="pfB" href="#profile" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="10" fill="#c6f42d"/><circle cx="12" cy="10" r="3.4" fill="#ffd84d"/><path d="M6.2 18.6c1.2-2.6 3.3-3.9 5.8-3.9s4.6 1.3 5.8 3.9"/></svg><span>Profile</span></a>
   <a class="invb" id="invB" href="#inventory" aria-label="Inventory"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7 8V6.5a5 5 0 0 1 10 0V8"/><path d="M4.5 10a2.5 2.5 0 0 1 2.5-2.5h10a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 19z" fill="#ffd84d"/><path d="M8 13.5h8v4H8z" fill="#c6f42d"/><path d="M12 13.5v1.5"/></svg><span>Inventory</span><b id="invN" hidden>0</b></a>
@@ -2045,6 +2065,11 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="win" aria-live="polite"></div>
 <div id="ctoast" aria-live="polite"></div>
+<div id="lvCard" class="lvcard" hidden aria-live="polite"><p>⭐ Level up</p><h3 id="lvcT">Level 2</h3><ul id="lvcL"></ul></div>
+<div class="crm lvr" id="lvR" hidden role="dialog" aria-modal="true" aria-labelledby="lvRH"><div class="lvrb"><button type="button" class="lvrx" data-lvx aria-label="Close">×</button>
+  <h2 id="lvRH">Level rewards</h2><p class="lvrs" id="lvRS"></p>
+  <p class="note">Every chip you bet earns 2 XP. Every level up pays chips, worth 10% of what you bet to reach it. Every 5 levels adds crates, and levels 25, 50, 75 and 100 pay extra. Rewards go straight to your balance and inventory.</p>
+  <ul class="lvrl" id="lvRL"></ul></div></div>
 <div id="unm" class="unm" hidden><form id="unf" class="unbox" role="dialog" aria-modal="true" aria-labelledby="unh">
   <h2 id="unh">Pick a username</h2>
   <p>This is the only name other players see: on the leaderboard, in chat and in head-to-head matches. 3 to 16 letters, numbers or underscores.</p>
@@ -2084,7 +2109,7 @@ const Cn=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r;};
 /* ---------- wallet ---------- */
 const START=1000;
 const RFA=()=>window.SHOP&&SHOP.refillAmt?SHOP.refillAmt():START;
-const fresh=()=>({bal:START,wag:0,won:0,rounds:0,best:0,g:{},xp:0});
+const fresh=()=>({bal:START,wag:0,won:0,rounds:0,best:0,g:{},xp:0,lvr:1});
 let S=fresh();
 try{Object.assign(S,JSON.parse(localStorage.getItem('lucky-chips')||'{}'));}catch(e){}
 /* ===== levels: every chip you bet is worth 2 XP, up to level 100 ===== */
@@ -2093,6 +2118,17 @@ function lvOf(xp){xp=Math.max(0,Number(xp)||0);let l=1;while(l<LV_MAX&&xp>=LV_NE
 const lvTier=l=>l>=100?6:l>=80?5:l>=60?4:l>=40?3:l>=25?2:l>=10?1:0;
 const LVC=['#b9d3c6','#3dffa2','#4db8ff','#c77dff','#ffd84d','#ff3b5c','#c6f42d'];
 if(!(Number(S.xp)>=0)||S.xp===undefined)S.xp=XP_PER*(Number(S.wag)||0);
+if(!(Number(S.lvr)>=1))S.lvr=lvOf(S.xp).l; // no back pay for levels reached before rewards existed
+/* level rewards: chips every level (10% of the chips bet to reach it), crates every 5 levels */
+const nice=n=>{const m=Math.pow(10,Math.max(0,Math.floor(Math.log10(Math.max(1,n)))-1));return Math.round(n/m)*m;};
+function lvRew(l){const r={chips:Math.max(250,nice(LV_NEED[l-2]*.05)),cr:{}};
+  if(l%5===0)r.cr={skin:1,charm:1};
+  if(l%10===0)r.cr={skin:2,charm:1,weapon:1};
+  if(l%25===0)r.cr={...r.cr,skin:Math.max(2,r.cr.skin||0),weapon:2};
+  if(l===LV_MAX)r.cr={skin:10,charm:5,weapon:5};
+  return r;}
+const CRN={skin:'Lucky Crate',charm:'Charm Crate',weapon:'Weapon Crate'};
+const rewTxt=(r,ch=true)=>[ch&&r.chips?fmt(r.chips).replace(/\.00$/,'')+' chips':'',...['weapon','skin','charm'].filter(k=>r.cr[k]).map(k=>`${r.cr[k]} ${CRN[k]}${r.cr[k]>1?'s':''}`)].filter(Boolean);
 const save=()=>{dirty=true;try{localStorage.setItem('lucky-chips',JSON.stringify(S));}catch(e){}};
 let open=0;const openG={};
 const A={lucky:false,peek:false};
@@ -2120,7 +2156,21 @@ function readBet(){
   if(v>S.bal){say(S.bal<1?'Out of chips. Topping you back up…':'Not enough chips for that bet.','l');return 0;}
   return v;
 }
-function take(b,g){g=g||view;const l0=lvOf(S.xp).l;S.xp=(Number(S.xp)||0)+XP_PER*b;S.bal-=b;S.wag+=b;S.rounds++;open++;openG[g]=(openG[g]||0)+1;S.g=S.g||{};if(GN[g]){const o=S.g[g]||(S.g[g]={bets:0,wag:0,won:0});o.bets++;o.wag+=b;}save();balUI('down');lvUI(l0);}
+function take(b,g){g=g||view;const l0=lvOf(S.xp).l;S.xp=(Number(S.xp)||0)+XP_PER*b;S.bal-=b;S.wag+=b;S.rounds++;open++;openG[g]=(openG[g]||0)+1;S.g=S.g||{};if(GN[g]){const o=S.g[g]||(S.g[g]={bets:0,wag:0,won:0});o.bets++;o.wag+=b;}save();balUI('down');lvUI(l0);lvClaim();}
+function lvClaim(){if(!synced)return;const L=lvOf(S.xp).l;if(!(S.lvr<L))return;const from=S.lvr;let chips=0;const cr={};
+  const v=window.SHOP&&SHOP._inv?SHOP._inv():null;
+  while(S.lvr<L){S.lvr++;const r=lvRew(S.lvr);chips+=r.chips;for(const k in r.cr)cr[k]=(cr[k]||0)+r.cr[k];}
+  S.bal=Math.min(1e15,S.bal+chips);if(v)for(const k in cr)v.cr[k]=Math.min(9999,(v.cr[k]||0)+cr[k]);
+  save();balUI('up');try{SHOP.refresh&&SHOP.refresh();}catch(e){}
+  const el=$('lvCard'),c=LVC[lvTier(L)];el.style.setProperty('--lc',c);
+  $('lvcT').textContent=L>from+1?`Levels ${from+1}–${L}`:`Level ${L}`;
+  $('lvcL').innerHTML=rewTxt({chips,cr}).map(t=>`<li>+ ${esc(t)}</li>`).join('')+(Object.keys(cr).length?'<li class="go2"><a href="#inventory">Open them in your inventory →</a></li>':'');
+  el.hidden=false;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(lvClaim.t);lvClaim.t=setTimeout(()=>{el.hidden=true;},Object.keys(cr).length?7000:4200);
+  if(Object.keys(cr).length)rain(40);}
+function lvRoad(){const L=lvOf(S.xp).l,rows=[];for(let l=5;l<=LV_MAX;l+=5){const r=lvRew(l),got=l<=S.lvr,tier=LVC[lvTier(l)];
+    rows.push(`<li class="${got?'got':l===Math.ceil((L+1)/5)*5?'nx':''}" style="--lc:${tier}"><b>${l}</b><span>${esc(rewTxt(r,false).join(' · '))}<small>+ ${esc(fmt(r.chips).replace(/\.00$/,''))} chips</small></span><i>${got?'✓':'🔒'}</i></li>`);}
+  const v=lvOf(S.xp);$('lvRS').textContent=L>=LV_MAX?`Level ${LV_MAX} · max level`:`Level ${L} · ${fmt(v.cur)} / ${fmt(v.need)} XP to level ${L+1} (next: +${fmt(lvRew(L+1).chips).replace(/\.00$/,'')} chips)`;
+  $('lvRL').innerHTML=rows.join('');$('lvR').hidden=false;const nx=$('lvRL').querySelector('.nx');if(nx)nx.scrollIntoView({block:'center'});}
 function lvUI(l0){const el=$('lvP');if(!el)return;const v=lvOf(S.xp),c=LVC[lvTier(v.l)];el.style.setProperty('--lc',c);$('lvN').textContent=v.l;$('lvF').style.width=(v.l>=LV_MAX?100:Math.min(100,v.cur/v.need*100))+'%';
   el.title=v.l>=LV_MAX?`Level ${LV_MAX} · max level · ${fmt(S.xp)} XP`:`Level ${v.l} · ${fmt(v.cur)} / ${fmt(v.need)} XP to level ${v.l+1}`;
   if(l0&&v.l>l0){el.classList.remove('up');void el.offsetWidth;el.classList.add('up');setTimeout(()=>ctoast(v.l>=LV_MAX?`MAX LEVEL! You hit level ${LV_MAX}`:`Level up! You're now level ${v.l}`,c,'⭐'),250);
@@ -2623,9 +2673,9 @@ async function loadWallet(){
   wDoc=DB.doc('data/users/'+ME+'/wallet');
   try{const snap=await wDoc.get();
     if(snap.exists){const d=snap.data(),num=v=>Number(v)||0;
-      if(!open){if(okUN(d.un)&&!UN){setUN(d.un,true);$('unm').hidden=true;}Object.assign(S,{bal:num(d.bal),wag:num(d.wag),won:num(d.won),rounds:num(d.rounds),best:num(d.best),cheat:!!d.cheat,gn:num(d.gn),g:(d.g&&typeof d.g==='object')?d.g:{},inv:(d.inv&&typeof d.inv==='object')?d.inv:(S.inv||{}),spent:num(d.spent)||num(S.spent),wins:num(d.wins),losses:num(d.losses),earned:num(d.earned),lost:num(d.lost),bigw:num(d.bigw),xp:d.xp!==undefined?num(d.xp):XP_PER*num(d.wag)});lvUI();
+      if(!open){if(okUN(d.un)&&!UN){setUN(d.un,true);$('unm').hidden=true;}Object.assign(S,{bal:num(d.bal),wag:num(d.wag),won:num(d.won),rounds:num(d.rounds),best:num(d.best),cheat:!!d.cheat,gn:num(d.gn),g:(d.g&&typeof d.g==='object')?d.g:{},inv:(d.inv&&typeof d.inv==='object')?d.inv:(S.inv||{}),spent:num(d.spent)||num(S.spent),wins:num(d.wins),losses:num(d.losses),earned:num(d.earned),lost:num(d.lost),bigw:num(d.bigw),xp:d.xp!==undefined?num(d.xp):XP_PER*num(d.wag)});S.lvr=d.lvr!==undefined?Math.max(1,num(d.lvr)):lvOf(S.xp).l;lvUI();
         try{localStorage.setItem('lucky-chips',JSON.stringify(S));}catch(e){}shownBal=S.bal;$('bal').textContent=fmt(S.bal);balUI();}
-      synced=true;dirty=!!open;applyGrants();}
+      synced=true;dirty=!!open;applyGrants();lvClaim();}
     else if(!(snap.metadata&&snap.metadata.fromCache)){synced=true;dirty=true;applyGrants();flush();}
   }catch(e){}
 }
@@ -2637,7 +2687,7 @@ async function pubName(){if(!DB||!ME||!UN||UN===pubUN||pubBusy)return;pubBusy=tr
 async function flush(){
   pubName();
   if(!synced||!dirty||writing||!DB||!ME)return;writing=true;dirty=false;
-  try{await wDoc.set({bal:S.bal,wag:S.wag,won:S.won,rounds:S.rounds,best:S.best,cheat:!!S.cheat,g:S.g||{},gn:S.gn||0,inv:S.inv||{},spent:S.spent||0,wins:S.wins||0,losses:S.losses||0,earned:S.earned||0,lost:S.lost||0,bigw:S.bigw||0,xp:S.xp||0,un:UN||'',ts:Date.now()});}catch(e){}
+  try{await wDoc.set({bal:S.bal,wag:S.wag,won:S.won,rounds:S.rounds,best:S.best,cheat:!!S.cheat,g:S.g||{},gn:S.gn||0,inv:S.inv||{},spent:S.spent||0,wins:S.wins||0,losses:S.losses||0,earned:S.earned||0,lost:S.lost||0,bigw:S.bigw||0,xp:S.xp||0,lvr:S.lvr||1,un:UN||'',ts:Date.now()});}catch(e){}
   if(S.rounds>0&&canPost!==false){try{await DB.doc('board/'+ME).set({uid:ME,un:UN||'',net:Math.round((S.won-S.wag)*100)/100,best:S.best,rounds:S.rounds,lv:lvOf(S.xp).l,admin:!!S.cheat,pf:SHOP.pubProf(),ts:Date.now()});}catch(e){canPost=false;chatRO();}}
   writing=false;
 }
@@ -2834,6 +2884,8 @@ function hDraw(){
 /* ================= usernames ================= */
 let UN='',boardRows=[];
 try{const v=localStorage.getItem('lucky-chips-name');if(okUN(v))UN=v;}catch(e){}
+$('lvP').addEventListener('click',lvRoad);$('lvR').addEventListener('click',e=>{if(e.target.id==='lvR'||e.target.closest('[data-lvx]'))$('lvR').hidden=true;});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lvR').hidden)$('lvR').hidden=true;});
 function whoUI(){const w=$('who');if(UN){w.innerHTML='<i>@</i>'+esc(UN)+' <span aria-hidden="true">✎</span>';w.hidden=false;}else w.hidden=true;$('lvP').hidden=w.hidden;lvUI();}
 function setUN(v,quiet){UN=v;try{localStorage.setItem('lucky-chips-name',v);}catch(e){}whoUI();dirty=true;if(typeof lobbyPresence==='function')lobbyPresence();
   if(!quiet)renderBoardAgain();}
