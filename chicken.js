@@ -49,9 +49,10 @@
   }
   // a safe lane: carts about to reach the chicken screech to a stop above it, then the cones go up
   function clearLane(i) {
-    for (const c of G.carts) if (c.lane === i && !c.gone) {
-      if (c.y + 48 > GY - 70 && c.y - 48 < GY + 46) c.y = GY + 100;         // already through
-      else if (c.y < GY) { c.brake = Math.min(GY - 112, Math.max(c.y, BAR - 60)); }
+    let stop = GY - 112;
+    for (const c of G.carts.filter(c => c.lane === i && !c.gone && !c.killer).sort((a, b) => b.y - a.y)) {
+      if (c.y + 48 > GY - 70 && c.y - 48 < GY + 46) { c.y = GY + 100; c.brake = null; }   // already through
+      else if (c.y < GY) { c.brake = Math.min(stop, Math.max(c.y, BAR - 60)); stop = c.brake - 130; }   // queue up behind the cones
     }
   }
   function land() {
@@ -59,8 +60,12 @@
     const d = D(), n = LV[G.lv].n;
     if (!h.safe) { // the cart that gets you
       G.state = 'hit';
-      G.killer = { lane: h.to, y: -OY - 140, v: 1250, col: CARTC[Math.floor(Math.random() * CARTC.length)], killer: true };
-      G.carts.push(G.killer); ui(); return;
+      const near = G.carts.filter(c => c.lane === h.to && !c.gone && c.brake == null && c.y - 48 < GY).sort((a, b) => b.y - a.y)[0];
+      if (near) { G.killer = near; near.killer = true; near.v = Math.max(near.v, 1100); }
+      else { G.killer = { lane: h.to, y: -OY - 140, v: 1250, col: CARTC[Math.floor(Math.random() * CARTC.length)], killer: true }; G.carts.push(G.killer); }
+      let stop = GY - 150; // everything else in this lane stops behind it
+      for (const c of G.carts.filter(c => c.lane === h.to && c !== G.killer && !c.gone && c.brake == null && c.y < G.killer.y).sort((a, b) => b.y - a.y)) { c.brake = Math.max(c.y, Math.min(stop, G.killer.y - 130)); stop = c.brake - 130; }
+      ui(); return;
     }
     puff(posX(G.pos), GY + 20, ['#c6f42d', '#ffffff'], 8, 90);
     if (G.pos === n - 1) { cash(true); return; }
@@ -97,10 +102,10 @@
   /* ---------- simulation ---------- */
   function step(dt) {
     G.t += dt;
-    const n = LV[G.lv].n, live = G.state === 'play' || G.state === 'hit';
+    const n = LV[G.lv].n;
     if (G.hop) { G.hop.t += dt; if (G.hop.t >= G.hop.dur) { if (G.hop.fin) { G.pos = n; G.hop = null; } else land(); } }
     // traffic in the lanes the chicken has not reached yet
-    const first = Math.max(0, (live || G.state === 'end' && !G.won ? G.pos + 1 : 0)), viewL = Math.ceil((G.cam + vw() - START) / LW) + 1;
+    const first = G.state === 'idle' ? 0 : Math.max(0, G.pos + 1), viewL = Math.ceil((G.cam + vw() - START) / LW) + 1;
     for (let i = first; i < Math.min(n, viewL); i++) {
       if (G.state === 'hit' && i === G.pos) continue;
       if (G.hop && G.hop.to === i) continue;
@@ -118,6 +123,7 @@
       }
       c.y += c.v * dt;
       if (c.killer && !G.dead && c.y + 50 >= GY - 26) { splat(); c.brake = GY + 150; c.keep = 1; }
+      if (!c.killer && G.dead && c.lane === G.pos && c.y < GY && c.y + 50 >= GY - 150) { c.brake = c.y; c.keep = 1; }
     }
     G.carts = G.carts.filter(c => c.y < H + OY + 160 && !(c.gone > .5));
     for (const p of G.fx) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= p.k === 'f' ? .94 : .9; p.vy = p.vy * (p.k === 'f' ? .94 : .9) + (p.k === 'f' ? 30 : 0) * dt; p.r += p.vr * dt; }
