@@ -2006,7 +2006,11 @@ function vsClick(e){const b=e.target.closest('button[data-a]');if(!b)return;cons
     if(S.bal<i.bet){say(`You need ${fmt(i.bet)} chips to accept. Tap Refill if you're out.`,'l');return;}
     myInv=null;myAcc={id:i.id,to:p.peer};lobbyPresence();startMatch({id:i.id,g:i.g,bet:i.bet,host:false,opp:p});}
 }
-$('board').addEventListener('contextmenu',e=>{if(e.target.closest('canvas,#gfs,.mgrid'))e.preventDefault();});
+/* no browser right-click menu over the games. On Windows the menu opens when the button is let go, which can be
+   anywhere after a right-drag, so remember a right press that started on a board and block the menu that follows it */
+let rPress=false;const onBoard=t=>!!(t&&t.closest&&t.closest('#board canvas,#gfs,#board .mgrid'));
+addEventListener('mousedown',e=>{rPress=e.button===2&&onBoard(e.target);},true);
+addEventListener('contextmenu',e=>{if(rPress||onBoard(e.target))e.preventDefault();},true);
 $('vsBody').addEventListener('click',vsClick);$('vsInv').addEventListener('click',vsClick);
 async function startMatch(o){
   if(MP.on||!R)return;
