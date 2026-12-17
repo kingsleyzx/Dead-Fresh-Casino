@@ -944,6 +944,7 @@
   function canShoot() { return R.ok && G.state === 'play' && B.st === 'rest' && !G.done && R.hole === G.hole && myTurn(); }
   /* against a friend you take turns: the one with fewer hits on this hole goes next, ties go to whoever tees off first */
   function myTurn() {
+    if (G.vs === 'pt') return PT.turn === PT.me && PT.hole === G.hole && !G.me[G.hole];
     if (G.vs !== 'mp') return true;
     if (G.me[G.hole] || G.oh !== G.hole || (G.olv && G.olv !== COURSE)) return false;
     if (G.op[G.hole]) return true;
@@ -987,8 +988,9 @@
     if (s === 1 && !picked) { d.winSound(); const r = R.wrap.getBoundingClientRect(); d.burst(r.left + r.width / 2, r.top + r.height * .4, 90, ['#c6f42d', '#3dffa2', '#ffd84d', '#ffffff'], 'confetti', 420); }
     else if (good) d.winSound(); else d.tone(300, .12, 'triangle', .04);
     if (R.ok) emit(H.cup[0], H.h(H.cup[0], H.cup[1]) + .05, H.cup[1], s <= H.par ? 70 : 24, [[.78, .96, .18], [.24, 1, .64], [1, .85, .3], [1, 1, 1]], 1.4, 3.2);
-    G.scAuto = G.vs !== 'mp'; card(); hud();
+    G.scAuto = G.vs !== 'mp' && G.vs !== 'pt'; card(); hud();
     if (G.vs === 'mp') { mpAdvance(); return; }
+    if (G.vs === 'pt') return;
     setTimeout(() => {
       if (G.tok !== tok || G.state !== 'play') return;
       if (G.hole < HOLES.length - 1) startHole(G.hole + 1); else roundDone();
@@ -1073,7 +1075,7 @@
   /* each frame: whose turn it is, where the camera looks, and the shot clock */
   const SHOT_CLOCK = 45;
   function turnTick(now) {
-    if (G.vs !== 'mp' || G.state !== 'play' || R.hole !== G.hole) { C.watch = false; return; }
+    if ((G.vs !== 'mp' && G.vs !== 'pt') || G.state !== 'play' || R.hole !== G.hole) { C.watch = false; return; }
     const mine = myTurn(), busy = B.st === 'roll' || B.st === 'drop' || B.st === 'sink';
     const watch = !mine && !busy && O.on && !G.op[G.hole];
     if (watch !== C.watch) { C.watch = watch; if (watch) faceCup(O.x, O.z); }
@@ -1083,7 +1085,7 @@
     if (watch && G.otAt && (G.om === 1 || G.om === 5)) { const tgt = G.otT + (now - G.otAt) / 1000; if (Math.abs(tgt - simT) > .6) simT = tgt; else simT += (tgt - simT) * .15; }
     const can = canShoot();
     if (can !== G.wasMine) { G.wasMine = can; if (can && G.k + G.ok > 0) { aimCam(); D().tone(660, .08, 'triangle', .05); setTimeout(() => D().tone(880, .1, 'triangle', .05), 90); } }
-    if (can) { if (!G.turnT) G.turnT = now; if (now - G.turnT > SHOT_CLOCK * 1000) { const t = aimPoint(HOLES[G.hole], B.x, B.z); shoot(t[0] - B.x, t[1] - B.z, .3); say('Shot clock ran out, so a soft putt was played for you.', 'l'); } }
+    if (can) { if (!G.turnT) G.turnT = now; if (now - G.turnT > (G.vs === 'pt' ? PT_CLOCK : SHOT_CLOCK) * 1000) { const t = aimPoint(HOLES[G.hole], B.x, B.z); shoot(t[0] - B.x, t[1] - B.z, .3); say('Shot clock ran out, so a soft putt was played for you.', 'l'); } }
     else G.turnT = 0;
   }
   function faceCup(x, z) { const H = HOLES[G.hole], t = aimPoint(H, x, z); C.gyaw = Math.atan2(x - t[0], z - t[1]); C.mode = 'follow'; C.k = 3.2; }
@@ -1096,6 +1098,79 @@
     ui(); hud(); card();
   }
   function mpAbort() { if (G.vs === 'mp' && G.state === 'play') { G.state = 'idle'; G.tok++; ui(); hud(); } }
+
+  /* ---------- party: up to 8 players take turns on the same holes, one putt each ---------- */
+  const PT = { me: '', turn: '', hole: 0, act: null, rows: [], key: '', hend: false };
+  const PT_CLOCK = 30;
+  function ptBegin(o) {
+    G.vs = 'pt'; G.host = false; G.bet = o.bet; G.opp = ''; G.olv = null; G.scPin = false;
+    Object.assign(PT, { me: o.me, turn: '', hole: 0, act: null, rows: [], key: '', hend: false });
+    setCourse(o.lv); newRound(); ui();
+  }
+  // what my game tells the party: my scores, this hole's strokes and where my ball is
+  function ptMine() {
+    if (G.vs !== 'pt' || G.state !== 'play') return null;
+    const bc = B.st === 'rest' ? 0 : B.st === 'roll' ? 1 : B.st === 'sink' ? 2 : B.st === 'tube' ? 4 : B.st === 'air' ? 5 : 3;
+    return { s: HOLES.map((_, i) => G.me[i] || 0), h: G.hole, k: G.k, b: B.st === 'gone' ? null : B.st === 'air' ? [r2(B.x), r2(B.z), r2(B.y)] : [r2(B.x), r2(B.z)], m: bc, t: r2(simT) };
+  }
+  // the table as the host sees it: whose turn it is, the hole, and every other player's ball
+  function ptSync(o) {
+    if (G.vs !== 'pt' || G.state !== 'play' || !o) return;
+    if (Number.isInteger(o.hole) && o.hole > G.hole && o.hole < HOLES.length) startHole(o.hole);
+    PT.turn = o.turn || ''; PT.hole = o.hole; PT.rows = Array.isArray(o.pl) ? o.pl : [];
+    if (!!o.hend !== PT.hend) { PT.hend = !!o.hend; if (PT.hend) { G.scAuto = true; card(); } }
+    const a = PT.rows.find(p => p.id === PT.turn && p.id !== PT.me);
+    if (a && a.b && o.hole === G.hole && R.hole === G.hole) {
+      const b = a.b, m = [0, 1, 2, 3, 4, 5].includes(a.m) ? a.m : 0;
+      if (!O.on || PT.act !== a.id || m === 4 || G.om === 4) { O.on = true; O.x = b[0]; O.z = b[1]; }
+      O.tx = b[0]; O.tz = b[1]; O.ty = b.length === 3 ? b[2] : null;
+      if (m === 2 && G.om !== 2 && R.ok) { const H = HOLES[G.hole]; D().tone(140, .25, 'sawtooth', .03); emit(O.x, H.h(O.x, O.z), O.z, 50, [[.75, .92, 1], [1, 1, 1], [.45, .8, .95]], 2.2, 2.4); }
+      if (m === 3 && G.om !== 3) cupSound();
+      if ((m === 1 || m === 5) && typeof a.t === 'number' && isFinite(a.t)) { G.otT = a.t; G.otAt = performance.now(); }
+      G.om = m; G.oh = G.hole; G.opp = String(a.n || '').slice(0, 16); PT.act = a.id;
+    } else { O.on = false; G.om = 0; G.oh = G.hole; PT.act = null; G.otAt = 0; }
+    const key = PT.turn + ':' + o.hole + ':' + PT.rows.map(p => (p.s || []).join('.') + '/' + p.k).join('|');
+    if (key !== PT.key) { PT.key = key; hudKey = ''; card(); hud(); }
+  }
+  function ptEnd(t1, t2, win) {
+    if (G.vs !== 'pt') return;
+    G.state = 'done'; G.tok++; G.scAuto = true; C.watch = false; O.on = false;
+    banner(t1, t2, win ? 'w' : 'l', 'end');
+    if (win && R.ok) { const rc = R.wrap.getBoundingClientRect(); D().burst(rc.left + rc.width / 2, rc.top + rc.height * .45, 80, ['#c6f42d', '#3dffa2', '#ffd84d', '#ffffff'], 'confetti', 400); }
+    ui(); hud(); card();
+  }
+  function ptTurnTxt() { const a = PT.rows.find(p => p.id === PT.turn); return a ? (a.id === PT.me ? 'Your turn' : D().esc(a.n) + "'s turn") : ''; }
+  function ptLead() {
+    const t = PT.rows.map(p => ({ n: p.id === PT.me ? 'You' : D().esc(p.n), v: sum(p.id === PT.me ? G.me : (p.s || [])), h: (p.id === PT.me ? G.me : (p.s || [])).filter(v => v).length })).filter(x => x.h);
+    if (!t.length) return ''; t.sort((a, b) => a.v / a.h - b.v / b.h); return `${t[0].n} ${t[0].n === 'You' ? 'lead' : 'leads'}`;
+  }
+  // the other players' balls that are waiting for their turn
+  function ptGhosts(dt, H) {
+    const T = R.T; R.pg = R.pg || [];
+    const list = G.state === 'play' && R.hole === G.hole && !PT.hend ? PT.rows.filter(p => p.id !== PT.me && p.id !== PT.act && Array.isArray(p.b) && p.h === G.hole && !(p.s && p.s[G.hole])) : [];
+    while (R.pg.length < list.length) {
+      const m = new T.Mesh(R.ghost.geometry, R.ghost.material.clone()); m.castShadow = true; R.sc.add(m);
+      const tag = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthTest: false })); tag.scale.set(.9, .225, 1); tag.renderOrder = 11; R.sc.add(tag);
+      R.pg.push({ m, tag, n: '', x: 0, z: 0, id: '' });
+    }
+    R.pg.forEach((g, i) => {
+      const p = list[i]; g.m.visible = g.tag.visible = !!p; if (!p) return;
+      if (g.id !== p.id) { g.id = p.id; g.x = p.b[0]; g.z = p.b[1]; g.m.material.color.set(p.c || '#ffffff'); }
+      const a = 1 - Math.exp(-dt * 10); g.x += (p.b[0] - g.x) * a; g.z += (p.b[1] - g.z) * a;
+      const y = H.h(g.x, g.z) + BR; g.m.position.set(g.x, y, g.z); g.tag.position.set(g.x, y + .48, g.z);
+      if (g.n !== p.n) { g.n = p.n; if (g.tag.material.map) g.tag.material.map.dispose(); g.tag.material.map = new T.CanvasTexture(labelCanvas(String(p.n).slice(0, 14))); g.tag.material.needsUpdate = true; }
+    });
+  }
+  // AI players in a party: how many strokes each hole takes them, and where each stroke leaves the ball
+  function ptPlan(lv) { const o = BOT[COURSES[lv] ? lv : 'mid']; return (COURSES[lv] || MID).map(H => Math.max(1, Math.min(MAXS, H.par + o[Math.floor(Math.random() * o.length)]))); }
+  function ptTee(i) { const H = HOLES[i]; return H ? [r2(H.tee[0]), r2(H.tee[1])] : [0, 0]; }
+  function ptBotStep(i, x, z, left) {
+    const H = HOLES[i]; if (!H) return [x, z];
+    if (left <= 1) return [r2(H.cup[0]), r2(H.cup[1])];
+    const walk = (px, pz, max) => { let d = 0; for (let n = 0; n < 400 && d < max; n++) { const t = aimPoint(H, px, pz, .8), dx = t[0] - px, dz = t[1] - pz, l = Math.hypot(dx, dz); if (l < .25) break; const st = Math.min(.25, l); px += dx / l * st; pz += dz / l * st; d += st; } return [px, pz, d]; };
+    const total = walk(x, z, 1e9)[2], f = Math.min(.92, (1 / left) * (1.25 + Math.random() * .5));
+    const p = walk(x, z, total * f); return [r2(p[0]), r2(p[1])];
+  }
 
   /* ================= camera ================= */
   function camIntro() {
@@ -1238,7 +1313,7 @@
     if (R.wnorm) { R.wnorm.offset.x = (t * .02) % 1; R.wnorm.offset.y = (t * .013) % 1; }
     // the other player's ball
     turnTick(performance.now());
-    const showO = G.vs === 'mp' && G.state === 'play' && O.on && G.om !== 4 && G.oh === G.hole && R.hole === G.hole && (G.ok > 0 || G.k > 0 || G.first === 'op');
+    const showO = (G.vs === 'mp' || G.vs === 'pt') && G.state === 'play' && O.on && G.om !== 4 && G.oh === G.hole && R.hole === G.hole && (G.vs === 'pt' || G.ok > 0 || G.k > 0 || G.first === 'op');
     R.ghost.visible = R.ghostTag.visible = !!showO;
     if (showO) {
       const a = 1 - Math.exp(-dt * 14), px = O.x, pz = O.z;
@@ -1251,6 +1326,7 @@
       R.ghost.position.set(O.x, y, O.z); R.ghostTag.position.set(O.x, y + .48, O.z);
       if (R.ghostTag.userData.n !== G.opp) { R.ghostTag.userData.n = G.opp; if (R.ghostTag.material.map) R.ghostTag.material.map.dispose(); R.ghostTag.material.map = new T.CanvasTexture(labelCanvas(G.opp)); R.ghostTag.material.needsUpdate = true; }
     }
+    if (G.vs === 'pt') ptGhosts(dt, H);
     // particles
     const pa = R.parts.geometry.attributes.position, pc = R.parts.geometry.attributes.color;
     R.pv = R.pv.filter(q => (q.t += dt) < q.life);
@@ -1272,14 +1348,22 @@
   function hud() {
     const d = D(); if (!d) return; const H = HOLES[G.hole], live = G.state === 'play';
     const opTot = sum(G.op), opThru = G.op.filter(v => v).length;
-    const oppTxt = G.state === 'idle' ? '' : G.vs === 'bot' ? `${G.opp}: ${opThru ? opTot + ' thru ' + opThru : '–'}` : `${d.esc(G.opp)}: ${opThru ? opTot + ' thru ' + opThru : '–'}`;
+    const oppTxt = G.state === 'idle' ? '' : G.vs === 'pt' ? ptTurnTxt() : G.vs === 'bot' ? `${G.opp}: ${opThru ? opTot + ' thru ' + opThru : '–'}` : `${d.esc(G.opp)}: ${opThru ? opTot + ' thru ' + opThru : '–'}`;
     const key = [G.state, G.hole, G.strokes, sum(G.me), oppTxt, G.done, COURSE].join('|'); if (key === hudKey) return; hudKey = key; if (G.scPin || G.scAuto) card();
     $('gfTop').innerHTML = G.state === 'idle' ? '<b>Mini Golf</b><span>' + CNAME[COURSE] + ' · 5 holes · par ' + PARS + '</span>' : `<b>Hole ${G.hole + 1}/${HOLES.length}</b><span>${H.n} · Par ${H.par}</span>`;
     $('gfSt').innerHTML = G.state === 'idle' ? '<span>Place a bet and tee off</span>' : `<b>${live && !G.done ? 'Strokes ' + G.strokes : 'Total ' + sum(G.me)}</b><span>You ${sum(G.me) || 0}${G.me.length ? ' thru ' + G.me.filter(v => v).length : ''}${oppTxt ? ' · ' + oppTxt : ''}</span>`;
   }
   function hudTick() {
     const hint = $('gfHint'); if (!hint) return; let t = '', cls = '';
-    if (G.vs === 'mp' && G.state === 'play' && !G.done && R.hole === G.hole) {
+    if (G.vs === 'pt' && G.state === 'play' && R.hole === G.hole) {
+      const a = PT.rows.find(p => p.id === PT.turn && p.id !== PT.me), n = a ? D().esc(a.n) : '';
+      if (canShoot()) { if (!A.on) { const left = Math.max(0, Math.ceil(PT_CLOCK - (performance.now() - G.turnT) / 1000)); t = 'Your turn! Drag back from the ball to putt' + (G.turnT && left <= 15 ? ` · ${left}s` : ''); cls = 'go'; } }
+      else if (B.st === 'roll' || B.st === 'drop' || B.st === 'sink' || B.st === 'air' || B.st === 'tube') t = '';
+      else if (PT.hend) t = '';
+      else if (G.me[G.hole]) t = a ? `You're in! ${n} is putting` : `You're in!`;
+      else t = a ? `${n}'s turn${a.bot ? '' : '. Watch their putt'}` : '';
+      cls = cls || 'wt';
+    } else if (G.vs === 'mp' && G.state === 'play' && !G.done && R.hole === G.hole) {
       const n = D().esc(G.opp);
       if (canShoot()) { if (!A.on) { const left = Math.max(0, Math.ceil(SHOT_CLOCK - (performance.now() - G.turnT) / 1000)); t = 'Your turn! Drag back from the ball to putt' + (G.turnT && left <= 15 ? ` · ${left}s` : ''); cls = 'go'; } }
       else if (B.st === 'roll' || B.st === 'drop' || B.st === 'sink') t = '';
@@ -1315,6 +1399,11 @@
       const df = v - PAR[i]; return `<td class="${df < 0 ? 'un' : df > 0 ? 'ov' : 'pr'}${cur(i) ? ' cur' : ''}">${v}</td>`;
     };
     const vp = arr => { const n = arr.filter(v => v).length; if (!n) return '–'; const d = arr.reduce((t, v, i) => t + (v ? v - PAR[i] : 0), 0); return d === 0 ? 'E' : (d > 0 ? '+' : '') + d; };
+    if (G.vs === 'pt' && PT.rows.length) {
+      const rows = PT.rows.map(p => { const me = p.id === PT.me, sc = me ? G.me : (p.s || []).map(v => v || undefined); return `<tr class="${me ? 'me' : 'op'}"><td style="--pc:${p.c}"><i class="gdot"></i>${me ? 'You' : esc(String(p.n).slice(0, 10))}</td>${HOLES.map((_, i) => cell(sc[i], i, me ? G.strokes : p.h === G.hole ? p.k : 0)).join('')}<td><b>${sum(sc) || '–'}</b></td>${live ? `<td>${vp(sc)}</td>` : ''}</tr>`; }).join('');
+      return `<table class="gpt"><thead><tr><th>Hole</th>${HOLES.map((_, i) => `<th class="${cur(i) ? 'cur' : ''}">${i + 1}</th>`).join('')}<th>Tot</th>${live ? '<th>±Par</th>' : ''}</tr></thead><tbody>
+      <tr class="par"><td>Par</td>${PAR.map(p => `<td>${p}</td>`).join('')}<td>${PARS}</td>${live ? '<td></td>' : ''}</tr>${rows}</tbody></table>`;
+    }
     const opName = G.state === 'idle' ? (G.vs === 'mp' ? 'Them' : 'Bot') : G.vs === 'bot' ? 'Bot' : esc(G.opp.slice(0, 10));
     const opRun = G.vs === 'mp' && G.oh === G.hole ? G.on : 0;
     return `<table><thead><tr><th>Hole</th>${HOLES.map((_, i) => `<th class="${cur(i) ? 'cur' : ''}">${i + 1}</th>`).join('')}<th>Tot</th>${live ? '<th>±Par</th>' : ''}</tr></thead><tbody>
@@ -1330,8 +1419,8 @@
     ov.hidden = !on; R.wrap && R.wrap.classList.toggle('scon', on);
     const vb = document.querySelector('#gfView [data-a="s"]'); if (vb) vb.setAttribute('aria-pressed', String(on));
     if (on) {
-      const me = sum(G.me), op = sum(G.op), lead = !me && !op ? '' : me < op ? `You lead by ${op - me}` : op < me ? `${G.vs === 'bot' ? 'Bot' : d.esc(G.opp)} leads by ${me - op}` : 'All square';
-      ov.innerHTML = `<div class="gsch"><b>Scorecard</b><span>${G.state === 'play' ? lead : 'Final'}</span><button data-a="x" aria-label="Close scorecard">✕</button></div>` + scTable(d.esc, true) + recLine(d.esc);
+      const me = sum(G.me), op = sum(G.op), lead = G.vs === 'pt' ? ptLead() : !me && !op ? '' : me < op ? `You lead by ${op - me}` : op < me ? `${G.vs === 'bot' ? 'Bot' : d.esc(G.opp)} leads by ${me - op}` : 'All square';
+      ov.innerHTML = `<div class="gsch"><b>Scorecard</b><span>${G.state === 'play' ? lead : 'Final'}</span><button data-a="x" aria-label="Close scorecard">✕</button></div>` + scTable(d.esc, true) + (G.vs === 'pt' ? '' : recLine(d.esc));
     }
   }
   function ui() {
@@ -1404,7 +1493,7 @@
   addEventListener('visibilitychange', () => { if (!document.hidden && R.on) loop(); });
 
   window.GF = {
-    show, go, ui, mpBegin, mpTick, mpEnd, mpAbort, get busy() { return G.state === 'play'; },
+    show, go, ui, mpBegin, mpTick, mpEnd, mpAbort, ptBegin, ptMine, ptSync, ptEnd, ptPlan, ptTee, ptBotStep, MAXS, get busy() { return G.state === 'play'; },
     _G: G, _B: B, _R: R, _C: C, get _H() { return HOLES; }, _O: O, _course: lv => { setCourse(lv); }, _turn: () => canShoot(), _shoot: (a, p) => shoot(Math.cos(a), Math.sin(a), p), _hole: i => startHole(i)
   };
 })();
