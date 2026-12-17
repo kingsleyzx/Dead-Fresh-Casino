@@ -2614,14 +2614,14 @@ async function flush(){
 setInterval(flush,3000);addEventListener('pagehide',flush);
 function subBoard(){
   const t=setTimeout(()=>{$('lbRows').innerHTML='<p class="note">The leaderboard is taking a while to load.</p>';},10000);
-  try{DB.collection('board').orderBy('net','desc').limit(25).onSnapshot(async q=>{clearTimeout(t);const rows=q.docs.map(d=>{const v=d.data();return{...v,uid:v.uid||d.id};});boardRows=rows;await nameOf(rows.map(r=>r.uid));renderBoard(rows);},()=>{clearTimeout(t);$('lbRows').innerHTML='<p class="note">Could not load the leaderboard.</p>';});}catch(e){clearTimeout(t);}
+  try{DB.collection('board').orderBy('net','desc').limit(60).onSnapshot(async q=>{clearTimeout(t);const rows=q.docs.map(d=>{const v=d.data();return{...v,uid:v.uid||d.id};});boardRows=rows;await nameOf(rows.map(r=>r.uid));renderBoard(rows);},()=>{clearTimeout(t);$('lbRows').innerHTML='<p class="note">Could not load the leaderboard.</p>';});}catch(e){clearTimeout(t);}
 }
 $('lbRows').addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(!b)return;const r=boardRows.find(x=>x.uid===b.dataset.prof);if(!r)return;
   SHOP.setProf(r.uid===ME?null:{...r,un:nm(r.uid,r.un)});if(location.hash==='#profile')show('profile');else location.hash='#profile';});
 function lbAv(r){const pf=r.uid===ME&&window.SHOP&&SHOP.pubProf?SHOP.pubProf():r.pf,av=pf&&typeof pf.av==='string'?pf.av:'',n=nm(r.uid,r.un)||'?';
   return `<span class="lav">${(av&&SHOP.av(av,n))||`<span>${esc((n.replace(/^@/,'')[0]||'?').toUpperCase())}</span>`}</span>`;}
 function renderBoard(rows){
-  rows=rows.filter(r=>!BANNED.has(r.uid)).slice(0,10);
+  rows=rows.filter(r=>!BANNED.has(r.uid)&&!LBHIDE.has(r.uid)).slice(0,10);
   if(!rows.length){$('lbRows').innerHTML='<p class="note">Nobody is on the board yet. Place a bet to take the top spot.</p>';return;}
   const top=Math.max(1,...rows.map(r=>Math.abs(Number(r.net)||0)));
   $('lbRows').innerHTML=rows.map((r,i)=>{const n=Number(r.net)||0;return `<div class="lrow${r.uid===ME?' me':''}"><span class="rk">${i+1}</span><span class="nm"><button type="button" class="pfl" data-prof="${esc(r.uid)}" title="View profile">${lbAv(r)}<span class="lnm">${esc(nm(r.uid,r.un))}</span></button></span><span class="bar"><i class="${n<0?'neg':''}" style="width:${Math.abs(n)/top*100}%"></i></span><b class="${n>0?'pos':n<0?'neg':''}">${n>0?'+':''}${esc(fmt(n))}</b><span class="sm">Best hit ${r.best?esc(fx(Number(r.best))):'–'} · ${esc(fmt(Number(r.rounds)||0))} bets</span></div>`;}).join('');
@@ -3291,7 +3291,7 @@ $('fform').addEventListener('submit',async e=>{e.preventDefault();wake();
 });
 
 /* ================= chips from the house (admin grants) ================= */
-let grantOps=[],BAN=false,kickSeen=null;const BANNED=new Set();
+let grantOps=[],BAN=false,kickSeen=null;const BANNED=new Set(),LBHIDE=new Set();
 function subGrants(){if(!DB||!ME)return;
   try{DB.doc('grants/'+ME).onSnapshot(snap=>{const d=snap.exists?snap.data():null;grantOps=d&&Array.isArray(d.ops)?d.ops:[];applyGrants();
     BAN=!!(d&&d.ban);banUI();
@@ -3302,8 +3302,8 @@ function banUI(){const on=BAN&&!ADMIN;if(on){$('bwh').textContent='You\'re banne
 function kicked(){if(ADMIN)return;casinoOpen=false;document.body.classList.remove('cunlock');
   $('bwh').textContent='You were kicked';$('bwp').textContent='An admin kicked you from the casino. Reloading…';$('banwall').hidden=false;
   setTimeout(()=>{location.hash='#home';location.reload();},2500);}
-async function loadBans(){if(!DB)return;try{const q=await DB.collection('grants').limit(2000).get();BANNED.clear();
-  for(const d of q.docs){const v=d.data()||{};if(v.ban)BANNED.add(d.id);}renderBoardAgain();}catch(e){}}
+async function loadBans(){if(!DB)return;try{const q=await DB.collection('grants').limit(2000).get();BANNED.clear();LBHIDE.clear();
+  for(const d of q.docs){const v=d.data()||{};if(v.ban)BANNED.add(d.id);if(v.lbx)LBHIDE.add(d.id);}renderBoardAgain();}catch(e){}}
 function applyGrants(){
   if(!synced||!grantOps.length)return;let last=Number(S.gn)||0,delta=0,did=false;
   for(const o of grantOps.slice().sort((a,b)=>(a.n||0)-(b.n||0))){const n=Number(o&&o.n),v=Number(o&&o.v);if(!(n>last)||!Number.isFinite(v))continue;
@@ -3332,6 +3332,18 @@ async function grant(un,kind,v){
 
 async function findUser(un){un=String(un||'').replace(/^@/,'');if(!okUN(un))return null;
   let p=knownPlayers().get(un.toLowerCase());if(!p&&window.LC)p=await LC.findPlayer(un).catch(()=>null);return p&&p.uid?p:null;}
+async function lbHide(un,hide){
+  const c=hide?'leaderboardremove':'leaderboardadd';
+  if(!DB)return log('Not connected to the server.','er');
+  if(!un)return log(`Usage: ${c} <username>, like ${c} kawhi`,'er');
+  const p=await findUser(un);if(!p)return log(`No player called "${un.replace(/^@/,'')}". Type existingusers to see everyone.`,'er');
+  try{const ref=DB.doc('grants/'+p.uid),snap=await ref.get(),d=snap.exists?snap.data():{};
+    if(hide&&d.lbx)return log(`@${p.un} is already off the leaderboard.`,'er');
+    if(!hide&&!d.lbx)return log(`@${p.un} is already on the leaderboard.`,'er');
+    await ref.set({...d,ops:Array.isArray(d.ops)?d.ops:[],n:Number(d.n)||0,un:p.un,ts:Date.now(),lbx:hide});
+    if(hide)LBHIDE.add(p.uid);else LBHIDE.delete(p.uid);renderBoardAgain();
+    log(hide?`Removed @${p.un} from the leaderboard for good. Type leaderboardadd ${p.un} to undo.`:`@${p.un} is back on the leaderboard.`,'ok');
+  }catch(e){log('Could not change the leaderboard. Only admins can do this.','er');}}
 async function moderate(un,what){
   if(!DB)return log('Not connected to the server.','er');
   if(!un)return log(`Usage: ${what} <username>, like ${what} kawhi`,'er');
@@ -3415,6 +3427,9 @@ const HELP=`Commands:
   kick <name>     close the casino on their screen
   ban <name>      lock a player out of the site
   unban <name>    let a banned player back in
+  leaderboardremove <name>  hide a player from the
+                  leaderboard for good
+  leaderboardadd <name>     put them back on it
   announce <text> post an announcement every player
                   sees above the casino cards
   announce clear  remove all announcements
@@ -3438,6 +3453,7 @@ function run(raw){
   if(c==='existingusers'||c==='users'){listUsers();return;}
   if(c==='announce'||c==='ann'){const t=line.slice(cmd.length).trim();if(!t)return log('Usage: announce <message>, or announce clear','er');postAnn(/^(clear|off|none)$/i.test(t)?'':t);return;}
   if(c==='ban'||c==='unban'||c==='kick'){moderate(arg,c);return;}
+  if(c==='leaderboardremove'||c==='lbremove'||c==='leaderboardadd'||c==='lbadd'){lbHide(arg,/remove/.test(c));return;}
   if(c==='help'||c==='?')log(HELP);
   else if(c==='give'||c==='add'){const n=amt(arg);if(!(n>0))return log('Usage: give <amount>, like give 1m','er');S.bal=Math.min(CAP,S.bal+n);save();balUI('up');rain(Math.min(170,30+Math.log10(n)*16));[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.06),i*80));log(`+${fmt(n)} chips. Balance is now ${fmt(S.bal)}.`,'ok');}
   else if(c==='take'){const n=amt(arg);if(!(n>0))return log('Usage: take <amount>','er');S.bal=Math.max(0,S.bal-n);save();balUI('down');log(`Balance is now ${fmt(S.bal)}.`,'ok');}
