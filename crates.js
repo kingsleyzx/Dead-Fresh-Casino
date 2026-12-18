@@ -390,6 +390,51 @@
     s += `<g transform="translate(70 44) rotate(38)">${r}</g>`;
     return s;
   }
+  /* in-game rocket: standalone svg (own defs, no shared filters) drawn onto the crash canvas, nose up, origin at its centre */
+  const ROCK = new WeakMap();
+  function rocketSvg(p) {
+    const u = 'rk', body = p.body, fin = p.fin, bl = p.belly;
+    let d = lgr(u + 'b', [[0, lt(body, .6)], [.28, body], [.72, bl], [1, dk(bl, .55)]], 0, 0, 1, 0);
+    d += lgr(u + 'f', [[0, lt(fin, .5)], [.5, fin], [1, dk(fin, .55)]], 0, 0, 1, 0);
+    d += rgr(u + 'w', [[0, '#ffffff'], [.3, lt(p.win, .3)], [.75, p.win], [1, dk(p.win, .6)]], .35, .3, .8);
+    d += lgr(u + 'n', [[0, '#f4f7f9'], [.4, '#9aa5ae'], [1, '#262c32']], 0, 0, 1, 0);
+    d += lgr(u + 'z', [[0, '#3a4148'], [.35, '#c9d1d7'], [.6, '#6d767e'], [1, '#14181c']], 0, 0, 1, 0);
+    if (p.rainbow) d += lgr(u + 'r', RBS, 0, 0, 1, 0);
+    let r = '';
+    /* back fins (darker, behind body) */
+    r += `<path d="M-10 4L-27 22L-27 33L-11 24Z" fill="${dk(fin, .35)}" stroke="#06090b" stroke-width=".8" stroke-linejoin="round"/><path d="M10 4L27 22L27 33L11 24Z" fill="${dk(fin, .35)}" stroke="#06090b" stroke-width=".8" stroke-linejoin="round"/>`;
+    r += `<path d="M-10 6L-24 22L-24 29L-11 22Z" fill="url(#${u}f)"/><path d="M10 6L24 22L24 29L11 22Z" fill="url(#${u}f)"/>`;
+    r += `<path d="M-23.4 23L-11 15" stroke="${lt(fin, .6)}" stroke-width=".7" opacity=".8"/><path d="M23.4 23L11 15" stroke="#000" stroke-width=".7" opacity=".35"/>`;
+    /* nozzle */
+    r += `<path d="M-7.5 20H7.5L10.5 30H-10.5Z" fill="url(#${u}z)" stroke="#06090b" stroke-width=".8" stroke-linejoin="round"/><path d="M-9.6 27H9.6" stroke="#06090b" stroke-width=".6"/><ellipse cx="0" cy="30" rx="10.5" ry="1.6" fill="#0b0d10" stroke="#06090b" stroke-width=".6"/>`;
+    r += `<ellipse cx="0" cy="30" rx="7" ry=".9" fill="${p.fl2}" opacity=".9"/>`;
+    /* body */
+    r += `<path d="M0 -38C10 -29 13 -15 13 0L11.5 21H-11.5L-13 0C-13 -15 -10 -29 0 -38Z" fill="url(#${u}b)" stroke="#06090b" stroke-width="1" stroke-linejoin="round"/>`;
+    if (p.rainbow) r += `<path d="M-12.8 4H12.8L12.6 9H-12.6Z" fill="url(#${u}r)"/>`;
+    /* nose cone */
+    r += `<path d="M0 -38C10 -29 13 -15 13 -13H-13C-13 -15 -10 -29 0 -38Z" fill="url(#${u}f)"/><path d="M0 -38C-6 -31 -9 -22 -10 -14" stroke="${lt(fin, .75)}" stroke-width="1.1" fill="none" opacity=".8"/>`;
+    r += `<path d="M-13 -13H13" stroke="#06090b" stroke-width="1"/><path d="M-12.7 -11.2H12.7" stroke="${lt(body, .75)}" stroke-width=".8" opacity=".7"/>`;
+    /* panel lines + rivets */
+    r += `<path d="M-12 14H12" stroke="#06090b" stroke-width=".8"/><path d="M-12 15.5H12" stroke="#fff" stroke-width=".5" opacity=".45"/>`;
+    r += [-9, -4.5, 0, 4.5, 9].map(x => `<circle cx="${x}" cy="17.8" r=".7" fill="${dk(bl, .4)}"/>`).join('');
+    r += [-8, 8].map(x => `<circle cx="${x}" cy="-8.4" r=".6" fill="${dk(bl, .35)}"/>`).join('');
+    /* window */
+    r += `<circle cx="0" cy="-2" r="7.4" fill="url(#${u}n)" stroke="#06090b" stroke-width=".8"/><circle cx="0" cy="-2" r="5.2" fill="url(#${u}w)" stroke="#06090b" stroke-width=".5"/><path d="M-3.2 -4.6A4.2 4.2 0 0 1 1.8 -5.8" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+    /* centre fin */
+    r += `<path d="M-1.8 7L0 25L1.8 7Z" fill="url(#${u}f)" stroke="#06090b" stroke-width=".6"/>`;
+    /* skin extras */
+    if (p.fire) r += `<path d="M-9 -6L-5 1L-8 7L-3 12M5 -9L8 -2L5 5L9 11M-2 14L1 18" stroke="#ff7a2a" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9 -6L-5 1L-8 7L-3 12M5 -9L8 -2L5 5L9 11" stroke="#ffe08a" stroke-width=".45" fill="none"/>`;
+    if (p.sparkle && body === '#0b0b0b') r += `<path d="M-12.6 4H12.6M-12.3 9H12.3" stroke="${fin}" stroke-width=".9"/><path d="M0 -38V-13" stroke="${lt(fin, .4)}" stroke-width=".6" opacity=".8"/>`;
+    /* rim light */
+    r += `<path d="M-9 -24Q-10.5 -8 -9.6 13" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7" stroke-linecap="round"/><path d="M10.4 -14Q11.6 0 10.6 16" stroke="#000" stroke-width="1.6" fill="none" opacity=".25" stroke-linecap="round"/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="300" viewBox="-30 -42 60 75"><defs>${d}</defs>${r}</svg>`;
+  }
+  function rocket(p) {
+    p = p || DEF.crash;
+    let im = ROCK.get(p);
+    if (!im) { im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(rocketSvg(p)); ROCK.set(p, im); }
+    return im;
+  }
   function tilePat(p, x, y, w, h) {
     const P = p.pat || '', cl = (a, o) => `<g opacity="${o}">${a}</g>`;
     let s = '';
@@ -1350,5 +1395,5 @@
   function show(v) { page = v === 'store' || v === 'inventory' || v === 'profile' ? v : ''; if (!page) closeView(); if (!page && modal && !modal.hidden && !busy) closeModal(); refresh(); }
   function bal() { if (!busy) refresh(); else badge(); pill(); }
 
-  window.SHOP = { sk, charm, pill, show, bal, badge, unWait, unMark: () => { inv().pf.unAt = Date.now(); D().save(); refresh(); }, av: (av, un) => okAv(av) ? avHTML(av, un) : '', styleOf: st => PSID[st] ? st : '', gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, setProf, pubProf, _odds: odds, _inv: inv, _item: itemHTML, WPN, WPID, wpSvg, finisher, myWp: () => { const w = myWp(); return w ? w.id : ''; }, refillAmt, wpay, taxOf, refresh, wpFind, wpSpawn, title, tcount, ttCheck, ttPay, TT, ttBadge };
+  window.SHOP = { sk, charm, pill, show, bal, badge, unWait, unMark: () => { inv().pf.unAt = Date.now(); D().save(); refresh(); }, av: (av, un) => okAv(av) ? avHTML(av, un) : '', styleOf: st => PSID[st] ? st : '', gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, setProf, pubProf, _odds: odds, _inv: inv, _item: itemHTML, WPN, WPID, wpSvg, finisher, myWp: () => { const w = myWp(); return w ? w.id : ''; }, refillAmt, wpay, taxOf, refresh, wpFind, wpSpawn, title, tcount, ttCheck, ttPay, TT, ttBadge, rocket };
 })();

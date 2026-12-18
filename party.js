@@ -843,17 +843,20 @@
     const fly = g.ph === 'fly', crashed = g.ph === 'crash';
     const tNow = fly && P.t0 ? (now() - P.t0) / 1000 : crashed ? Math.log(num(g.cr, 1)) / K : 0;
     const cur = Math.exp(K * tNow);
-    const sky = c.createLinearGradient(0, 0, 0, H0); sky.addColorStop(0, '#0b1611'); sky.addColorStop(1, '#183126'); c.fillStyle = sky; c.fillRect(0, 0, W, H0);
-    for (const [sx, sy, z] of STARS) { c.fillStyle = `rgba(246,250,233,${.15 + z * .3})`; c.fillRect(((sx - tNow * 26 * z) % W + W) % W, sy, z * 1.6, z * 1.6); }
+    const FX = window.CRFX, tms = performance.now();
+    if (FX) { FX.bg(c, W, H0, Math.min(1, Math.log(cur) / Math.log(40)), tNow * 26, tms); FX.ground(c, W, H0, Math.min(200, tNow * 70), g.ph === 'bet'); }
+    else { const sky = c.createLinearGradient(0, 0, 0, H0); sky.addColorStop(0, '#0b1611'); sky.addColorStop(1, '#183126'); c.fillStyle = sky; c.fillRect(0, 0, W, H0);
+    for (const [sx, sy, z] of STARS) { c.fillStyle = `rgba(246,250,233,${.15 + z * .3})`; c.fillRect(((sx - tNow * 26 * z) % W + W) % W, sy, z * 1.6, z * 1.6); } }
     const xmax = Math.max(10, tNow * 1.15), ymax = Math.max(2, cur * 1.2);
     const px = t => L + t / xmax * (R - L), py = m => B - (m - 1) / (ymax - 1) * (B - T);
     const steps = [.25, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500]; const st = steps.find(v => (ymax - 1) / v <= 5) || 500;
     c.font = '500 12px Rubik, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'middle';
-    for (let v = 1; v <= ymax; v += st) { const y = py(v); c.strokeStyle = '#263f33'; c.lineWidth = 1; c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); c.fillStyle = '#a3cdb9'; c.fillText(fx(Math.round(v * 100) / 100), L - 7, y); }
+    for (let v = 1; v <= ymax; v += st) { const y = py(v); c.strokeStyle = 'rgba(163,205,185,.13)'; c.lineWidth = 1; c.setLineDash([3, 6]); c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); c.setLineDash([]); c.fillStyle = '#a3cdb9'; c.fillText(fx(Math.round(v * 100) / 100), L - 7, y); }
     if (g.ph === 'bet') {
       const left = Math.max(0, (P.dl - now()) / 1000);
       c.textAlign = 'center'; c.fillStyle = '#faf7ee'; c.font = '30px "Russo One", sans-serif'; c.fillText(left > .2 ? `Launch in ${left.toFixed(1)}s` : 'Launching…', W / 2, H0 / 2 - 14);
       c.font = '500 14px Rubik, sans-serif'; c.fillStyle = '#a3cdb9'; c.fillText(`${Object.keys(g.pl || {}).length} of ${s.mem.length} players in`, W / 2, H0 / 2 + 22);
+      if (FX) FX.rocket(c, SHOP.sk('crash'), 94, H0 - 62 + Math.sin(tms / 600) * 1.2, 0, 1.6, .35, tms);
       return;
     }
     // the curve
@@ -886,10 +889,14 @@
     }
     // the rocket
     const hx = pts[N][0], hy = pts[N][1], a = Math.atan2(pts[N][1] - pts[N - 3][1], pts[N][0] - pts[N - 3][0]) || -.6;
+    if (FX && !crashed) { const xs = SHOP.sk('crash'), gl = c.createRadialGradient(hx, hy, 0, hx, hy, 56); gl.addColorStop(0, `rgba(${xs.glow},.4)`); gl.addColorStop(1, `rgba(${xs.glow},0)`); c.fillStyle = gl; c.beginPath(); c.arc(hx, hy, 56, 0, 7); c.fill(); FX.rocket(c, xs, hx, hy, a + Math.PI / 2, 1.35, 1, tms); }
+    else if (FX) { const sm = c.createRadialGradient(hx, hy, 0, hx, hy, 50); sm.addColorStop(0, 'rgba(255,170,60,.55)'); sm.addColorStop(.5, 'rgba(240,80,30,.25)'); sm.addColorStop(1, 'rgba(40,30,26,0)'); c.fillStyle = sm; c.beginPath(); c.arc(hx, hy, 50, 0, 7); c.fill(); }
+    else {
     c.save(); c.translate(hx, hy); c.rotate(a);
     if (crashed) { c.fillStyle = '#ffd84d'; for (let i = 0; i < 10; i++) { c.beginPath(); c.arc(Math.cos(i) * 14, Math.sin(i * 1.7) * 14, 6, 0, Math.PI * 2); c.fill(); } }
     else { c.fillStyle = '#ffd84d'; c.beginPath(); c.moveTo(-14, -4); c.lineTo(-26 - Math.random() * 8, 0); c.lineTo(-14, 4); c.fill(); c.fillStyle = '#faf7ee'; c.strokeStyle = '#101b16'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(0, 0, 15, 7, 0, 0, Math.PI * 2); c.fill(); c.stroke(); c.fillStyle = '#f08e4c'; c.beginPath(); c.moveTo(8, -6); c.quadraticCurveTo(20, 0, 8, 6); c.fill(); c.stroke(); c.fillStyle = '#3dffa2'; c.beginPath(); c.arc(-1, 0, 3, 0, Math.PI * 2); c.fill(); }
     c.restore();
+    }
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '44px "Russo One", sans-serif'; c.fillStyle = crashed ? '#f08e4c' : '#faf7ee'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 12;
     c.fillText(crashed ? `Crashed ${fx(num(g.cr, 1))}` : fx(cur), W / 2, 74); c.shadowBlur = 0;
   }
