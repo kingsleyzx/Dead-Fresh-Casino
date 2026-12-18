@@ -104,7 +104,7 @@
     { id: 'glaive', ev: 1, s: '+32% luck · crates 18% off · Frenzy tokens ×1.25', r: 5, n: 'Blizzard Glaive', t: 'glaive', f: 'frost', c: '#7fe3ff', b: { luck: .32, cheap: .18, xtk: .25 }, d: '+32% crate luck, every crate 18% cheaper, and 25% more Frenzy tokens from wins' },
     { id: 'nstar', ev: 1, s: '+30% luck · crates 15% off · ×1.04 chips · tokens ×1.25', r: 5, n: 'Northern Star', t: 'nstar', f: 'star', c: '#ffd84d', b: { luck: .3, cheap: .15, boost: .04, xtk: .25 }, d: '+30% crate luck, every crate 15% cheaper, every win pays ×1.04, and 25% more Frenzy tokens from wins' },
     { id: 'krampus', ev: 1, s: '+60% luck · crates 30% off · ×1.08 wins · Coal Sack', r: 8, n: 'Krampus Reaver', t: 'krampus', f: 'krampus', c: '#ff2e4d', b: { luck: .6, cheap: .3, boost: .08, pvp: .15, xtk: .5, sack: .15 }, d: '+60% crate luck, every crate 30% cheaper, every win pays ×1.08, win 15% more in head-to-head and party pots, and 50% more Frenzy tokens from wins. Coal Sack: 15% of every lost bet goes into Krampus\'s sack, and your next win of 3× or more empties the whole sack into your payout' },
-    { id: 'katana', s: '+50% luck · crates 25% off · void tax', r: 6, n: 'Nullblade', t: 'katana', f: 'void', c: '#c6f42d', b: { luck: .5, cheap: .25, tax: .2 }, d: '+50% crate luck, every crate 25% cheaper, and when you beat someone there is a 20% chance they lose 50% more' }
+    { id: 'katana', s: '+50% luck · crates 25% off · Void Echo · Null · void tax', r: 6, n: 'Nullblade', t: 'katana', f: 'void', c: '#c6f42d', b: { luck: .5, cheap: .25, tax: .2, echo: .08, sing: .01, nul: .04 }, d: '+50% crate luck, every crate 25% cheaper, and when you beat someone there is a 20% chance they lose 50% more. Void Echo: 8% of your wins echo and pay their profit a second time, and 1 echo in 100 tears open a Singularity that pays 10× the profit (up to 250× your bet). Null: 4% of your losses are erased from existence' }
   ];
   const WPID = {}; WPN.forEach(w => { WPID[w.id] = w; });
   const AVE = ['⛳', '🏌️', '👑', '💎', '🔥', '🍀', '🎲', '🦅', '🐐', '🌙', '⚡', '🎱'];
@@ -228,7 +228,7 @@
     v.tt = Array.isArray(v.tt) ? TT.map(t => t.id).filter(id => v.tt.includes(id)) : [];
     if (!v.tt.includes(v.te)) v.te = '';
     { const c = x => Math.max(0, Math.min(1e6, Math.floor(Number(x) || 0))), o = v.tc && typeof v.tc === 'object' ? v.tc : {}; v.tc = { shark: c(o.shark), ice: c(o.ice), party: c(o.party) }; }
-    { const o = v.wx && typeof v.wx === 'object' ? v.wx : {}, n = x => Math.max(0, Number(x) || 0); v.wx = { ls: Math.min(999, Math.floor(n(o.ls))), hl: Math.min(1e13, Math.round(n(o.hl) * 100) / 100), sack: Math.min(1e13, Math.round(n(o.sack) * 100) / 100) }; }
+    { const o = v.wx && typeof v.wx === 'object' ? v.wx : {}, n = x => Math.max(0, Number(x) || 0); v.wx = { ec: Math.floor(n(o.ec)) % 1e7, sg: Math.floor(n(o.sg)) % 1e7, ls: Math.min(999, Math.floor(n(o.ls))), hl: Math.min(1e13, Math.round(n(o.hl) * 100) / 100), sack: Math.min(1e13, Math.round(n(o.sack) * 100) / 100) }; }
     v.ps = Array.isArray(v.ps) ? PSTY.map(x => x.id).filter(id => v.ps.includes(id)) : [];
     // profile: bio, picture, style, showcase picks, hidden stats, last name change
     const pf = v.pf && typeof v.pf === 'object' ? v.pf : {};
@@ -290,9 +290,11 @@
       if (moon) { up += 1; why = 'moon'; }
       if (up > 0) { nw = b + (w - b) * (1 + up); why = why || 'bonus'; }
       if (hot) { const h = Math.min((w - b) * B.hell, X.hl); if (h > 0) { nw += h; why = 'hell'; } }
+      if (!pvp && B.echo && Math.random() < B.echo) { const sg = Math.random() < (B.sing || 0); nw += sg ? Math.min((w - b) * 10, b * 250) : w - b; why = sg ? 'sing' : 'echo'; X.ec = (X.ec + 1) % 1e7; if (sg) X.sg = (X.sg + 1) % 1e7; setTimeout(() => voidFx(sg), 250); }
       if (!pvp && B.sack && m >= 3 && X.sack > 0) { nw += X.sack; t = `Krampus empties his Coal Sack: +${d.fmt(X.sack)} chips`; X.sack = 0; why = 'sack'; }
     } else if (w < b && !pvp) {
-      if (moon) { nw = b; why = 'moon'; t = `Blood Moon refunded your ${d.fmt(b)} chip bet`; }
+      if (B.nul && Math.random() < B.nul) { nw = b; why = 'null'; t = `The Nullblade erased your loss: ${d.fmt(b)} chips back`; setTimeout(() => voidFx(false), 250); }
+      else if (moon) { nw = b; why = 'moon'; t = `Blood Moon refunded your ${d.fmt(b)} chip bet`; }
       else if (B.refund && Math.random() < B.refund) { nw = b; why = 'refund'; }
       else if (B.back) { nw = w + (b - w) * B.back; why = 'back'; }
     }
@@ -304,11 +306,22 @@
     }
     if (!t && why === 'hell') t = `Hellfire! +${d.fmt(extra)} chips`;
     if (!t && why === 'moon') t = `Blood Moon! +${d.fmt(extra)} chips`;
+    if (!t && why === 'echo') t = `Void Echo! Your win paid twice: +${d.fmt(extra)} chips`;
+    if (!t && why === 'sing') t = `SINGULARITY! The Nullblade pays 10× profit: +${d.fmt(extra)} chips`;
     return extra > 0 ? { w: nw, extra, why, n: W.n, c: W.c, t } : null;
+  }
+  /* Nullblade effects: a void ripple for echoes and erased losses, a full-screen rift for a Singularity */
+  function voidFx(big) {
+    const d = D(), el = document.createElement('div'); el.className = 'voidfx' + (big ? ' sing' : ''); el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = big ? '<i></i><i></i><i></i><b>SINGULARITY</b>' : '<i></i><i></i>'; document.body.appendChild(el);
+    setTimeout(() => el.remove(), big ? 3200 : 1500);
+    if (d && d.burst) d.burst(innerWidth / 2, innerHeight / 2, big ? 90 : 28, ['#c6f42d', '#050505', '#ffffff', '#3dffa2'], 'spark', big ? 420 : 220);
+    if (d && d.tone) { d.tone(big ? 70 : 140, big ? .9 : .35, 'sawtooth', .05); setTimeout(() => d.tone(big ? 880 : 620, .25, 'triangle', .05), big ? 500 : 180); }
   }
   /* live status line for the special passives, shown on your own profile */
   function wStat(w) {
     const X = inv().wx, d = D();
+    if (w.b.echo) return `Void Echoes: ${X.ec.toLocaleString()} · Singularities: ${X.sg.toLocaleString()}`;
     if (w.b.sack) return `Coal Sack: ${d.fmt(X.sack)} chips waiting for a 3× win`;
     if (w.b.hell) return X.ls >= 3 ? `Hellfire lit: next win +35% (up to ${d.fmt(X.hl)})` : `Losses in a row: ${X.ls}/3`;
     return '';
