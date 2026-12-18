@@ -1580,7 +1580,7 @@
         <div class="pmain">
           <div class="pavw"><div class="pav">${avHTML(p.av, un)}</div>${lvB}</div>
           <div class="pwho"><div class="pnm"><h1>@${d.esc(un)}</h1>${p.tt ? ttBadge(p.tt, true) : ''}</div>${lvX}${p.bio ? `<p class="pbio">${d.esc(p.bio)}</p>` : me ? '<p class="pbio none">No bio yet. Hit Edit profile to write one.</p>' : ''}</div>
-          <div class="pact">${me ? `<button class="vsb ${profEdit ? 'ok' : 'ghost'}" data-pfedit>${profEdit ? 'Done' : 'Edit profile'}</button>` : '<button class="vsb ghost" data-pfme>My profile</button>'}</div>
+          <div class="pact">${me ? `<button class="vsb ${profEdit ? 'ok' : 'ghost'}" data-pfedit>${profEdit ? 'Done' : 'Edit profile'}</button>` : `${profOther && profOther.uid ? '<button class="vsb ok" data-pfsend>Send chips</button>' : ''}<button class="vsb ghost" data-pfme>My profile</button>`}</div>
         </div>
         <div class="pchips"><span style="--rc:${rc}">Best pull <b>${p.b >= 0 ? RAR[p.b].n : 'None yet'}</b></span><span>Skins <b>${p.n}/${SK.length}</b></span><span>Crates <b>${p.c}</b></span>${p.wp ? `<span class="pwchip" style="--rc:${RAR[WPID[p.wp].r].c}">${wpSvg(p.wp)}<b>${WPID[p.wp].n}</b></span>` : ''}</div>`;
     const edit = !(me && profEdit) ? '' : (() => {
@@ -1639,7 +1639,8 @@
   });
   function profClick(t) {
     const d = D(), v = inv();
-    if (t.matches('[data-pftab]')) { profTab = t.dataset.pftab; refresh(); }
+    if (t.matches('[data-pfsend]')) { if (profOther) d.sendOpen(profOther.uid, profOther.un); }
+    else if (t.matches('[data-pftab]')) { profTab = t.dataset.pftab; refresh(); }
     else if (t.matches('[data-pfme]')) { profOther = null; refresh(); scrollTo(0, 0); }
     else if (t.matches('[data-pfedit]')) { profEdit = !profEdit; d.save(); refresh(); }
     else if (t.matches('[data-pfpick]')) { profPick = !profPick; d.save(); refresh(); }
@@ -1663,7 +1664,7 @@
   }
   document.addEventListener('click', e => {
     if (!page) return;
-    if (page === 'profile') { const t = e.target.closest('#profV [data-pftab],#profV [data-pfme],#profV [data-pfedit],#profV [data-pfpick],#profV [data-pfrar],#profV [data-pfsk],#profV [data-pfav],#profV [data-pst],#profV [data-pfun]'); if (t && !t.disabled) profClick(t); return; }
+    if (page === 'profile') { const t = e.target.closest('#profV [data-pfsend],#profV [data-pftab],#profV [data-pfme],#profV [data-pfedit],#profV [data-pfpick],#profV [data-pfrar],#profV [data-pfsk],#profV [data-pfav],#profV [data-pst],#profV [data-pfun]'); if (t && !t.disabled) profClick(t); return; }
     const qm = e.target.closest('#storeV [data-qmax]'); if (qm) { qtyUI(qm.dataset.qmax, Infinity); return; }
     const t = e.target.closest('[data-itab],[data-stab],[data-tteq],[data-wpplay],[data-buy],[data-buypot],[data-open],[data-drink],[data-eq],[data-tab],[data-view],[data-buypass],[data-tgl],[data-buyst],[data-pst]'); if (!t) return;
     const host = page === 'store' ? $('storeV') : $('invV'); if (!host || !host.contains(t)) return;

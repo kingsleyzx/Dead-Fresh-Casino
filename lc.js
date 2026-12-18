@@ -286,6 +286,11 @@
       const { data } = await sb.from('lc_docs').select('path').eq('col', 'friends').contains('data', { ids: [uid] }).limit(200);
       return (data || []).map(x => lastSeg(x.path));
     },
+    async txIn() { // board rows of players who have sent me chips
+      await ready;
+      const { data } = await sb.from('lc_docs').select('path,data').eq('col', 'board').contains('data', { txto: [uid] }).limit(200);
+      return (data || []).map(x => ({ ...(x.data || {}), uid: lastSeg(x.path) }));
+    },
     watch(col, fn) { return watchCol(col, debounce(fn, 200)); },
     async account() {
       await ready;

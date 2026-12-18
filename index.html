@@ -65,6 +65,10 @@ html{scrollbar-color:#2f5a42 #07110c}
 .unbox input{width:100%;font:700 18px Rubik,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--p2);color:var(--ink);margin-bottom:6px}
 .unbox input:focus{outline:none;border-color:var(--cyan)}
 .unbox .msg{min-height:20px;margin:0 0 10px}
+.sdbox{position:relative}.sdbox h2{padding-right:34px;overflow-wrap:anywhere}.sdbox p b{color:var(--cyan)}
+.sdx{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+.sdq{display:flex;gap:8px;margin:6px 0 10px}.sdq button{flex:1;font:700 14px Rubik,sans-serif;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--ink);cursor:pointer}.sdq button:hover{border-color:var(--cyan)}
+.sdbox .go{width:100%}
 .badge{background:var(--gold);color:#2a1d00;border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px;border:2px solid var(--o)}
 .bal{display:flex;align-items:center;gap:8px;background:var(--p2);border-radius:14px;padding:6px 8px 6px 10px;box-shadow:inset 0 0 0 1px rgba(255,216,77,.4),0 0 22px rgba(255,216,77,.14)}
 .bal .num{font-size:20px;transition:color .3s}
@@ -2807,6 +2811,15 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
   <p class="msg l" id="unerr" aria-live="polite"></p>
   <button class="go" id="unok">Let's play</button>
 </form></div>
+<div id="sdm" class="unm" hidden><form id="sdf" class="unbox sdbox" role="dialog" aria-modal="true" aria-labelledby="sdh">
+  <button type="button" class="sdx" id="sdx" aria-label="Close">×</button>
+  <h2 id="sdh">Send chips</h2>
+  <p>You can send up to 25% of your chips at a time. Right now that's <b id="sdcap">0</b>. Sent chips don't count toward the leaderboard.</p>
+  <input id="sdi" inputmode="decimal" autocomplete="off" placeholder="Amount, like 5000 or 2.5m" aria-label="Amount to send">
+  <div class="sdq" id="sdq"><button type="button" data-p=".05">5%</button><button type="button" data-p=".1">10%</button><button type="button" data-p=".25">25% max</button></div>
+  <p class="msg l" id="sderr" aria-live="polite"></p>
+  <button class="go" id="sdok">Send chips</button>
+</form></div>
 <div id="vsInv" role="alertdialog" aria-live="assertive" hidden></div>
 <section id="adm" hidden aria-label="Admin console">
   <header><span>Admin console</span><button id="admX" aria-label="Close admin console">×</button></header>
@@ -3639,13 +3652,13 @@ async function initShared(){
   else canPost=false;
   if(canPost===false)chatRO();
   if(ME)loadWallet();
-  loadBans();subAnn();subEv();subBoard();chatGame=null;subChat(view);subGrants();frInit();
+  loadBans();subAnn();subEv();subBoard();chatGame=null;subChat(view);subGrants();frInit();txInit();
 }
 async function loadWallet(){
   wDoc=DB.doc('data/users/'+ME+'/wallet');
   try{const snap=await wDoc.get();
     if(snap.exists){const d=snap.data(),num=v=>Number(v)||0;
-      if(!open){if(okUN(d.un)&&!UN){setUN(d.un,true);$('unm').hidden=true;}Object.assign(S,{bal:num(d.bal),wag:num(d.wag),won:num(d.won),rounds:num(d.rounds),best:num(d.best),cheat:!!d.cheat,gn:num(d.gn),g:(d.g&&typeof d.g==='object')?d.g:{},inv:(d.inv&&typeof d.inv==='object')?d.inv:(S.inv||{}),spent:num(d.spent)||num(S.spent),wins:num(d.wins),losses:num(d.losses),earned:num(d.earned),lost:num(d.lost),bigw:num(d.bigw),xp:d.xp!==undefined?num(d.xp):XP_PER*num(d.wag),xm:d.xm&&typeof d.xm==='object'?d.xm:(S.xm||{}),hb:Array.isArray(d.hb)?d.hb.slice(0,20):(Array.isArray(S.hb)?S.hb:[])});xmN();S.lvr=d.lvr!==undefined?Math.max(1,num(d.lvr)):lvOf(S.xp).l;lvUI();
+      if(!open){if(okUN(d.un)&&!UN){setUN(d.un,true);$('unm').hidden=true;}Object.assign(S,{bal:num(d.bal),wag:num(d.wag),won:num(d.won),rounds:num(d.rounds),best:num(d.best),cheat:!!d.cheat,gn:num(d.gn),g:(d.g&&typeof d.g==='object')?d.g:{},inv:(d.inv&&typeof d.inv==='object')?d.inv:(S.inv||{}),spent:num(d.spent)||num(S.spent),wins:num(d.wins),losses:num(d.losses),earned:num(d.earned),lost:num(d.lost),bigw:num(d.bigw),xp:d.xp!==undefined?num(d.xp):XP_PER*num(d.wag),xm:d.xm&&typeof d.xm==='object'?d.xm:(S.xm||{}),hb:Array.isArray(d.hb)?d.hb.slice(0,20):(Array.isArray(S.hb)?S.hb:[]),tx:Array.isArray(d.tx)?d.tx.slice(0,20):[],txc:Array.isArray(d.txc)?d.txc.slice(-500):[]});xmN();S.lvr=d.lvr!==undefined?Math.max(1,num(d.lvr)):lvOf(S.xp).l;lvUI();
         S.acc=typeof d.acc==='string'&&d.acc?d.acc:(num(d.rounds)>0||okUN(d.un)&&!/^Player\d{4}$/.test(d.un)?'legacy':'');if(S.acc&&!d.acc)dirty=true;
         try{localStorage.setItem('lucky-chips',JSON.stringify(S));}catch(e){}shownBal=S.bal;$('bal').textContent=fmt(S.bal);balUI();}
       synced=true;dirty=dirty||!!open||S.rounds>0;applyGrants();lvClaim();try{SHOP.ttCheck&&SHOP.ttCheck();}catch(e){}setAcc(S.acc||open?'ok':'need');}
@@ -3657,12 +3670,48 @@ async function pubName(){if(!DB||!ME||!UN||UN===pubUN||pubBusy)return;pubBusy=tr
   try{await DB.doc('players/'+ME).set({uid:ME,un:u,unl:u.toLowerCase(),...(/^[0-9a-f]{32}$/.test(S.acc||'')?{ic:S.acc}:{}),ts:Date.now()});pubUN=u;}
   catch(e){if(e&&e.code==='23505'&&/^Player\d{4}$/.test(u)){pubBusy=false;autoUN();return pubName();}if(e&&e.code==='23505'){pubUN=u;say(`Someone else already has @${u}. Pick another name.`,'l');unOpen();$('unerr').textContent=`@${u} is taken.`;}}
   pubBusy=false;}
+/* ===== sending chips =====
+   A transfer is written into the sender's own leaderboard row (the only shared row a player may write):
+   tx:[{id,to,n,ts}] plus txto:[uids] so the recipient can find it. The recipient adds each id once and
+   remembers it in txc. Transfers only move balance, so they never count toward net profit or any leaderboard. */
+const TX_MAX=.25,TX_KEEP=14*864e5;
+function txOut(){const now=Date.now();S.tx=(Array.isArray(S.tx)?S.tx:[]).filter(t=>t&&typeof t.id==='string'&&typeof t.to==='string'&&t.n>0&&now-t.ts<TX_KEEP).slice(0,20);return S.tx;}
+function txCap(){return Math.floor(Math.max(0,S.bal)*TX_MAX);}
+function txAmt(v){const m=String(v||'').trim().toLowerCase().replace(/[, ]/g,'').match(/^(\d+(?:\.\d+)?)([kmbt]?)$/);if(!m)return NaN;return Math.floor(Number(m[1])*({'':1,k:1e3,m:1e6,b:1e9,t:1e12})[m[2]]);}
+let txTo=null;
+function sendOpen(uid,un){if(!uid||uid===ME)return;if(!DB||!ME||canPost===false)return say('Sending chips needs an online account.','l');txTo={uid,un:un||'Player'};
+  $('sdh').textContent=`Send chips to @${txTo.un}`;$('sdi').value='';$('sderr').textContent='';sdUI();$('sdm').hidden=false;setTimeout(()=>$('sdi').focus(),30);}
+function sdUI(){$('sdcap').textContent=fmt(txCap());$('sderr').textContent='';const n=txAmt($('sdi').value);$('sdok').textContent=n>0?`Send ${fmt(n)} chips`:'Send chips';}
+async function sendChips(){
+  if(!txTo)return;const n=txAmt($('sdi').value),cap=txCap(),e=$('sderr');
+  if(!synced)return e.textContent='Still loading your wallet. Try again in a second.';
+  if(!(n>0))return e.textContent='Type how many chips to send, like 5000 or 2.5m.';
+  if(n>cap)return e.textContent=`You can send at most 25% of your chips at a time: ${fmt(cap)}.`;
+  const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),to:txTo.uid,n,ts:Date.now()};
+  S.bal-=n;S.tx=[t].concat(txOut()).slice(0,20);save();balUI('down');$('sdm').hidden=true;
+  ctoast(`Sent ${fmt(n)} chips to @${txTo.un}`,'#c6f42d','💸');txTo=null;flush();
+}
+let txBusy=false,txLast=0;
+async function txCheck(){
+  if(!window.LC||!LC.txIn||!ME||!synced||txBusy||Date.now()-txLast<4000)return;txBusy=true;txLast=Date.now();
+  try{const rows=await LC.txIn();S.txc=Array.isArray(S.txc)?S.txc:[];let got=0;
+    for(const r of rows){if(!r||r.uid===ME||!Array.isArray(r.tx))continue;
+      for(const t of r.tx){if(!t||t.to!==ME||typeof t.id!=='string'||S.txc.includes(t.id))continue;const n=Math.floor(Number(t.n)||0);if(!(n>0&&n<=1e15))continue;
+        S.txc.push(t.id);S.bal+=n;got+=n;const who=nm(r.uid,r.un)||'A player';setTimeout(()=>ctoast(`@${who} sent you ${fmt(n)} chips`,'#c6f42d','💸'),200);}}
+    if(got){S.txc=S.txc.slice(-500);save();balUI('up');flush();}
+  }catch(e){}txBusy=false;}
+function txInit(){if(!window.LC||!ME)return;const go=()=>{if(synced)txCheck();else setTimeout(go,1500);};go();LC.watch('board',()=>setTimeout(txCheck,300));setInterval(txCheck,15000);}
+$('sdi').addEventListener('input',sdUI);
+$('sdf').addEventListener('submit',e=>{e.preventDefault();sendChips();});
+$('sdx').addEventListener('click',()=>{$('sdm').hidden=true;txTo=null;});
+$('sdm').addEventListener('click',e=>{if(e.target.id==='sdm'){$('sdm').hidden=true;txTo=null;}});
+document.querySelectorAll('#sdq button').forEach(b=>b.addEventListener('click',()=>{$('sdi').value=String(Math.min(txCap(),Math.floor(Math.max(0,S.bal)*Number(b.dataset.p))));sdUI();}));
 function gsOf(){const o={},g=S.g||{};for(const k in g){const x=g[k]||{};if(Number(x.bets)>0)o[k]=Math.round(((Number(x.won)||0)-(Number(x.wag)||0))*100)/100;}return o;}
 async function flush(){
   pubName();
   if(!synced||!dirty||writing||!DB||!ME)return;writing=true;dirty=false;
-  try{await wDoc.set({bal:S.bal,wag:S.wag,won:S.won,rounds:S.rounds,best:S.best,cheat:!!S.cheat,g:S.g||{},gn:S.gn||0,inv:S.inv||{},spent:S.spent||0,wins:S.wins||0,losses:S.losses||0,earned:S.earned||0,lost:S.lost||0,bigw:S.bigw||0,xp:S.xp||0,lvr:S.lvr||1,xm:xmN(),hb:Array.isArray(S.hb)?S.hb.slice(0,20):[],acc:S.acc||'',un:UN||'',ts:Date.now()});}catch(e){}
-  if(S.rounds>0&&canPost!==false){try{await DB.doc('board/'+ME).set({uid:ME,un:UN||'',net:Math.round((S.won-S.wag)*100)/100,best:S.best,rounds:S.rounds,lv:lvOf(S.xp).l,admin:!!S.cheat,gs:gsOf(),pf:SHOP.pubProf(),...(xmN().t?{xt:S.xm.t,xw:Math.floor(S.xm.e)}:{}),ts:Date.now()});}catch(e){canPost=false;chatRO();}}
+  try{await wDoc.set({bal:S.bal,wag:S.wag,won:S.won,rounds:S.rounds,best:S.best,cheat:!!S.cheat,g:S.g||{},gn:S.gn||0,inv:S.inv||{},spent:S.spent||0,wins:S.wins||0,losses:S.losses||0,earned:S.earned||0,lost:S.lost||0,bigw:S.bigw||0,xp:S.xp||0,lvr:S.lvr||1,xm:xmN(),hb:Array.isArray(S.hb)?S.hb.slice(0,20):[],tx:txOut(),txc:Array.isArray(S.txc)?S.txc.slice(-500):[],acc:S.acc||'',un:UN||'',ts:Date.now()});}catch(e){}
+  if((S.rounds>0||txOut().length)&&canPost!==false){const tx=txOut();try{await DB.doc('board/'+ME).set({uid:ME,un:UN||'',...(tx.length?{tx,txto:[...new Set(tx.map(t=>t.to))]}:{}),net:Math.round((S.won-S.wag)*100)/100,best:S.best,rounds:S.rounds,lv:lvOf(S.xp).l,admin:!!S.cheat,gs:gsOf(),pf:SHOP.pubProf(),...(xmN().t?{xt:S.xm.t,xw:Math.floor(S.xm.e)}:{}),ts:Date.now()});}catch(e){canPost=false;chatRO();}}
   writing=false;
 }
 setInterval(flush,3000);addEventListener('pagehide',flush);
@@ -4744,7 +4793,7 @@ async function adminLogin(){if(!window.LC)return;const pw=prompt('Admin password
 let last=performance.now();
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;pUpdate(dt);xUpdate(dt);qUpdate(dt);wUpdate(dt);hUpdate(dt);mpTick();tweenBal(dt);fxTick(dt);if(view==='plinko')pDraw();if(view==='crash')xDraw();if(view==='pool')qDraw();if(view==='wheel')wDraw();if(view==='hockey')hDraw();requestAnimationFrame(frame);}
 
-window.DFC={GN,hr,hrk,popCard,get ADMIN(){return ADMIN;},lvOf,lvTier,LVC,LV_MAX,Q,qRack,qDraw,qPk,get R(){return R;},myPeer,others,pname,lobbyPresence,openCasino,A,fx,voidTax,ctoast,get S(){return S;},save,balUI,readBet,take,pay,say,addRecent,winSound,loseSound,tone,wake,burst,fmt,esc,mpResult,MP,get view(){return view;},get UN(){return UN;}};
+window.DFC={sendOpen,GN,hr,hrk,popCard,get ADMIN(){return ADMIN;},lvOf,lvTier,LVC,LV_MAX,Q,qRack,qDraw,qPk,get R(){return R;},myPeer,others,pname,lobbyPresence,openCasino,A,fx,voidTax,ctoast,get S(){return S;},save,balUI,readBet,take,pay,say,addRecent,winSound,loseSound,tone,wake,burst,fmt,esc,mpResult,MP,get view(){return view;},get UN(){return UN;}};
 function start(){
   wBuild();dUI();mSkin();show(location.hash.slice(1)||'home');balUI();initShared();initRoom();unInit();shownBal=S.bal;$('bal').textContent=fmt(S.bal);
   window.claude?.hot?.snapshot?.(()=>({view}));
