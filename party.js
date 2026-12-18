@@ -17,7 +17,7 @@
   const okCode = c => typeof c === 'string' && /^[A-HJ-NP-Z2-9]{5}$/.test(c);
 
   const MODES = {
-    streak: { n: 'Hot Streak', pot: 1, g: 'streak', d: 'Flip cards as a table. Ride the streak to stack points or bank them before an ice card freezes everyone still in. Most points after 5 rounds takes the pot.' },
+    streak: { n: 'Hot Streak', pot: 1, g: 'streak', d: 'Flip cards as a table. Ride the streak to stack points or bank them before an ice card freezes everyone still in. Most points after 5 rounds takes the pot, minus a 15% house cut.' },
     golf: { n: 'Mini Golf', pot: 1, g: 'golf', d: 'Five 3D holes, one putt at a time in turn. Fewest strokes takes the pot.' },
     pool: { n: 'Pool', pot: 1, g: 'pool', noai: 1, d: 'Players only, no AI. One shot each, in turn, on the same table. Most balls potted takes the pot. Needs at least 2 players.' },
     crash: { n: 'Crash', pot: 0, g: 'crash', d: 'One rocket for the whole party. Everyone picks their own moment to cash out, and the graph shows where each player jumped.' },
@@ -291,7 +291,7 @@
     if (P.stake && P.stake.key === key) {
       const m = Math.min(8, Math.max(0, num(s.g.res && s.g.res[P.me], 0)));
       if (m === 0 && D().voidTax) { const wm = (s.g.win || []).map(id => memOf(s, id)).find(x => x && x.w && window.SHOP && SHOP.taxOf(x.w) > 0); if (wm) D().voidTax(s.bet, wm.w, wm.n); }
-      payout(m, w => m > 0 ? (m < s.mem.length ? `You tied for the win and take ${fmt(w)} chips.` : `You win the pot: ${fmt(w)} chips!`) : `No luck this time. The pot went to ${winNames(s)}.`);
+      payout(game === 'streak' ? m * .85 : m, w => m > 0 ? (m < s.mem.length ? `You tied for the win and take ${fmt(w)} chips.` : `You win the pot: ${fmt(w)} chips!`) : `No luck this time. The pot went to ${winNames(s)}.`);
       if (m > 0) confetti();
       if (game === 'pool' && m > 1) window.SHOP&&SHOP.tcount&&SHOP.tcount('shark');
     }
@@ -319,7 +319,7 @@
         if (hs.length && hs.every(m => g.pl[m.id]) && HP.dl - t > 1500) { HP.dl = t + 1500; ch = true; }
         if (t < HP.dl) return ch;
         H.mem.forEach(m => { if (m.bot) { g.pl[m.id] = g.pl[m.id] || { c: 0 }; HP.tg[m.id] = Math.min(30, 1.12 + -Math.log(1 - Math.random() * .97) * 1.25); } });
-        HP.cr = Math.max(1, Math.floor(99 / (1 - Math.random())) / 100);
+        HP.cr = Math.max(1, Math.floor(85 / (1 - Math.random())) / 100);
         HP.t0 = t; HP.dl = 0; g.ph = 'fly'; delete g.cr; return true;
       }
       const cash = late => {
@@ -356,7 +356,7 @@
   const fx = m => (m >= 100 ? Math.round(m) : m >= 10 ? m.toFixed(1) : m.toFixed(2)) + '×';
 
   /* ---- Dice: everyone sets their own target, the host rolls once for the table ---- */
-  const dMult = (t, o) => { const ch = o === 'over' ? 100 - t : t; return Math.floor(99 / ch * 10000) / 10000; };
+  const dMult = (t, o) => { const ch = o === 'over' ? 100 - t : t; return Math.floor(85 / ch * 10000) / 10000; };
   const dOk = v => v && typeof v.t === 'number' && Number.isInteger(v.t) && v.t >= 2 && v.t <= 98 && (v.o === 'over' || v.o === 'under');
   const DC = {
     init(H, t) { HP.dl = t + 45000; return { rd: 1, ph: 'pick', pk: {} }; },

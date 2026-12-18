@@ -51,7 +51,7 @@
   const ttBadge = (id, big) => { const t = TTID[id]; return t ? `<span class="ttl tt-${id}${big ? ' big' : ''}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TTI[id]}</svg></i><b>${t.n}</b></span>` : ''; };
 
   /* charm strength by rarity: up = extra on winnings, cut = share of a loss handed back */
-  const CHARM = [{ up: .10, cut: .05 }, { up: .25, cut: .08 }, { up: .45, cut: .12 }, { up: .70, cut: .16 }, { up: 1.00, cut: .20 }, { up: 1.50, cut: .25 }, { up: 2.50, cut: .35 }];
+  const CHARM = [{ up: .02, cut: .01 }, { up: .03, cut: .01 }, { up: .04, cut: .02 }, { up: .06, cut: .02 }, { up: .08, cut: .03 }, { up: .10, cut: .03 }, { up: .12, cut: .04 }];
   const CHARM_PLAYS = 10;
   const POTS = [
     { lv: 1, n: 'Luck Potion', boost: .5, pct: .2, c: '#3dffa2' },

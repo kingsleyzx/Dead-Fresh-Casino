@@ -2590,13 +2590,13 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
   <div class="panel"><h2>By game</h2><div id="pgRows"></div></div></div>
   <div class="panel"><h2>The house always keeps a little</h2>
     <div class="cols">
-      <div><div class="num" id="rtpP">98.3%</div><h3>Plinko</h3><p id="rtpPtxt">Each ball bounces left or right at every peg with even odds. Middle buckets catch most balls, so they pay less than 1×. Edge buckets are rare and pay big.</p></div>
-      <div><div class="num">99%</div><h3>Crash</h3><p>The line can crash at any moment. The chance it gets past 2× is about 49.5%, past 10× about 9.9%. About 1 round in 100 crashes at 1.00× straight away.</p></div>
-      <div><div class="num">99%</div><h3>Mines</h3><p>Each payout is the true odds of surviving your picks, minus 1%. More mines means bigger jumps per gem and a higher chance of losing the lot.</p></div>
+      <div><div class="num" id="rtpP">85%</div><h3>Plinko</h3><p id="rtpPtxt">Each ball bounces left or right at every peg with even odds. Middle buckets catch most balls, so they pay less than 1×. Edge buckets are rare and pay big.</p></div>
+      <div><div class="num">85%</div><h3>Crash</h3><p>The line can crash at any moment. The chance it gets past 2× is about 42.5%, past 10× about 8.5%. About 1 round in 6 crashes at 1.00× straight away.</p></div>
+      <div><div class="num">85%</div><h3>Mines</h3><p>Each payout is the true odds of surviving your picks, minus 15%. More mines means bigger jumps per gem and a higher chance of losing the lot.</p></div>
       <div><div class="num">Skill</div><h3>Pool</h3><p>Skill game with tight pockets: most players lose over time. Pot 4 balls to win back more than your bet, 6 to double it, clear the table for 8×.</p></div>
-      <div><div class="num">99%</div><h3>Dice</h3><p>The payout is 99 divided by your win chance, so a 50% roll pays 1.98× and a 10% roll pays 9.9×.</p></div>
-      <div><div class="num">99%</div><h3>Wheel</h3><p>Each of the 30 slices is equally likely. On high risk, 29 slices pay nothing and one pays 29.7×.</p></div>
-      <div><div class="num">99%</div><h3>Chicken Dash</h3><p>Each lane pays 99% divided by your odds of making it that far. On Medium the first 4 lanes have a 7% chance of a cart and the rest 16%, so 5 lanes pays 1.57× and all 18 pays 14.9×.</p></div>
+      <div><div class="num">85%</div><h3>Dice</h3><p>The payout is 85 divided by your win chance, so a 50% roll pays 1.7× and a 10% roll pays 8.5×.</p></div>
+      <div><div class="num">85%</div><h3>Wheel</h3><p>Each of the 30 slices is equally likely. On high risk, 29 slices pay nothing and one pays 25.5×.</p></div>
+      <div><div class="num">85%</div><h3>Chicken Dash</h3><p>Each lane pays 85% divided by your odds of making it that far. On Medium the first 4 lanes have a 7% chance of a cart and the rest 16%, so 5 lanes pays 1.35× and all 18 pays 12.8×.</p></div>
       <div><div class="num">Skill</div><h3>Table Hockey</h3><p>Beat the computer to 3 goals. Easy pays 1.5×, Medium 2.2× and Hard 4×. A loss pays nothing.</p></div>
     </div>
   </div>
@@ -2692,7 +2692,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
         <div class="seg" id="dmode"><button data-v="under">Under</button><button data-v="over">Over</button></div>
         <label for="dt" style="margin-top:12px">Target: <span id="dtv">50</span></label>
         <input type="range" id="dt" min="2" max="98" step="1" value="50">
-        <div class="kv"><div><b id="dmul">1.98×</b><span>Payout</span></div><div><b id="dch">50%</b><span>Win chance</span></div></div>
+        <div class="kv"><div><b id="dmul">1.70×</b><span>Payout</span></div><div><b id="dch">50%</b><span>Win chance</span></div></div>
       </div>
 
       <div id="o-wheel" hidden>
@@ -2975,9 +2975,9 @@ function tweenBal(dt){if(shownBal===null||shownBal===S.bal)return;const d=S.bal-
 function prep(cv,W,H){const w=cv.clientWidth||W,d=Math.min(3,devicePixelRatio||1);const pw=Math.round(w*d),ph=Math.round(w*H/W*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}const c=cv.getContext('2d');c.setTransform(pw/W,0,0,pw/W,0,0);return c;}
 
 /* ================= PLINKO ================= */
-const TABLES={8:{low:[5.5,2,1.1,1,0.5],mid:[12,3,1.3,0.7,0.4],high:[28,4,1.5,0.3,0.2]},
-12:{low:[9,3,1.6,1.4,1.1,1,0.5],mid:[30,10,4,2,1.1,0.6,0.3],high:[150,22,8,2,0.7,0.2,0.2]},
-16:{low:[15,8,2,1.4,1.4,1.2,1.1,1,0.5],mid:[100,40,10,5,3,1.5,1,0.5,0.3],high:[900,120,25,9,4,2,0.2,0.2,0.2]}};
+const TABLES={8:{low:[4.7,1.7,0.94,0.85,0.47],mid:[10,2.6,1.13,0.57,0.4],high:[24,3.5,1.22,0.28,0.19]},
+12:{low:[7.6,2.6,1.42,1.23,0.95,0.85,0.43],mid:[25,8.5,3.5,1.7,0.94,0.55,0.24],high:[130,19,7.1,1.7,0.61,0.19,0.19]},
+16:{low:[13,6.6,1.7,1.23,1.23,1.04,0.95,0.85,0.43],mid:[85,34,8.5,4.3,2.6,1.32,0.85,0.44,0.24],high:[780,105,22,7.6,3.4,1.7,0.19,0.19,0.19]}};
 const P={rows:12,risk:'mid',balls:[],flash:new Map(),land:new Map(),W:600,H:580};
 const pTable=()=>{const h=TABLES[P.rows][P.risk];return h.concat(h.slice(0,-1).reverse());};
 const pRTP=()=>{const t=pTable(),R=P.rows;let e=0;for(let i=0;i<=R;i++)e+=Cn(R,i)/2**R*t[i];return e;};
@@ -3074,7 +3074,7 @@ function xStart(){
   wake();const b=readBet();if(!b)return;
   const a=Number($('auto').value);
   take(b);const U=Math.random();
-  X.crashAt=X.rig||(A.lucky?1000:Math.max(1,Math.floor(99/(1-U))/100));X.rig=0;X.sp=[];
+  X.crashAt=X.rig||(A.lucky?1000:Math.max(1,Math.floor(85/(1-U))/100));X.rig=0;X.sp=[];
   Object.assign(X,{state:'run',t:0,bet:b,cashed:0,cashT:0,ph:rnd(0,6),auto:a>=1.01?a:0});say('');xBtn();
 }
 function xCash(m){
@@ -3228,7 +3228,7 @@ function xDraw(){
 
 /* ================= MINES ================= */
 const M={state:'idle',mines:(()=>{try{const v=+localStorage.getItem('dfc-mines');return v>=1&&v<=24?v:3;}catch(e){return 3;}})(),bet:0,set:new Set(),open:new Set(),boom:-1};
-const mMult=n=>n?.99*Cn(25,n)/Cn(25-M.mines,n):1;
+const mMult=n=>n?.85*Cn(25,n)/Cn(25-M.mines,n):1;
 const GEM='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 15 14 6h12l7 9-13 20z" fill="#c6f42d"/><path d="M7 15h26L20 35z" fill="#a7d219"/><path d="M14 6l-2 9h16l-2-9z" fill="#e2f995"/><path d="M12 15l8 20 8-20z" fill="#c6f42d"/><g fill="none" stroke="#101b16" stroke-width="2.2" stroke-linejoin="round"><path d="M7 15 14 6h12l7 9-13 20z"/><path d="M7 15h26M14 6l-2 9 8 20 8-20-2-9"/></g><path d="M15.5 8.5l-1.2 4" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>';
 const MINE='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3v7M20 30v7M3 20h7M30 20h7M8 8l5 5M27 27l5 5M8 32l5-5M27 13l5-5" stroke="#101b16" stroke-width="5.5" stroke-linecap="round"/><path d="M20 3v7M20 30v7M3 20h7M30 20h7M8 8l5 5M27 27l5 5M8 32l5-5M27 13l5-5" stroke="#f08e4c" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="11" fill="#f08e4c" stroke="#101b16" stroke-width="2.4"/><circle cx="16" cy="16" r="3.4" fill="#fadbc7"/></svg>';
 
@@ -3274,7 +3274,7 @@ function mPicker(){
   const play=M.state==='play',k=M.mines,safe=25-k;
   $('mCnt').textContent=k;$('mRange').value=k;$('mRange').disabled=play;
   $('mSeg').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.v===k));b.disabled=play;});
-  const one=.99*25/safe,all=mMult(safe);
+  const one=.85*25/safe,all=mMult(safe);
   $('mRisk').innerHTML=`First gem <b>${fx(one)}</b> · ${Math.round(k/25*100)}% risk on the first tile · ${safe>1?`clear all ${safe} gems`:'find the only gem'} for <b>${all>=1e6?(all/1e6).toFixed(1)+'M×':all>=1000?Math.round(all).toLocaleString()+'×':fx(all)}</b>`;
 }
 function mSetMines(v){if(M.state==='play')return;M.mines=Math.max(1,Math.min(24,Math.round(+v)||3));try{localStorage.setItem('dfc-mines',M.mines);}catch(e){}
@@ -3292,7 +3292,7 @@ $('alt').addEventListener('click',()=>{if(view==='chicken')return GX.alt();const
 /* ================= DICE ================= */
 const D={t:50,over:true,busy:false};
 const dChance=()=>D.over?100-D.t:D.t;
-const dMult=()=>99/dChance();
+const dMult=()=>85/dChance();
 const DFACE=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],DROT=[[0,0],[0,-90],[-90,0],[90,0],[0,90],[0,180]];
 $('dcube').innerHTML=DFACE.map((f,i)=>{const tr=['rotateY(0deg)','rotateY(90deg)','rotateX(90deg)','rotateX(-90deg)','rotateY(-90deg)','rotateY(180deg)'][i];return`<b class="${i?'':'one'}" style="transform:${tr} translateZ(var(--dz,43px))">${Array.from({length:9},(_,k)=>f.includes(k)?'<i></i>':'<span></span>').join('')}</b>`;}).join('');
 function dFace(n){const[x,y]=DROT[n];$('dcube').style.transform=`rotateX(-24deg) rotateY(32deg) rotateX(${x}deg) rotateY(${y}deg)`;}
@@ -3322,8 +3322,8 @@ function dRoll(){
 }
 
 /* ================= WHEEL ================= */
-const WT={low:[[1.5,11],[1.2,11],[0,8]],mid:[[0,15],[1.5,6],[1.7,2],[2,4],[3,2],[3.3,1]],high:[[0,29],[29.7,1]]};
-const WCOL={0:'#294638',1.2:'#c6f42d',1.5:'#ffd84d',1.7:'#ff9f43',2:'#f08e4c',3:'#f2985c',3.3:'#fdfbf6',29.7:'#ffd84d'};
+const WT={low:[[1.5,9],[1.2,10],[0,11]],mid:[[0,15],[1.3,6],[1.5,2],[1.7,4],[2.5,2],[2.9,1]],high:[[0,29],[25.5,1]]};
+const WCOL={0:'#294638',1.2:'#c6f42d',1.3:'#ffd84d',1.5:'#ffd84d',1.7:'#ff9f43',2.5:'#f08e4c',2.9:'#fdfbf6',25.5:'#ffd84d'};
 const Wh={risk:'mid',segs:[],rot:0,from:0,to:0,t:1,dur:3.4,busy:false,bet:0,idx:0,last:-1,res:'',hit:-1,W:600,H:470};
 function wBuild(){
   const list=[];for(const[m,n]of WT[Wh.risk])for(let i=0;i<n;i++)list.push(m);
