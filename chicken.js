@@ -11,9 +11,11 @@
     easy: { n: 21, s: .9385, ss: [.97, .97, .97, .97, .97], t: 'Easy' },
     mid: { n: 19, s: .841, ss: [.93, .93, .93, .93], t: 'Medium' },
     hard: { n: 17, s: .762, ss: [.88, .88, .88], t: 'Hard' },
-    dare: { n: 16, s: .65, ss: [.5, .55, .6], t: 'Daredevil' } // the first lanes are the riskiest
+    // Daredevil: the payout ladder stays the same, but the real odds get worse the deeper you go (62% → 40% a lane)
+    dare: { n: 16, s: .65, ss: [.5, .55, .6], rs: [.5, .55, .6, .62, .6, .58, .56, .54, .52, .5, .48, .46, .44, .42, .4], t: 'Daredevil' }
   };
   const sAt = (lv, i) => !i ? 1 : (LV[lv].ss && LV[lv].ss[i - 1]) || LV[lv].s;
+  const rAt = (lv, i) => !i ? 1 : (LV[lv].rs && LV[lv].rs[i - 1]) || sAt(lv, i); // the actual chance of surviving lane i
   const mult = (lv, k) => { if (k <= 1) return 1; let p = 1; for (let i = 0; i < k; i++) p *= sAt(lv, i); return Math.floor(.99 / p * 100) / 100; };
   const fx = m => (m >= 100 ? Math.round(m).toLocaleString() : m >= 10 ? m.toFixed(1) : m.toFixed(2)) + '×';
 
@@ -43,7 +45,7 @@
     const d = D(), n = LV[G.lv].n, to = G.pos + 1; if (to >= n) return;
     d.wake();
     const lucky = d.A && d.A.lucky;
-    const safe = lucky || Math.random() < sAt(G.lv, to);
+    const safe = lucky || Math.random() < rAt(G.lv, to);
     G.hop = { from: G.pos, to, t: 0, dur: .34, safe };
     d.tone(520 + to * 18, .07, 'triangle', .05);
     ui();
@@ -141,7 +143,7 @@
       G.spawn[i] = (G.spawn[i] == null ? Math.random() * 2.5 : G.spawn[i]) - dt;
       if (G.spawn[i] <= 0) {
         G.spawn[i] = 1.1 + Math.random() * 2.2;
-        if (!G.carts.some(c => c.lane === i && c.y < 160 - OY)) G.carts.push({ lane: i, y: -OY - 130, v: 760 + Math.random() * 420, col: CARTC[Math.floor(Math.random() * CARTC.length)] });
+        if (!G.carts.some(c => c.lane === i && c.y < 160 - OY)) G.carts.push({ lane: i, y: -OY - 130, v: (760 + Math.random() * 420) * (G.lv === 'dare' ? 1 + i * .05 : 1), col: CARTC[Math.floor(Math.random() * CARTC.length)] });
       }
     }
     moveCarts(dt);
