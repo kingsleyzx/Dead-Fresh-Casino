@@ -65,6 +65,28 @@ html{scrollbar-color:#2f5a42 #07110c}
 .unbox input{width:100%;font:700 18px Rubik,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--p2);color:var(--ink);margin-bottom:6px}
 .unbox input:focus{outline:none;border-color:var(--cyan)}
 .unbox .msg{min-height:20px;margin:0 0 10px}
+.top .who{margin-right:0}@keyframes ibBump{30%{transform:scale(1.18) rotate(-6deg)}60%{transform:scale(.96) rotate(4deg)}}.ibb.bump{animation:ibBump .55s ease}.ibb{margin-right:auto;margin-left:8px;cursor:pointer;font-family:inherit}.ibb[hidden]{display:none}
+.ibp{position:fixed;z-index:60;top:72px;left:16px;width:min(380px,calc(100vw - 32px));max-height:min(520px,calc(100vh - 96px));display:flex;flex-direction:column;background:linear-gradient(180deg,#14261d,#0d1913);border:1px solid rgba(227,194,122,.35);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4)}
+.ibp[hidden]{display:none}
+.ibp header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid rgba(163,205,185,.12)}
+.ibp header b{font:400 18px "Russo One",sans-serif;color:#f3ead2}.ibp header button{border:0;background:none;color:var(--mut);font:600 12.5px Rubik,sans-serif;cursor:pointer;padding:6px}
+.ibp header button:hover{color:#fff}
+.ibl{list-style:none;margin:0;padding:6px;overflow:auto}
+.ibl li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px;border-radius:12px}
+.ibl li.new{background:rgba(198,244,45,.07)}
+.ibl .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:color-mix(in srgb,var(--ic,#c6f42d) 22%,#0d1913);border:1px solid color-mix(in srgb,var(--ic,#c6f42d) 55%,transparent)}
+.ibl p{margin:0;color:#eef3ee;font:500 14px/1.4 Rubik,sans-serif;overflow-wrap:anywhere}.ibl p b{color:var(--ic,#c6f42d)}
+.ibl small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.ibe{padding:26px 18px;text-align:center;color:var(--mut);font:500 14px Rubik,sans-serif}
+#acmds{position:absolute;inset:44px 0 0;z-index:2;background:#0c1812;display:flex;flex-direction:column;border-radius:0 0 14px 14px}
+#acmds[hidden]{display:none}
+#acmds .ach{display:flex;gap:8px;padding:10px}#acmds input{flex:1;font:600 14px Rubik,sans-serif;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--p2);color:var(--ink)}
+#acmds .acx{border:1px solid var(--line);background:var(--p2);color:var(--ink);border-radius:10px;padding:0 12px;font-weight:700;cursor:pointer}
+#acmds .acl{overflow:auto;padding:0 10px 12px}
+#acmds h4{margin:12px 2px 6px;font:800 11px Rubik,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+#acmds button.acr{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;width:100%;text-align:left;border:1px solid rgba(163,205,185,.12);background:rgba(255,255,255,.02);border-radius:10px;padding:8px 10px;margin-bottom:5px;color:var(--ink);cursor:pointer}
+#acmds button.acr:hover{border-color:var(--cyan);background:rgba(198,244,45,.06)}
+#acmds .acr code{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:#f4ffd0}#acmds .acr span{font:500 12.5px/1.35 Rubik,sans-serif;color:var(--mut)}
 .sdbox{position:relative}.sdbox h2{padding-right:34px;overflow-wrap:anywhere}.sdbox p b{color:var(--cyan)}
 .sdx{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
 .sdq{display:flex;gap:8px;margin:6px 0 10px}.sdq button{flex:1;font:700 14px Rubik,sans-serif;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--ink);cursor:pointer}.sdq button:hover{border-color:var(--cyan)}
@@ -1926,6 +1948,14 @@ body:not(.shopmode) .mhead b{color:var(--g1)}body:not(.shopmode) #mRange{accent-
 .tt-goat::before{background:radial-gradient(2px 2px at 18% 28%,#fff 60%,transparent 70%),radial-gradient(1.6px 1.6px at 58% 74%,#fff 60%,transparent 70%),radial-gradient(2.2px 2.2px at 88% 24%,#fff 60%,transparent 70%),radial-gradient(1.4px 1.4px at 38% 14%,#fff 60%,transparent 70%);animation:ttTwinkle 1s ease-in-out infinite alternate}
 .tt-goat::after{background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.75) 50%,transparent 62%) no-repeat;background-size:250% 100%;animation:ttSweep 2.4s ease-in-out infinite}
 .tt-goat i{color:#5a3d05}
+/* Former Quintillionaire: exclusive. Holographic platinum with a prism sweep and drifting diamond glints */
+.tt-quint{background:linear-gradient(115deg,#f4f8ff 0%,#c9d6ea 22%,#ffffff 40%,#a9b9d2 58%,#eef3ff 76%,#b9c7de 100%);background-size:220% 100%;border-color:#ffffff;color:#16203a;text-shadow:0 1px 0 rgba(255,255,255,.8);box-shadow:0 0 0 1px #3b4a6b,0 0 18px rgba(196,220,255,.85),0 0 34px rgba(170,140,255,.35);animation:ttPlat 4s linear infinite}
+@keyframes ttPlat{to{background-position:-220% 0}}
+.tt-quint::before{background:linear-gradient(100deg,transparent 30%,rgba(255,120,200,.55) 40%,rgba(120,220,255,.6) 48%,rgba(200,255,140,.55) 56%,transparent 66%) no-repeat;background-size:260% 100%;mix-blend-mode:overlay;animation:ttSweep 2.8s ease-in-out infinite}
+.tt-quint::after{background:radial-gradient(1.6px 1.6px at 10% 30%,#fff 60%,transparent 70%),radial-gradient(1.2px 1.2px at 34% 76%,#d9c8ff 60%,transparent 70%),radial-gradient(2px 2px at 66% 22%,#fff 60%,transparent 70%),radial-gradient(1.3px 1.3px at 90% 70%,#bfe9ff 60%,transparent 70%);animation:ttTwinkle 1.8s ease-in-out infinite alternate}
+@keyframes ttTwinkle{from{opacity:.35}to{opacity:1}}
+.tt-quint i{color:#2c3a66;filter:drop-shadow(0 0 3px rgba(255,255,255,.9))}
+.tt-quint b{font-weight:800;letter-spacing:.03em}
 /* History's Greatest Loser: red alert, chips raining down */
 .tt-loser{background:linear-gradient(180deg,#3d0508,#14030a);border-color:#ff3b3b;color:#ff7070;box-shadow:0 0 16px rgba(255,40,40,.5);animation:ttAlarm 1.2s ease-in-out infinite}
 @keyframes ttAlarm{50%{box-shadow:0 0 6px rgba(255,40,40,.25);border-color:#8a1515}}
@@ -2460,6 +2490,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 </script>
 <header class="top">
   <button class="who" id="who" type="button" hidden aria-label="Change your username"></button>
+  <button class="invb ibb" id="ibB" type="button" hidden aria-label="Inbox" aria-expanded="false" aria-controls="ibP"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13.5" rx="2.2" fill="#c6f42d"/><path d="m3.6 7 8.4 6.3L20.4 7"/></svg><span>Inbox</span><b id="ibN" hidden>0</b></button>
   <button type="button" class="lvp" id="lvP" hidden aria-label="Level rewards"><b id="lvN">1</b><span class="lvt">LVL</span><i><u id="lvF"></u></i></button>
   <span class="badge" id="admBadge" hidden>Lucky mode</span>
   <a class="invb pfb" id="pfB" href="#profile" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="10" fill="#c6f42d"/><circle cx="12" cy="10" r="3.4" fill="#ffd84d"/><path d="M6.2 18.6c1.2-2.6 3.3-3.9 5.8-3.9s4.6 1.3 5.8 3.9"/></svg><span>Profile</span></a>
@@ -2820,12 +2851,14 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
   <p class="msg l" id="sderr" aria-live="polite"></p>
   <button class="go" id="sdok">Send chips</button>
 </form></div>
+<section class="ibp" id="ibP" hidden aria-label="Inbox"><header><b>Inbox</b><button type="button" id="ibClr">Clear all</button></header><ul class="ibl" id="ibL"></ul></section>
 <div id="vsInv" role="alertdialog" aria-live="assertive" hidden></div>
 <section id="adm" hidden aria-label="Admin console">
   <header><span>Admin console</span><button id="admX" aria-label="Close admin console">×</button></header>
   <div id="alog"></div>
+  <div id="acmds" hidden><div class="ach"><input id="acq" placeholder="Search commands" aria-label="Search commands" autocomplete="off"><button type="button" class="acx" id="acX">Close</button></div><div class="acl" id="acL"></div></div>
   <div class="chipsq" id="aq">
-    <button data-c="give 10k">+10K</button><button data-c="give 1m">+1M</button><button data-c="give 1b">+1B</button><button data-c="lucky">Lucky mode</button><button data-c="crash 100">Rig crash 100×</button><button data-c="reveal">Reveal mines</button><button data-c="party">Party</button><button data-c="players">Players</button>
+    <button type="button" id="acB">📖 All commands</button><button data-c="give 10k">+10K</button><button data-c="give 1m">+1M</button><button data-c="give 1b">+1B</button><button data-c="lucky">Lucky mode</button><button data-c="crash 100">Rig crash 100×</button><button data-c="reveal">Reveal mines</button><button data-c="party">Party</button><button data-c="players">Players</button>
   </div>
   <form id="aform"><input id="acmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type help" aria-label="Command"><button>Run</button></form>
 </section>
@@ -3658,7 +3691,7 @@ async function loadWallet(){
   wDoc=DB.doc('data/users/'+ME+'/wallet');
   try{const snap=await wDoc.get();
     if(snap.exists){const d=snap.data(),num=v=>Number(v)||0;
-      if(!open){if(okUN(d.un)&&!UN){setUN(d.un,true);$('unm').hidden=true;}Object.assign(S,{bal:num(d.bal),wag:num(d.wag),won:num(d.won),rounds:num(d.rounds),best:num(d.best),cheat:!!d.cheat,gn:num(d.gn),g:(d.g&&typeof d.g==='object')?d.g:{},inv:(d.inv&&typeof d.inv==='object')?d.inv:(S.inv||{}),spent:num(d.spent)||num(S.spent),wins:num(d.wins),losses:num(d.losses),earned:num(d.earned),lost:num(d.lost),bigw:num(d.bigw),xp:d.xp!==undefined?num(d.xp):XP_PER*num(d.wag),xm:d.xm&&typeof d.xm==='object'?d.xm:(S.xm||{}),hb:Array.isArray(d.hb)?d.hb.slice(0,20):(Array.isArray(S.hb)?S.hb:[]),tx:Array.isArray(d.tx)?d.tx.slice(0,20):[],txc:Array.isArray(d.txc)?d.txc.slice(-500):[]});xmN();S.lvr=d.lvr!==undefined?Math.max(1,num(d.lvr)):lvOf(S.xp).l;lvUI();
+      if(!open){if(okUN(d.un)&&!UN){setUN(d.un,true);$('unm').hidden=true;}Object.assign(S,{bal:num(d.bal),wag:num(d.wag),won:num(d.won),rounds:num(d.rounds),best:num(d.best),cheat:!!d.cheat,gn:num(d.gn),g:(d.g&&typeof d.g==='object')?d.g:{},inv:(d.inv&&typeof d.inv==='object')?d.inv:(S.inv||{}),spent:num(d.spent)||num(S.spent),wins:num(d.wins),losses:num(d.losses),earned:num(d.earned),lost:num(d.lost),bigw:num(d.bigw),xp:d.xp!==undefined?num(d.xp):XP_PER*num(d.wag),xm:d.xm&&typeof d.xm==='object'?d.xm:(S.xm||{}),hb:Array.isArray(d.hb)?d.hb.slice(0,20):(Array.isArray(S.hb)?S.hb:[]),tx:Array.isArray(d.tx)?d.tx.slice(0,20):[],txc:Array.isArray(d.txc)?d.txc.slice(-500):[],ib:ibMerge(d.ib)});ibUI();xmN();S.lvr=d.lvr!==undefined?Math.max(1,num(d.lvr)):lvOf(S.xp).l;lvUI();
         S.acc=typeof d.acc==='string'&&d.acc?d.acc:(num(d.rounds)>0||okUN(d.un)&&!/^Player\d{4}$/.test(d.un)?'legacy':'');if(S.acc&&!d.acc)dirty=true;
         try{localStorage.setItem('lucky-chips',JSON.stringify(S));}catch(e){}shownBal=S.bal;$('bal').textContent=fmt(S.bal);balUI();}
       synced=true;dirty=dirty||!!open||S.rounds>0;applyGrants();lvClaim();try{SHOP.ttCheck&&SHOP.ttCheck();}catch(e){}setAcc(S.acc||open?'ok':'need');}
@@ -3674,6 +3707,24 @@ async function pubName(){if(!DB||!ME||!UN||UN===pubUN||pubBusy)return;pubBusy=tr
    A transfer is written into the sender's own leaderboard row (the only shared row a player may write):
    tx:[{id,to,n,ts}] plus txto:[uids] so the recipient can find it. The recipient adds each id once and
    remembers it in txc. Transfers only move balance, so they never count toward net profit or any leaderboard. */
+/* ===== inbox: chips sent to you, admin gifts and titles. Kept in your wallet, newest first, last 50 ===== */
+const IB_MAX=50;
+const ibOk=m=>m&&typeof m.h==='string'&&m.h.length<600&&typeof m.ts==='number';
+function ibList(){S.ib=(Array.isArray(S.ib)?S.ib:[]).filter(ibOk).slice(0,IB_MAX);return S.ib;}
+function ibMerge(remote){const m=new Map();for(const x of [].concat(Array.isArray(remote)?remote:[],Array.isArray(S.ib)?S.ib:[]))if(ibOk(x)){const k=x.ts+'|'+x.h;const o=m.get(k);m.set(k,o?{...o,r:o.r||x.r}:x);}return [...m.values()].sort((a,b)=>b.ts-a.ts).slice(0,IB_MAX);}
+function ibAdd(ic,h,c,read){S.ib=[{ic:String(ic).slice(0,4),h,c:c||'#c6f42d',ts:Date.now(),r:read?1:0}].concat(ibList()).slice(0,IB_MAX);save();ibUI();if(!read&&$('ibP').hidden)ibBump();}
+function ibBump(){const b=$('ibB');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');}
+const ibAgo=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago';};
+function ibUI(){const l=ibList(),u=l.filter(m=>!m.r).length,n=$('ibN');n.hidden=!u;n.textContent=u>99?'99+':String(u);$('ibB').hidden=$('who').hidden;
+  $('ibB').setAttribute('aria-label',u?`Inbox, ${u} new`:'Inbox');
+  if(!$('ibP').hidden)$('ibL').innerHTML=l.length?l.map(m=>`<li class="${m.r?'':'new'}" style="--ic:${/^#[0-9a-f]{3,8}$/i.test(m.c)?m.c:'#c6f42d'}"><span class="ic" aria-hidden="true">${esc(m.ic)}</span><div><p>${m.h}</p><small>${ibAgo(m.ts)}</small></div></li>`).join(''):'<li class="ibe">Nothing here yet. Chips people send you and gifts from the house show up here.</li>';}
+function ibOpen(v){const p=$('ibP'),o=typeof v==='boolean'?v:p.hidden;p.hidden=!o;$('ibB').setAttribute('aria-expanded',String(o));
+  if(o){const r=$('ibB').getBoundingClientRect();p.style.top=Math.round(r.bottom+10)+'px';p.style.left=Math.round(Math.max(16,Math.min(r.left,innerWidth-p.offsetWidth-16)))+'px';ibUI();
+    if(ibList().some(m=>!m.r)){setTimeout(()=>{S.ib.forEach(m=>m.r=1);save();$('ibN').hidden=true;},1200);}}else ibUI();}
+$('ibB').addEventListener('click',e=>{e.stopPropagation();ibOpen();});
+$('ibClr').addEventListener('click',()=>{S.ib=[];save();ibUI();});
+document.addEventListener('click',e=>{if(!$('ibP').hidden&&!e.target.closest('#ibP,#ibB'))ibOpen(false);});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ibP').hidden)ibOpen(false);});
 const TX_MAX=.25,TX_KEEP=14*864e5;
 function txOut(){const now=Date.now();S.tx=(Array.isArray(S.tx)?S.tx:[]).filter(t=>t&&typeof t.id==='string'&&typeof t.to==='string'&&t.n>0&&now-t.ts<TX_KEEP).slice(0,20);return S.tx;}
 function txCap(){return Math.floor(Math.max(0,S.bal)*TX_MAX);}
@@ -3689,7 +3740,7 @@ async function sendChips(){
   if(n>cap)return e.textContent=`You can send at most 25% of your chips at a time: ${fmt(cap)}.`;
   const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),to:txTo.uid,n,ts:Date.now()};
   S.bal-=n;S.tx=[t].concat(txOut()).slice(0,20);save();balUI('down');$('sdm').hidden=true;
-  ctoast(`Sent ${fmt(n)} chips to @${txTo.un}`,'#c6f42d','💸');txTo=null;flush();
+  ctoast(`Sent ${fmt(n)} chips to @${txTo.un}`,'#c6f42d','💸');ibAdd('📤',`You sent <b>${fmt(n)}</b> chips to <b>@${esc(txTo.un)}</b>.`,'#8fe3ff',true);txTo=null;flush();
 }
 let txBusy=false,txLast=0;
 async function txCheck(){
@@ -3697,7 +3748,7 @@ async function txCheck(){
   try{const rows=await LC.txIn();S.txc=Array.isArray(S.txc)?S.txc:[];let got=0;
     for(const r of rows){if(!r||r.uid===ME||!Array.isArray(r.tx))continue;
       for(const t of r.tx){if(!t||t.to!==ME||typeof t.id!=='string'||S.txc.includes(t.id))continue;const n=Math.floor(Number(t.n)||0);if(!(n>0&&n<=1e15))continue;
-        S.txc.push(t.id);S.bal+=n;got+=n;const who=nm(r.uid,r.un)||'A player';setTimeout(()=>ctoast(`@${who} sent you ${fmt(n)} chips`,'#c6f42d','💸'),200);}}
+        S.txc.push(t.id);S.bal+=n;got+=n;const who=nm(r.uid,r.un)||'A player';ibAdd('💸',`<b>@${esc(who)}</b> sent you <b>${fmt(n)}</b> chips.`,'#c6f42d');setTimeout(()=>ctoast(`@${who} sent you ${fmt(n)} chips`,'#c6f42d','💸'),200);}}
     if(got){S.txc=S.txc.slice(-500);save();balUI('up');flush();}
   }catch(e){}txBusy=false;}
 function txInit(){if(!window.LC||!ME)return;const go=()=>{if(synced)txCheck();else setTimeout(go,1500);};go();LC.watch('board',()=>setTimeout(txCheck,300));setInterval(txCheck,15000);}
@@ -3710,7 +3761,7 @@ function gsOf(){const o={},g=S.g||{};for(const k in g){const x=g[k]||{};if(Numbe
 async function flush(){
   pubName();
   if(!synced||!dirty||writing||!DB||!ME)return;writing=true;dirty=false;
-  try{await wDoc.set({bal:S.bal,wag:S.wag,won:S.won,rounds:S.rounds,best:S.best,cheat:!!S.cheat,g:S.g||{},gn:S.gn||0,inv:S.inv||{},spent:S.spent||0,wins:S.wins||0,losses:S.losses||0,earned:S.earned||0,lost:S.lost||0,bigw:S.bigw||0,xp:S.xp||0,lvr:S.lvr||1,xm:xmN(),hb:Array.isArray(S.hb)?S.hb.slice(0,20):[],tx:txOut(),txc:Array.isArray(S.txc)?S.txc.slice(-500):[],acc:S.acc||'',un:UN||'',ts:Date.now()});}catch(e){}
+  try{await wDoc.set({bal:S.bal,wag:S.wag,won:S.won,rounds:S.rounds,best:S.best,cheat:!!S.cheat,g:S.g||{},gn:S.gn||0,inv:S.inv||{},spent:S.spent||0,wins:S.wins||0,losses:S.losses||0,earned:S.earned||0,lost:S.lost||0,bigw:S.bigw||0,xp:S.xp||0,lvr:S.lvr||1,xm:xmN(),hb:Array.isArray(S.hb)?S.hb.slice(0,20):[],tx:txOut(),txc:Array.isArray(S.txc)?S.txc.slice(-500):[],ib:ibList(),acc:S.acc||'',un:UN||'',ts:Date.now()});}catch(e){}
   if((S.rounds>0||txOut().length)&&canPost!==false){const tx=txOut();try{await DB.doc('board/'+ME).set({uid:ME,un:UN||'',...(tx.length?{tx,txto:[...new Set(tx.map(t=>t.to))]}:{}),net:Math.round((S.won-S.wag)*100)/100,best:S.best,rounds:S.rounds,lv:lvOf(S.xp).l,admin:!!S.cheat,gs:gsOf(),pf:SHOP.pubProf(),...(xmN().t?{xt:S.xm.t,xw:Math.floor(S.xm.e)}:{}),ts:Date.now()});}catch(e){canPost=false;chatRO();}}
   writing=false;
 }
@@ -3938,7 +3989,7 @@ $('gtf').addEventListener('submit',e=>{e.preventDefault();redeem($('gti').value)
 $('gate').addEventListener('click',e=>{if(e.target.closest('[data-gtx]')){$('gate').hidden=true;gateWant=null;}});
 $('lvP').addEventListener('click',lvRoad);$('lvR').addEventListener('click',e=>{if(e.target.id==='lvR'||e.target.closest('[data-lvx]'))$('lvR').hidden=true;});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lvR').hidden)$('lvR').hidden=true;});
-function whoUI(){const w=$('who');if(UN){w.innerHTML='<i>@</i>'+esc(UN)+' <span aria-hidden="true">✎</span>';w.hidden=false;}else w.hidden=true;$('lvP').hidden=w.hidden;lvUI();}
+function whoUI(){const w=$('who');if(UN){w.innerHTML='<i>@</i>'+esc(UN)+' <span aria-hidden="true">✎</span>';w.hidden=false;}else w.hidden=true;$('lvP').hidden=w.hidden;lvUI();if(typeof ibUI==='function')ibUI();}
 function setUN(v,quiet){UN=v;try{localStorage.setItem('lucky-chips-name',v);}catch(e){}whoUI();dirty=true;if(typeof lobbyPresence==='function')lobbyPresence();
   if(!quiet)renderBoardAgain();}
 function renderBoardAgain(){if(boardRows.length)renderBoard(boardRows);}
@@ -4441,8 +4492,11 @@ async function loadBans(){if(!DB)return;try{const q=await DB.collection('grants'
   for(const d of q.docs){const v=d.data()||{};if(v.ban)BANNED.add(d.id);if(v.lbx)LBHIDE.add(d.id);}renderBoardAgain();}catch(e){}}
 function applyGrants(){
   if(!synced||!grantOps.length)return;let last=Number(S.gn)||0,delta=0,did=false;
-  for(const o of grantOps.slice().sort((a,b)=>(a.n||0)-(b.n||0))){const n=Number(o&&o.n),v=Number(o&&o.v);if(!(n>last)||!Number.isFinite(v))continue;
-    const before=S.bal;if(o.k==='set')S.bal=Math.max(0,Math.min(1e15,v));else S.bal=Math.max(0,Math.min(1e15,S.bal+v));delta+=S.bal-before;last=n;did=true;}
+  for(const o of grantOps.slice().sort((a,b)=>(a.n||0)-(b.n||0))){const n=Number(o&&o.n),v=Number(o&&o.v);if(!(n>last))continue;
+    if(o.k==='title'){const t=SHOP.TT.find(x=>x.id===o.t);if(t){SHOP.title(t.id);ibAdd('🏆',`The house gave you the <b>${esc(t.n)}</b> title.`,t.c);}last=n;did=true;continue;}
+    if(!Number.isFinite(v))continue;
+    const before=S.bal;if(o.k==='set')S.bal=Math.max(0,Math.min(1e15,v));else S.bal=Math.max(0,Math.min(1e15,S.bal+v));delta+=S.bal-before;last=n;did=true;
+    if(o.k==='set')ibAdd('🏦',`The house set your balance to <b>${fmt(S.bal)}</b> chips.`,'#ffd84d');else if(v>0)ibAdd('🎁',`The house sent you <b>${fmt(v)}</b> chips.`,'#c6f42d');else if(v<0)ibAdd('🏦',`The house took <b>${fmt(-v)}</b> chips.`,'#ff6b86');}
   if(!did)return;S.gn=last;save();balUI(delta>=0?'up':'down');
   if(delta>0){rain(Math.min(150,40+Math.log10(delta+1)*14));[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.06),i*80));say(`The house sent you ${fmt(delta)} chips!`,'w');}
   else if(delta<0)say(`The house took ${fmt(-delta)} chips.`,'l');
@@ -4465,6 +4519,16 @@ async function grant(un,kind,v){
   }catch(e){log('Could not send that: '+(e&&e.message||'unknown error'),'er');}
 }
 
+async function grantTitle(un,t){
+  if(!DB)return log('Not connected to the server.','er');
+  const p=await findUser(un);if(!p)return log(`No player called "${un}". Check the spelling, or type players to see everyone.`,'er');
+  if(p.uid===ME){SHOP.title(t.id);ibAdd('🏆',`You gave yourself the <b>${esc(t.n)}</b> title.`,t.c);return log(`Gave you the ${t.n} title.`,'ok');}
+  try{const ref=DB.doc('grants/'+p.uid),snap=await ref.get(),d=snap.exists?snap.data():{},n=(Number(d.n)||0)+1;
+    const op={n,k:'title',t:t.id,v:0,ts:Date.now()};
+    await ref.set({...d,n,ops:(Array.isArray(d.ops)?d.ops:[]).slice(-19).concat(op),un:p.un,ts:Date.now()});
+    log(`Gave @${p.un} the ${t.n} title.`,'ok');log(p.online?'They have the page open, so it lands right away.':'It lands the next time they open the page.','ok');
+  }catch(e){log('Could not give that title: '+(e&&e.message||'unknown error'),'er');}
+}
 async function findUser(un){un=String(un||'').replace(/^@/,'');if(!okUN(un))return null;
   let p=knownPlayers().get(un.toLowerCase());if(!p&&window.LC)p=await LC.findPlayer(un).catch(()=>null);return p&&p.uid?p:null;}
 async function lbHide(un,hide){
@@ -4702,41 +4766,18 @@ async function codesCmd(a,c){
     const m=await rd(mine);await mine.set({list:[...(Array.isArray(m.list)?m.list:[]),...fresh.map(c=>({c,ts:Date.now()}))].slice(-400)});
     log(`New invite code${n>1?'s':''} (each works once):\n`+fresh.map(prettyCode).join('\n'),'ok');}
   catch(e){log('Could not save the codes. Only admins can make them.','er');}}
-const HELP=`Commands:
-  give <amount>   add chips to you: 500, 25k, 3m, 1b, 2t
-  take <amount>   remove chips from you
-  set <amount>    set your balance exactly
-  give <name> <amount>   send chips to any player
-  take <name> <amount>   take chips from a player
-  set <name> <amount>    set a player's balance
-  players         list players you can send chips to
-  existingusers   everyone who has registered, with
-                  kick and ban buttons
-  kick <name>     close the casino on their screen
-  ban <name>      lock a player out of the site
-  unban <name>    let a banned player back in
-  spawn <weapon>  add a weapon to your inventory
-                  (spawn all for every weapon)
-  playanimation [weapon]  play a weapon's win animation
-                  (your equipped one if you leave it out)
-  code            make one invite code for a new player
-  codes <n>       make several (up to 50)
-  codes list      your codes and who used them
-  codes revoke <code>  stop a code from working
-  leaderboardremove <name>  hide a player from the
-                  leaderboard for good
-  leaderboardadd <name>     put them back on it
-  announce <text> post an announcement every player
-                  sees above the casino cards
-  announce clear  remove all announcements
-  crash <x>       rig the next Crash round to stop at x
-  lucky [on|off]  Plinko balls hit the edges, mines never
-                  go off, Crash flies to 1000×
-  reveal          show or hide where the mines are
-  party           confetti and raining chips
-  reset           back to 1,000 chips, stats cleared
-  clear           clear this log
-  close           hide the console (or press \`)`;
+const CMDS=[
+  ['Chips',[['give <amount>','Add chips to you: 500, 25k, 3m, 1b, 2t'],['take <amount>','Remove chips from you'],['set <amount>','Set your balance exactly'],
+    ['give <name> <amount>','Send chips to any player'],['take <name> <amount>','Take chips from a player'],['set <name> <amount>',"Set a player's balance"]]],
+  ['Titles and items',[['title <name> <title>','Give a player any title, like title kingsley quintillionaire'],['titles','List every title you can give'],
+    ['spawn <weapon>','Add a weapon to your inventory (spawn all for every weapon)'],['playanimation [weapon]',"Play a weapon's win animation (your equipped one if you leave it out)"]]],
+  ['Players',[['players','List players you can send chips to'],['existingusers','Everyone who has registered, with kick and ban buttons'],['kick <name>','Close the casino on their screen'],
+    ['ban <name>','Lock a player out of the site'],['unban <name>','Let a banned player back in'],['leaderboardremove <name>','Hide a player from the leaderboard for good'],['leaderboardadd <name>','Put them back on it']]],
+  ['Invites',[['code','Make one invite code for a new player'],['codes <n>','Make several (up to 50)'],['codes list','Your codes and who used them'],['codes revoke <code>','Stop a code from working']]],
+  ['Announcements',[['announce <text>','Post an announcement every player sees above the casino cards'],['announce clear','Remove all announcements']]],
+  ['Odds and cheats',[['crash <x>','Rig the next Crash round to stop at x'],['lucky [on|off]','Plinko balls hit the edges, mines never go off, Crash flies to 1000×'],['reveal','Show or hide where the mines are']]],
+  ['Console',[['party','Confetti and raining chips'],['reset','Back to 1,000 chips, stats cleared'],['clear','Clear this log'],['help','Print every command in the log'],['close','Hide the console (or press `)']]]];
+const HELP='Commands:\n'+CMDS.map(([g,l])=>g.toUpperCase()+'\n'+l.map(([c,d])=>'  '+c+'\n      '+d).join('\n')).join('\n');
 function badge(){$('admBadge').hidden=!A.lucky;}
 function run(raw){
   const line=raw.trim().replace(/^\//,'');if(!line)return;log('> '+line,'me');ahist.push(line);ah=ahist.length;
@@ -4747,6 +4788,9 @@ function run(raw){
     const ps=[...m.values()];if(!ps.length)return log(DB?'No players yet.':'Not connected to the server.','er');
     log(ps.length+(ps.length===1?' player:\n':' players:\n')+ps.map(p=>'@'+p.un+(p.uid===ME?' (you)':'')+(p.online?'  · online':'')).join('\n'),'ok');})();return;}
   if(c==='existingusers'||c==='users'){listUsers();return;}
+  if(c==='titles'){log('Titles you can give:\n'+SHOP.TT.map(t=>'  '+t.n+(t.ex?'  (exclusive)':'')).join('\n'),'ok');return;}
+  if(c==='title'||c==='givetitle'){const q=parts.slice(2).join(' '),t=SHOP.ttFind(q);if(!arg||!q)return log('Usage: title <name> <title>, like title kingsley quintillionaire. Type titles to see them all.','er');
+    if(!t)return log(`No title called "${q}". Type titles to see them all.`,'er');grantTitle(arg,t);return;}
   if(c==='announce'||c==='ann'){const t=line.slice(cmd.length).trim();if(!t)return log('Usage: announce <message>, or announce clear','er');postAnn(/^(clear|off|none)$/i.test(t)?'':t);return;}
   if(c==='ban'||c==='unban'||c==='kick'){moderate(arg,c);return;}
   if(c==='code'||c==='codes'){codesCmd(parts.slice(1),c);return;}
@@ -4775,6 +4819,14 @@ function run(raw){
 }
 function toggleAdm(v){const el=$('adm'),o=typeof v==='boolean'?v:el.hidden;if(o&&!ADMIN)return;el.hidden=!o;$('admTab').classList.toggle('on',o);if(o){if(!alog.childElementCount)log('Admin console ready. Type help to see every command.','ok');acmd.focus();}}
 $('aform').addEventListener('submit',e=>{e.preventDefault();run(acmd.value);acmd.value='';});
+function acRender(){const q=$('acq').value.trim().toLowerCase();
+  $('acL').innerHTML=CMDS.map(([g,l])=>{const r=l.filter(([c,d])=>!q||c.toLowerCase().includes(q)||d.toLowerCase().includes(q));return r.length?`<h4>${esc(g)}</h4>`+r.map(([c,d])=>`<button type="button" class="acr" data-ac="${esc(c)}"><code>${esc(c)}</code><span>${esc(d)}</span></button>`).join(''):'';}).join('')||'<p class="note" style="padding:10px">No command matches that.</p>';}
+function acOpen(v){$('acmds').hidden=!v;if(v){$('acq').value='';acRender();$('acq').focus();}else acmd.focus();}
+$('acB').addEventListener('click',e=>{e.stopPropagation();acOpen($('acmds').hidden);});
+$('acX').addEventListener('click',()=>acOpen(false));
+$('acq').addEventListener('input',acRender);
+$('acq').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();acOpen(false);}});
+$('acL').addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(!b)return;const c=b.dataset.ac,cut=c.search(/[<\[]/);acOpen(false);acmd.value=cut<0?c:c.slice(0,cut);acmd.focus();});
 $('aq').addEventListener('click',e=>{const b=e.target.closest('button');if(b){wake();run(b.dataset.c);}});
 $('admX').onclick=()=>toggleAdm(false);
 $('admTab').addEventListener('click',e=>{e.preventDefault();if(ADMIN)toggleAdm();});
