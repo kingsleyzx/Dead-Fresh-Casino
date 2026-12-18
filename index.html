@@ -1012,6 +1012,23 @@ kbd{font:700 13px Rubik,sans-serif;background:var(--p1);border:1px solid var(--l
 .pmini.ps-gold{--ring:linear-gradient(135deg,#fff3b0,#c8961e,#ffe27a);background:#1c1505}.pmini.ps-gold .pmn{background:linear-gradient(180deg,#fff6c9,#b8860b)}
 /* showcase + picker + stats */
 .psec{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.ptabs{display:flex;gap:6px;margin:26px 0 12px;padding:4px;border-radius:14px;background:#0d1b15;border:1px solid rgba(163,205,185,.16);width:max-content;max-width:100%}
+.ptabs button{font:700 14px Rubik,sans-serif;letter-spacing:.02em;color:var(--mut);background:none;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.ptabs button small{font:600 11px Rubik,sans-serif;padding:2px 7px;border-radius:99px;background:rgba(163,205,185,.14);color:inherit}
+.ptabs button:hover{color:#e9f5ee}.ptabs button.on{background:linear-gradient(180deg,#25453a,#1a3329);color:#fff;box-shadow:inset 0 0 0 1px rgba(198,244,45,.35)}
+.psec.tabs{align-items:center}.psec.tabs .vsb{margin-bottom:0}
+.hbsum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.hblist{list-style:none;margin:0;padding:4px 16px;border-radius:16px;background:#10201a;border:1px solid rgba(163,205,185,.18)}
+.hblist li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 64px minmax(0,1.1fr);align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(163,205,185,.1);font-family:Rubik,sans-serif}
+.hblist li:last-child{border-bottom:0}
+.hblist .g{display:flex;flex-direction:column;min-width:0}.hblist .g b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hblist .g small{font-size:12px;color:var(--mut)}
+.hblist .bt{text-align:right;font-weight:600}.hblist .g b,.hblist .bt{color:#e9f5ee}
+.hblist .mx{justify-self:end;font-weight:700;font-size:13px;padding:3px 8px;border-radius:8px;background:rgba(163,205,185,.1);color:#cfe3d8}
+.hblist .nt{text-align:right;font-weight:800;font-size:16px}.hblist .pos .nt,.hblist .pos .mx{color:#3dffa2}.hblist .pos .mx{background:rgba(61,255,162,.12)}.hblist .neg .nt{color:#ff6b86}.hblist .neg .mx{color:#ff9fb1;background:rgba(255,77,109,.1)}
+.hbhead{color:var(--mut)!important;font-size:11px!important;text-transform:uppercase;letter-spacing:.08em;font-weight:700;padding:10px 0 6px!important}
+.hbhead span:nth-child(n+2){text-align:right}
+@media(max-width:600px){.hbsum{grid-template-columns:1fr 1fr}.hbsum .pft:last-child{grid-column:1/-1}.hblist{padding:4px 12px}.hblist li{grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);gap:8px}.hblist .bt{display:none}.hbhead span:nth-child(2){display:none}}
+.prcard.ps-sweet .pin .hblist{background:rgba(255,255,255,.82);border:1.5px solid #f7c4dc}.ps-sweet .hblist li{border-bottom-color:rgba(226,96,156,.18)}.ps-sweet .hblist .g b,.ps-sweet .hblist .bt{color:#5b3550}.ps-sweet .hblist small,.ps-sweet .hbhead{color:#9b6f8c!important}.ps-sweet .ptabs{background:#fff;border-color:#f7c4dc}.ps-sweet .ptabs button{color:#9b6f8c}.ps-sweet .ptabs button.on{background:#f08cb8;color:#fff;box-shadow:none}
 .psec .vsb{margin-bottom:8px;white-space:nowrap}
 @media(max-width:600px){.psec .shh small{display:block;margin:4px 0 0}.pfbig{grid-template-columns:1fr 1fr;gap:10px}.pfbig .pft{padding:12px}.pfbig .pft b{font-size:20px}}
 .pkbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:#11211a;border:1px solid rgba(163,205,185,.18);margin-bottom:12px}
@@ -2914,7 +2931,7 @@ function lvUI(l0){const el=$('lvP');if(!el)return;const v=lvOf(S.xp),c=LVC[lvTie
     const b=el.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,RM?6:40,[c,'#ffffff','#ffd84d'],'confetti',300);[659,880,1175].forEach((f,i)=>setTimeout(()=>tone(f,.14,'triangle',.05),i*90));}}
 /* high rollers (1B+ chips) play every luck game at an 85% return instead of 99%, with smaller charms */
 const HRB=1e9,hr=()=>(S.bal||0)>=HRB,hrk=()=>hr()?.85:.99;let hrWas=null;
-function pay(b,m,g,pvp){open=Math.max(0,open-1);{const k=openG[g]>0?g:Object.keys(openG).find(x=>openG[x]>0);if(k)openG[k]--;}let w=Math.floor(b*m*100)/100;const cx=g&&!pvp&&GN[g]?SHOP.charm(g,b,w):null;if(cx){w=cx.w;if(cx.extra>0)ctoast(w>b?`Charm bonus +${fmt(cx.extra)} chips`:`Charm saved ${fmt(cx.extra)} chips`,SHOP.RAR[cx.r].c);}{const wx=window.SHOP&&SHOP.wpay?SHOP.wpay(b,w,m,pvp):null;if(wx){w=wx.w;setTimeout(()=>ctoast(wx.why==='refund'?`${wx.n} refunded your ${fmt(b)} chip bet`:wx.why==='back'?`${wx.n} gave back ${fmt(wx.extra)} chips`:`${wx.n} +${fmt(wx.extra)} chips`,wx.c,'⚔️'),cx&&cx.extra>0?1300:0);}}S.bal+=w;S.won+=w;{const h=hr();if(hrWas===false&&h)setTimeout(()=>ctoast('High roller: with 1B+ chips, luck games now return 85% and charms are smaller','#ffd84d'),1600);hrWas=h;}{const df=Math.round((w-b)*100)/100;if(df>0){S.wins=(S.wins||0)+1;S.earned=(S.earned||0)+df;if(df>(S.bigw||0))S.bigw=df;xmEarn(df);}else if(df<0){S.losses=(S.losses||0)+1;S.lost=(S.lost||0)-df;}}if(g&&GN[g]){S.g=S.g||{};const o=S.g[g]||(S.g[g]={bets:0,wag:0,won:0});o.won+=w;}if(w>0&&m>S.best)S.best=m;save();balUI(w>b?'up':w<b?'down':'');
+function pay(b,m,g,pvp){open=Math.max(0,open-1);{const k=openG[g]>0?g:Object.keys(openG).find(x=>openG[x]>0);if(k)openG[k]--;}let w=Math.floor(b*m*100)/100;const cx=g&&!pvp&&GN[g]?SHOP.charm(g,b,w):null;if(cx){w=cx.w;if(cx.extra>0)ctoast(w>b?`Charm bonus +${fmt(cx.extra)} chips`:`Charm saved ${fmt(cx.extra)} chips`,SHOP.RAR[cx.r].c);}{const wx=window.SHOP&&SHOP.wpay?SHOP.wpay(b,w,m,pvp):null;if(wx){w=wx.w;setTimeout(()=>ctoast(wx.why==='refund'?`${wx.n} refunded your ${fmt(b)} chip bet`:wx.why==='back'?`${wx.n} gave back ${fmt(wx.extra)} chips`:`${wx.n} +${fmt(wx.extra)} chips`,wx.c,'⚔️'),cx&&cx.extra>0?1300:0);}}S.bal+=w;S.won+=w;{const h=hr();if(hrWas===false&&h)setTimeout(()=>ctoast('High roller: with 1B+ chips, luck games now return 85% and charms are smaller','#ffd84d'),1600);hrWas=h;}{const df=Math.round((w-b)*100)/100;S.hb=Array.isArray(S.hb)?S.hb:[];S.hb.unshift([g||'',Math.round(b*100)/100,df,Math.round(m*100)/100,Date.now()]);if(S.hb.length>20)S.hb.length=20;if(df>0){S.wins=(S.wins||0)+1;S.earned=(S.earned||0)+df;if(df>(S.bigw||0))S.bigw=df;xmEarn(df);}else if(df<0){S.losses=(S.losses||0)+1;S.lost=(S.lost||0)-df;}}if(g&&GN[g]){S.g=S.g||{};const o=S.g[g]||(S.g[g]={bets:0,wag:0,won:0});o.won+=w;}if(w>0&&m>S.best)S.best=m;save();balUI(w>b?'up':w<b?'down':'');
   if(m>=5&&w>0)bigWin(m,w);else if(w>b){const r=$('balBox').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,22,['#ffd84d','#ffffff'],'spark',170);}
   if(g)announce(g,b,w,m);
   try{window.SHOP&&SHOP.ttPay&&SHOP.ttPay(b,m,g,w,pvp);}catch(e){}
@@ -3617,7 +3634,7 @@ async function loadWallet(){
   wDoc=DB.doc('data/users/'+ME+'/wallet');
   try{const snap=await wDoc.get();
     if(snap.exists){const d=snap.data(),num=v=>Number(v)||0;
-      if(!open){if(okUN(d.un)&&!UN){setUN(d.un,true);$('unm').hidden=true;}Object.assign(S,{bal:num(d.bal),wag:num(d.wag),won:num(d.won),rounds:num(d.rounds),best:num(d.best),cheat:!!d.cheat,gn:num(d.gn),g:(d.g&&typeof d.g==='object')?d.g:{},inv:(d.inv&&typeof d.inv==='object')?d.inv:(S.inv||{}),spent:num(d.spent)||num(S.spent),wins:num(d.wins),losses:num(d.losses),earned:num(d.earned),lost:num(d.lost),bigw:num(d.bigw),xp:d.xp!==undefined?num(d.xp):XP_PER*num(d.wag),xm:d.xm&&typeof d.xm==='object'?d.xm:(S.xm||{})});xmN();S.lvr=d.lvr!==undefined?Math.max(1,num(d.lvr)):lvOf(S.xp).l;lvUI();
+      if(!open){if(okUN(d.un)&&!UN){setUN(d.un,true);$('unm').hidden=true;}Object.assign(S,{bal:num(d.bal),wag:num(d.wag),won:num(d.won),rounds:num(d.rounds),best:num(d.best),cheat:!!d.cheat,gn:num(d.gn),g:(d.g&&typeof d.g==='object')?d.g:{},inv:(d.inv&&typeof d.inv==='object')?d.inv:(S.inv||{}),spent:num(d.spent)||num(S.spent),wins:num(d.wins),losses:num(d.losses),earned:num(d.earned),lost:num(d.lost),bigw:num(d.bigw),xp:d.xp!==undefined?num(d.xp):XP_PER*num(d.wag),xm:d.xm&&typeof d.xm==='object'?d.xm:(S.xm||{}),hb:Array.isArray(d.hb)?d.hb.slice(0,20):(Array.isArray(S.hb)?S.hb:[])});xmN();S.lvr=d.lvr!==undefined?Math.max(1,num(d.lvr)):lvOf(S.xp).l;lvUI();
         S.acc=typeof d.acc==='string'&&d.acc?d.acc:(num(d.rounds)>0||okUN(d.un)&&!/^Player\d{4}$/.test(d.un)?'legacy':'');if(S.acc&&!d.acc)dirty=true;
         try{localStorage.setItem('lucky-chips',JSON.stringify(S));}catch(e){}shownBal=S.bal;$('bal').textContent=fmt(S.bal);balUI();}
       synced=true;dirty=dirty||!!open||S.rounds>0;applyGrants();lvClaim();try{SHOP.ttCheck&&SHOP.ttCheck();}catch(e){}setAcc(S.acc||open?'ok':'need');}
@@ -3633,7 +3650,7 @@ function gsOf(){const o={},g=S.g||{};for(const k in g){const x=g[k]||{};if(Numbe
 async function flush(){
   pubName();
   if(!synced||!dirty||writing||!DB||!ME)return;writing=true;dirty=false;
-  try{await wDoc.set({bal:S.bal,wag:S.wag,won:S.won,rounds:S.rounds,best:S.best,cheat:!!S.cheat,g:S.g||{},gn:S.gn||0,inv:S.inv||{},spent:S.spent||0,wins:S.wins||0,losses:S.losses||0,earned:S.earned||0,lost:S.lost||0,bigw:S.bigw||0,xp:S.xp||0,lvr:S.lvr||1,xm:xmN(),acc:S.acc||'',un:UN||'',ts:Date.now()});}catch(e){}
+  try{await wDoc.set({bal:S.bal,wag:S.wag,won:S.won,rounds:S.rounds,best:S.best,cheat:!!S.cheat,g:S.g||{},gn:S.gn||0,inv:S.inv||{},spent:S.spent||0,wins:S.wins||0,losses:S.losses||0,earned:S.earned||0,lost:S.lost||0,bigw:S.bigw||0,xp:S.xp||0,lvr:S.lvr||1,xm:xmN(),hb:Array.isArray(S.hb)?S.hb.slice(0,20):[],acc:S.acc||'',un:UN||'',ts:Date.now()});}catch(e){}
   if(S.rounds>0&&canPost!==false){try{await DB.doc('board/'+ME).set({uid:ME,un:UN||'',net:Math.round((S.won-S.wag)*100)/100,best:S.best,rounds:S.rounds,lv:lvOf(S.xp).l,admin:!!S.cheat,gs:gsOf(),pf:SHOP.pubProf(),...(xmN().t?{xt:S.xm.t,xw:Math.floor(S.xm.e)}:{}),ts:Date.now()});}catch(e){canPost=false;chatRO();}}
   writing=false;
 }
@@ -4716,7 +4733,7 @@ async function adminLogin(){if(!window.LC)return;const pw=prompt('Admin password
 let last=performance.now();
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;pUpdate(dt);xUpdate(dt);qUpdate(dt);wUpdate(dt);hUpdate(dt);mpTick();tweenBal(dt);fxTick(dt);if(view==='plinko')pDraw();if(view==='crash')xDraw();if(view==='pool')qDraw();if(view==='wheel')wDraw();if(view==='hockey')hDraw();requestAnimationFrame(frame);}
 
-window.DFC={hr,hrk,popCard,get ADMIN(){return ADMIN;},lvOf,lvTier,LVC,LV_MAX,Q,qRack,qDraw,qPk,get R(){return R;},myPeer,others,pname,lobbyPresence,openCasino,A,fx,voidTax,ctoast,get S(){return S;},save,balUI,readBet,take,pay,say,addRecent,winSound,loseSound,tone,wake,burst,fmt,esc,mpResult,MP,get view(){return view;},get UN(){return UN;}};
+window.DFC={GN,hr,hrk,popCard,get ADMIN(){return ADMIN;},lvOf,lvTier,LVC,LV_MAX,Q,qRack,qDraw,qPk,get R(){return R;},myPeer,others,pname,lobbyPresence,openCasino,A,fx,voidTax,ctoast,get S(){return S;},save,balUI,readBet,take,pay,say,addRecent,winSound,loseSound,tone,wake,burst,fmt,esc,mpResult,MP,get view(){return view;},get UN(){return UN;}};
 function start(){
   wBuild();dUI();mSkin();show(location.hash.slice(1)||'home');balUI();initShared();initRoom();unInit();shownBal=S.bal;$('bal').textContent=fmt(S.bal);
   window.claude?.hot?.snapshot?.(()=>({view}));

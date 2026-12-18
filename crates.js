@@ -1490,9 +1490,20 @@
   function pubProf() {
     const d = D(); if (!d) return null; const S = d.S, v = inv(), n = x => Math.round((Number(x) || 0) * 100) / 100, pf = v.pf;
     return { w: Math.floor(Number(S.wins) || 0), l: Math.floor(Number(S.losses) || 0), e: n(S.earned), lo: n(S.lost), bw: n(S.bigw), c: v.st.skin + v.st.charm + v.st.weapon, b: v.st.best, n: v.sk.length,
-      sk: (pf.sc.length ? pf.sc.map(id => BYID[id]) : rarest(v.sk, SHOW_MAX)).map(s => s.id), pick: pf.sc.length ? 1 : 0, bio: pf.bio, av: pf.av, st: pf.st, hide: pf.hide, wp: v.we || '', nw: v.wp.length, tt: v.te || '' };
+      sk: (pf.sc.length ? pf.sc.map(id => BYID[id]) : rarest(v.sk, SHOW_MAX)).map(s => s.id), pick: pf.sc.length ? 1 : 0, hb: Array.isArray(S.hb) ? S.hb.slice(0, 20) : [], bio: pf.bio, av: pf.av, st: pf.st, hide: pf.hide, wp: v.we || '', nw: v.wp.length, tt: v.te || '' };
   }
-  let profEdit = false, profPick = false;
+  let profEdit = false, profPick = false, profTab = 'show';
+  /* last 20 settled bets: [game, bet, net, multiplier, time] */
+  const okHb = a => Array.isArray(a) ? a.filter(x => Array.isArray(x) && typeof x[0] === 'string' && x.slice(1, 5).every(n => typeof n === 'number' && isFinite(n))).slice(0, 20) : [];
+  const ago = t => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : Math.floor(s / 86400) + 'd ago'; };
+  function betsHTML(d, hb, me) {
+    if (!hb.length) return `<p class="note">${me ? 'No bets yet. Your last 20 bets show up here as you play.' : 'No bets recorded yet. Bets show up here from now on.'}</p>`;
+    const GN = d.GN || {}, net = hb.reduce((a, x) => a + x[2], 0), w = hb.filter(x => x[2] > 0).length, l = hb.filter(x => x[2] < 0).length, sg = x => x > 0 ? '+' : x < 0 ? '−' : '';
+    const sum = `<div class="hbsum"><div class="pft ${net > 0 ? 'pos' : net < 0 ? 'neg' : ''}"><small>Net, last ${hb.length}</small><b>${sg(net)}${d.fmt(Math.abs(net))}</b></div><div class="pft pos"><small>Won</small><b>${w}</b></div><div class="pft neg"><small>Lost</small><b>${l}</b></div></div>`;
+    const rows = hb.map(([g, b, n, m, t]) => { const c = n > 0 ? 'pos' : n < 0 ? 'neg' : '', name = GN[g] || (g ? g[0].toUpperCase() + g.slice(1) : 'Game');
+      return `<li class="${c}"><span class="g"><b>${d.esc(name)}</b><small>${ago(t)}</small></span><span class="bt">${d.fmt(b)}</span><span class="mx">${(Math.round(m * 100) / 100).toFixed(2)}×</span><span class="nt">${n ? sg(n) + d.fmt(Math.abs(n)) : '±0'}</span></li>`; }).join('');
+    return `${sum}<ul class="hblist"><li class="hbhead"><span>Game</span><span>Bet</span><span>Multi</span><span>Profit</span></li>${rows}</ul>`;
+  }
   function avHTML(av, un) {
     if (av && av.startsWith('e:')) { const i = Number(av.slice(2)); return `<span class="ave" style="background:radial-gradient(circle at 35% 30%,${AVBG[i]}cc,${AVBG[i]} 70%)">${AVE[i]}</span>`; }
     if (av) return `<img src="${av}" alt="">`;
@@ -1506,7 +1517,7 @@
     if (me) { const S = d.S; p = pubProf(); un = d.UN || 'You'; net = num(S.won) - num(S.wag); rounds = num(S.rounds); bestX = num(S.best); wag = num(S.wag); }
     else { const r = profOther, q = (r.pf && typeof r.pf === 'object') ? r.pf : {}; un = r.un || 'Player'; net = num(r.net); rounds = num(r.rounds); bestX = num(r.best); wag = null;
       p = { w: num(q.w), l: num(q.l), e: num(q.e), lo: num(q.lo), bw: num(q.bw), c: num(q.c), b: Number.isInteger(q.b) ? Math.max(-1, Math.min(RAR.length - 1, q.b)) : -1, n: num(q.n),
-        sk: Array.isArray(q.sk) ? q.sk.filter(id => typeof id === 'string' && BYID[id]).slice(0, SHOW_MAX) : [], pick: !!q.pick, none: !r.pf,
+        sk: Array.isArray(q.sk) ? q.sk.filter(id => typeof id === 'string' && BYID[id]).slice(0, SHOW_MAX) : [], pick: !!q.pick, none: !r.pf, hb: okHb(q.hb),
         bio: typeof q.bio === 'string' ? q.bio.slice(0, BIO_MAX) : '', av: okAv(q.av) ? q.av : '', st: PSID[q.st] ? q.st : '', hide: Array.isArray(q.hide) ? q.hide : [], wp: WPID[q.wp] ? q.wp : '', nw: num(q.nw), tt: TTID[q.tt] ? q.tt : '' }; }
     const show = p.pick ? p.sk.map(id => BYID[id]) : rarest(p.sk, SHOW_MAX), rc = p.b >= 0 ? RAR[p.b].c : '#8fb3a2', games = p.w + p.l, wr = games ? Math.round(p.w / games * 100) : null;
     const sg = x => x > 0 ? '+' : x < 0 ? '−' : '';
@@ -1550,9 +1561,9 @@
       <div class="pkgrid">${owned.map(s => { const i = v.pf.sc.indexOf(s.id); return `<button class="pk ${i >= 0 ? 'on' : ''}" data-pfsk="${s.id}">${itemHTML({ kind: 'skin', id: s.id, r: s.r })}${i >= 0 ? `<em>${i + 1}</em>` : ''}</button>`; }).join('') || '<p class="note">No skins yet.</p>'}</div>`;
     const tile = k => { const [n, val, cls, sub] = ST[k]; return `<div class="pft ${cls || ''}"><small>${n}</small><b>${val}</b>${sub ? `<span>${sub}</span>` : ''}</div>`; };
     return `${head}<div class="pin">${edit}
-      <div class="psec"><h2 class="shh">Showcase <small>${p.pick ? 'picked by ' + (me ? 'you' : 'them') : 'rarest skins'}</small></h2>${me && !profPick && owned.length ? '<button class="vsb ghost" data-pfpick>Choose skins</button>' : ''}</div>
-      ${p.wp ? (() => { const w = WPID[p.wp]; return `<div class="pwfeat r${w.r}" style="--rc:${RAR[w.r].c};--wc:${w.c}"><div class="pwart">${wpSvg(w.id)}</div><div class="pwtxt"><small>${me ? 'Your weapon' : 'Weapon'} · <em>${RAR[w.r].n}</em></small><b>${w.n}</b><span>${w.d}</span>${me ? '<a class="note" href="#inventory">Swap weapons in your inventory →</a>' : ''}</div></div>`; })() : ''}
-      ${picker || (show.length ? `<div class="pfshow">${show.map(s => itemHTML({ kind: 'skin', id: s.id, r: s.r })).join('')}</div>` : `<p class="note">${me ? 'No skins yet. <a href="#store">Buy a Lucky Crate</a> and your pulls can go here.' : 'No skins to show yet.'}</p>`)}
+      <div class="psec tabs"><div class="ptabs" role="tablist"><button role="tab" aria-selected="${profTab !== 'bets'}" class="${profTab !== 'bets' ? 'on' : ''}" data-pftab="show">Showcase</button><button role="tab" aria-selected="${profTab === 'bets'}" class="${profTab === 'bets' ? 'on' : ''}" data-pftab="bets">Recent bets <small>${okHb(p.hb).length}</small></button></div>${profTab !== 'bets' && me && !profPick && owned.length ? '<button class="vsb ghost" data-pfpick>Choose skins</button>' : ''}</div>
+      ${profTab === 'bets' ? betsHTML(d, okHb(p.hb), me) : `${p.wp ? (() => { const w = WPID[p.wp]; return `<div class="pwfeat r${w.r}" style="--rc:${RAR[w.r].c};--wc:${w.c}"><div class="pwart">${wpSvg(w.id)}</div><div class="pwtxt"><small>${me ? 'Your weapon' : 'Weapon'} · <em>${RAR[w.r].n}</em></small><b>${w.n}</b><span>${w.d}</span>${me ? '<a class="note" href="#inventory">Swap weapons in your inventory →</a>' : ''}</div></div>`; })() : ''}
+      ${picker || (show.length ? `<div class="pfshow">${show.map(s => itemHTML({ kind: 'skin', id: s.id, r: s.r })).join('')}</div>` : `<p class="note">${me ? 'No skins yet. <a href="#store">Buy a Lucky Crate</a> and your pulls can go here.' : 'No skins to show yet.'}</p>`)}`}
       ${big.length || small.length ? `<h2 class="shh">Stats</h2>` : ''}
       ${!me && p.none ? '<p class="note">This player has not played since profiles were added, so only their leaderboard numbers are shown.</p>' : ''}
       ${big.length ? `<div class="pfbig">${big.map(tile).join('')}</div>` : ''}
@@ -1588,7 +1599,8 @@
   });
   function profClick(t) {
     const d = D(), v = inv();
-    if (t.matches('[data-pfme]')) { profOther = null; refresh(); scrollTo(0, 0); }
+    if (t.matches('[data-pftab]')) { profTab = t.dataset.pftab; refresh(); }
+    else if (t.matches('[data-pfme]')) { profOther = null; refresh(); scrollTo(0, 0); }
     else if (t.matches('[data-pfedit]')) { profEdit = !profEdit; d.save(); refresh(); }
     else if (t.matches('[data-pfpick]')) { profPick = !profPick; d.save(); refresh(); }
     else if (t.matches('[data-pfrar]')) { v.pf.sc = []; d.save(); refresh(); }
@@ -1611,7 +1623,7 @@
   }
   document.addEventListener('click', e => {
     if (!page) return;
-    if (page === 'profile') { const t = e.target.closest('#profV [data-pfme],#profV [data-pfedit],#profV [data-pfpick],#profV [data-pfrar],#profV [data-pfsk],#profV [data-pfav],#profV [data-pst],#profV [data-pfun]'); if (t && !t.disabled) profClick(t); return; }
+    if (page === 'profile') { const t = e.target.closest('#profV [data-pftab],#profV [data-pfme],#profV [data-pfedit],#profV [data-pfpick],#profV [data-pfrar],#profV [data-pfsk],#profV [data-pfav],#profV [data-pst],#profV [data-pfun]'); if (t && !t.disabled) profClick(t); return; }
     const qm = e.target.closest('#storeV [data-qmax]'); if (qm) { qtyUI(qm.dataset.qmax, Infinity); return; }
     const t = e.target.closest('[data-itab],[data-stab],[data-tteq],[data-wpplay],[data-buy],[data-buypot],[data-open],[data-drink],[data-eq],[data-tab],[data-view],[data-buypass],[data-tgl],[data-buyst],[data-pst]'); if (!t) return;
     const host = page === 'store' ? $('storeV') : $('invV'); if (!host || !host.contains(t)) return;
