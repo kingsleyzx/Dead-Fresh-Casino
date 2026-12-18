@@ -161,16 +161,24 @@
     teeMarker(46, GY - 30, '#ffd84d'); teeMarker(46, GY + 34, '#ffd84d');
     // road
     const roadX = START, roadW = n * LW;
-    const g2 = ctx.createLinearGradient(0, 0, 0, H); g2.addColorStop(0, '#334740'); g2.addColorStop(.5, '#2b3d37'); g2.addColorStop(1, '#25352f');
+    const g2 = ctx.createLinearGradient(0, 0, 0, H); g2.addColorStop(0, '#2c3a35'); g2.addColorStop(.5, '#232f2b'); g2.addColorStop(1, '#1c2622');
     ctx.fillStyle = g2; ctx.fillRect(roadX, -OY, roadW, H + OY * 2);
     // halftone grit
     ctx.fillStyle = 'rgba(255,255,255,.035)';
     for (let x = Math.max(roadX, Math.floor(x0 / 14) * 14); x < Math.min(roadX + roadW, x1); x += 14) for (let y = (x / 14 % 2) * 7 - Math.ceil(OY / 14) * 14; y < H + OY; y += 14) { ctx.beginPath(); ctx.arc(x, y, 1.4, 0, 6.28); ctx.fill(); }
-    // curbs
-    ctx.fillStyle = O; ctx.fillRect(roadX - 4, -OY, 8, H + OY * 2); ctx.fillRect(roadX + roadW - 4, -OY, 8, H + OY * 2);
+    // speckled asphalt + tyre wear in each lane
+    ctx.fillStyle = 'rgba(0,0,0,.18)';
+    for (let x = Math.max(roadX, Math.floor(x0 / 9) * 9); x < Math.min(roadX + roadW, x1); x += 9) for (let y = -Math.ceil(OY / 9) * 9; y < H + OY; y += 9) { const h = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453, f = h - Math.floor(h); if (f < .35) ctx.fillRect(x + f * 8, y + (f * 13 % 8), 1.6, 1.6); }
+    for (let i = 0; i < n; i++) { const cx = laneX(i); if (cx < x0 - LW || cx > x1 + LW) continue; const tg = ctx.createLinearGradient(cx - LW / 2, 0, cx + LW / 2, 0); tg.addColorStop(0, 'rgba(0,0,0,0)'); tg.addColorStop(.28, 'rgba(0,0,0,.12)'); tg.addColorStop(.36, 'rgba(0,0,0,0)'); tg.addColorStop(.64, 'rgba(0,0,0,0)'); tg.addColorStop(.72, 'rgba(0,0,0,.12)'); tg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = tg; ctx.fillRect(cx - LW / 2, -OY, LW, H + OY * 2); }
+    // curbs: rumble strips with a white edge line
+    for (const ex of [roadX, roadX + roadW]) {
+      ctx.fillStyle = O; ctx.fillRect(ex - 7, -OY, 14, H + OY * 2);
+      for (let y = -Math.ceil(OY / 24) * 24; y < H + OY; y += 24) { ctx.fillStyle = (y / 24) % 2 ? '#f4f1ea' : '#e0402f'; ctx.fillRect(ex - 5, y, 10, 12); }
+      ctx.fillStyle = 'rgba(244,241,234,.85)'; ctx.fillRect(ex + (ex === roadX ? 9 : -12), -OY, 3, H + OY * 2);
+    }
     // lane lines
-    ctx.strokeStyle = 'rgba(244,241,234,.75)'; ctx.lineWidth = 4; ctx.setLineDash([26, 22]); ctx.lineDashOffset = 0;
-    for (let i = 1; i < n; i++) { const x = roadX + i * LW; if (x < x0 || x > x1) continue; ctx.beginPath(); ctx.moveTo(x, -OY - 10); ctx.lineTo(x, H + OY + 10); ctx.stroke(); }
+    ctx.setLineDash([26, 22]); ctx.lineDashOffset = 0;
+    for (let i = 1; i < n; i++) { const x = roadX + i * LW; if (x < x0 || x > x1) continue; ctx.beginPath(); ctx.moveTo(x, -OY - 10); ctx.lineTo(x, H + OY + 10); ctx.strokeStyle = 'rgba(198,244,45,.16)'; ctx.lineWidth = 10; ctx.stroke(); ctx.strokeStyle = 'rgba(250,248,238,.9)'; ctx.lineWidth = 4; ctx.stroke(); }
     ctx.setLineDash([]);
     // lanes: plates, cones
     for (let i = 0; i < n; i++) {
@@ -226,9 +234,12 @@
     else if (next) { g.addColorStop(0, '#d9f86e'); g.addColorStop(1, '#7fcf3d'); }
     else { g.addColorStop(0, '#41564e'); g.addColorStop(1, '#2f413a'); }
     ctx.fillStyle = g; rr(-w / 2, -h / 2, w, h, 14); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = O; ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,.22)'; rr(-w / 2 + 3, h / 2 - 10, w - 6, 7, 4); ctx.fill();
+    ctx.fillStyle = passed || next ? 'rgba(255,255,255,.45)' : 'rgba(255,255,255,.1)'; rr(-w / 2 + 6, -h / 2 + 4, w - 12, 6, 3); ctx.fill();
     // grate slots
     ctx.strokeStyle = passed || next ? 'rgba(16,27,22,.22)' : 'rgba(255,255,255,.08)'; ctx.lineWidth = 3;
     for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * 12 - 6, -h / 2 + 8); ctx.lineTo(i * 12 + 6, h / 2 - 8); ctx.stroke(); }
+    if (passed) { const tw = (Math.sin(G.t * 3 + x * .05) + 1) / 2; ctx.fillStyle = `rgba(255,255,255,${.4 + .6 * tw})`; const sx2 = w / 2 - 12, sy2 = -h / 2 + 10, r2 = 3 + 3 * tw; ctx.beginPath(); ctx.moveTo(sx2, sy2 - r2); ctx.lineTo(sx2 + r2 * .3, sy2 - r2 * .3); ctx.lineTo(sx2 + r2, sy2); ctx.lineTo(sx2 + r2 * .3, sy2 + r2 * .3); ctx.lineTo(sx2, sy2 + r2); ctx.lineTo(sx2 - r2 * .3, sy2 + r2 * .3); ctx.lineTo(sx2 - r2, sy2); ctx.lineTo(sx2 - r2 * .3, sy2 - r2 * .3); ctx.fill(); }
     if (next) { ctx.shadowColor = '#c6f42d'; ctx.shadowBlur = 18 + Math.sin(G.t * 6) * 8; ctx.strokeStyle = 'rgba(198,244,45,.8)'; ctx.lineWidth = 2; rr(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8, 17); ctx.stroke(); ctx.shadowBlur = 0; }
     ctx.font = `400 ${m >= 1000 ? 17 : 20}px "Russo One",Impact,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = passed || next ? 'rgba(255,255,255,.55)' : O; ctx.strokeText(fx(m), 0, 1);
@@ -263,7 +274,7 @@
       ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-22, h / 2 - 4); ctx.lineTo(-40, h / 2 + 90); ctx.lineTo(40, h / 2 + 90); ctx.lineTo(22, h / 2 - 4); ctx.fill();
     }
     ctx.fillStyle = O; for (const [wx, wy] of [[-w / 2 - 3, -h / 2 + 14], [w / 2 - 7, -h / 2 + 14], [-w / 2 - 3, h / 2 - 34], [w / 2 - 7, h / 2 - 34]]) rr(wx, wy, 10, 22, 4), ctx.fill();
-    ctx.fillStyle = col; ctx.strokeStyle = O; ctx.lineWidth = 3; rr(-w / 2, -h / 2, w, h, 14); ctx.fill(); ctx.stroke();
+    { const bg = ctx.createLinearGradient(-w / 2, 0, w / 2, 0); bg.addColorStop(0, col); bg.addColorStop(.55, col); bg.addColorStop(1, 'rgba(0,0,0,.0)'); ctx.fillStyle = col; ctx.strokeStyle = O; ctx.lineWidth = 3; rr(-w / 2, -h / 2, w, h, 14); ctx.fill(); const sh = ctx.createLinearGradient(-w / 2, 0, w / 2, 0); sh.addColorStop(0, 'rgba(255,255,255,.18)'); sh.addColorStop(.4, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.28)'); ctx.fillStyle = sh; ctx.fill(); ctx.stroke(); }
     ctx.fillStyle = 'rgba(255,255,255,.28)'; rr(-w / 2 + 6, -h / 2 + 6, 10, h - 12, 5); ctx.fill();
     // canopy roof
     ctx.fillStyle = '#f4f1ea'; rr(-w / 2 + 6, -h / 2 + 10, w - 12, 52, 10); ctx.fill(); ctx.stroke();
