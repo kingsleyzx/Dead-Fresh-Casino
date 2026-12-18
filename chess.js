@@ -96,7 +96,7 @@
   }
   function feltTexture() {
     const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-    g.fillStyle = '#123526'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#0f2e20'; g.fillRect(0, 0, 256, 256);
     const id = g.getImageData(0, 0, 256, 256), d = id.data; seed = 5;
     for (let i = 0; i < d.length; i += 4) { const n = (rr() - .5) * 18; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
     g.putImageData(id, 0, 0); return c;
@@ -174,6 +174,21 @@
     // table, board slab, top
     const felt = new T.Mesh(new T.CircleGeometry(30, 64), new T.MeshStandardMaterial({ map: tex(feltTexture(), 14), roughness: .95, metalness: 0, envMapIntensity: .4 }));
     felt.rotation.x = -Math.PI / 2; felt.position.y = -.42; felt.receiveShadow = true; sc.add(felt);
+    // spotlight pool + brass and neon rings on the felt
+    {
+      const vc = document.createElement('canvas'); vc.width = vc.height = 512; const vg = vc.getContext('2d'), rg = vg.createRadialGradient(256, 256, 60, 256, 256, 256);
+      rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(.42, 'rgba(0,0,0,0)'); rg.addColorStop(.6, 'rgba(2,8,5,.45)'); rg.addColorStop(.85, 'rgba(2,6,4,.85)'); rg.addColorStop(1, 'rgba(2,6,4,.97)'); vg.fillStyle = rg; vg.fillRect(0, 0, 512, 512);
+      const vig = new T.Mesh(new T.CircleGeometry(16, 64), new T.MeshBasicMaterial({ map: new T.CanvasTexture(vc), transparent: true, depthWrite: false }));
+      vig.rotation.x = -Math.PI / 2; vig.position.y = -.415; sc.add(vig);
+      const brass = new T.Mesh(new T.RingGeometry(BW * .74, BW * .74 + .07, 128), new T.MeshStandardMaterial({ color: 0xc9a45c, metalness: 1, roughness: .3, envMapIntensity: 1 }));
+      brass.rotation.x = -Math.PI / 2; brass.position.y = -.414; sc.add(brass);
+      const neon = new T.Mesh(new T.RingGeometry(BW * .74 + .22, BW * .74 + .26, 128), new T.MeshBasicMaterial({ color: 0xc6f42d, transparent: true, opacity: .85 }));
+      neon.rotation.x = -Math.PI / 2; neon.position.y = -.414; sc.add(neon);
+      const gc = document.createElement('canvas'); gc.width = gc.height = 512; const gg = gc.getContext('2d'), r0 = 256 * (BW * .74 + .24) / (BW * .74 + 1.2), gr = gg.createRadialGradient(256, 256, r0 - 26, 256, 256, r0 + 26);
+      gr.addColorStop(0, 'rgba(198,244,45,0)'); gr.addColorStop(.5, 'rgba(198,244,45,.45)'); gr.addColorStop(1, 'rgba(198,244,45,0)'); gg.fillStyle = gr; gg.fillRect(0, 0, 512, 512);
+      const glow = new T.Mesh(new T.PlaneGeometry((BW * .74 + 1.2) * 2, (BW * .74 + 1.2) * 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(gc), transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+      glow.rotation.x = -Math.PI / 2; glow.position.y = -.413; sc.add(glow);
+    }
     const side = new T.MeshPhysicalMaterial({ map: tex(sideTexture()), roughness: .35, clearcoat: .8, clearcoatRoughness: .2, envMapIntensity: .7 });
     const top = new T.MeshPhysicalMaterial({ map: tex(boardTexture(small ? 1536 : 2048)), roughness: .45, clearcoat: .55, clearcoatRoughness: .32, envMapIntensity: .45 });
     const slab = new T.Mesh(new T.BoxGeometry(BW, .42, BW), [side, side, top, side, side, side]);
