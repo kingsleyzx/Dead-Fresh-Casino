@@ -101,8 +101,8 @@
     { id: 'icicle', ev: 1, s: '5% refund on losses · +3% winnings', r: 3, n: 'Frostbite Dirk', t: 'icicle', f: 'slash', c: '#7fe3ff', b: { refund: .05, boost: .03 }, d: 'A 5% chance a losing bet is refunded, and every win pays 3% more' },
     { id: 'poleaxe', ev: 1, s: '+18% luck · charms +5 plays · ×1.04 chips', r: 4, n: 'Nutcracker Poleaxe', t: 'poleaxe', f: 'smash', c: '#ff2e4d', b: { luck: .18, chp: 5, boost: .04 }, d: '+18% crate luck, charms last 5 extra plays, and every win pays ×1.04' },
     { id: 'wreath', ev: 1, s: '+16% luck · 8% of losses back', r: 4, n: 'Holly Chakram', t: 'wreath', f: 'slash', c: '#36b865', b: { luck: .16, back: .08 }, d: '+16% crate luck and 8% of every lost bet back' },
-    { id: 'glaive', ev: 1, s: '+32% luck · crates 18% off · Frenzy tokens ×1.25', r: 5, n: 'Blizzard Glaive', t: 'glaive', f: 'frost', c: '#7fe3ff', b: { luck: .32, cheap: .18, xtk: .25 }, d: '+32% crate luck, every crate 18% cheaper, and 25% more Frenzy tokens from wins' },
-    { id: 'nstar', ev: 1, s: '+30% luck · crates 15% off · ×1.04 chips · tokens ×1.25', r: 5, n: 'Northern Star', t: 'nstar', f: 'star', c: '#ffd84d', b: { luck: .3, cheap: .15, boost: .04, xtk: .25 }, d: '+30% crate luck, every crate 15% cheaper, every win pays ×1.04, and 25% more Frenzy tokens from wins' },
+    { id: 'glaive', ev: 1, s: '+32% luck · crates 18% off · tokens ×1.25 · Deep Freeze', r: 5, n: 'Blizzard Glaive', t: 'glaive', f: 'frost', c: '#7fe3ff', b: { luck: .32, cheap: .18, xtk: .25, frz: .1 }, d: '+32% crate luck, every crate 18% cheaper, and 25% more Frenzy tokens from wins. Deep Freeze: 10% of your losses freeze solid instead of vanishing, and your next win thaws the ice and pays it all back' },
+    { id: 'nstar', ev: 1, s: '+30% luck · crates 15% off · ×1.04 chips · tokens ×1.25 · Shooting Stars', r: 5, n: 'Northern Star', t: 'nstar', f: 'star', c: '#ffd84d', b: { luck: .3, cheap: .15, boost: .04, xtk: .25, shoot: .05, wish: 1 / 300 }, d: '+30% crate luck, every crate 15% cheaper, every win pays ×1.04, and 25% more Frenzy tokens from wins. Shooting Stars: 5% of your wins catch a shooting star and pay +60% profit. Make a Wish: any bet of at least 1% of your chips has a 1 in 300 chance to drop a free Weapon Crate' },
     { id: 'krampus', ev: 1, s: '+60% luck · crates 30% off · ×1.08 wins · Coal Sack', r: 8, n: 'Krampus Reaver', t: 'krampus', f: 'krampus', c: '#ff2e4d', b: { luck: .6, cheap: .3, boost: .08, pvp: .15, xtk: .5, sack: .15 }, d: '+60% crate luck, every crate 30% cheaper, every win pays ×1.08, win 15% more in head-to-head and party pots, and 50% more Frenzy tokens from wins. Coal Sack: 15% of every lost bet goes into Krampus\'s sack, and your next win of 3× or more empties the whole sack into your payout' },
     { id: 'katana', s: '+50% luck · crates 25% off · Void Echo · Null · void tax', r: 6, n: 'Nullblade', t: 'katana', f: 'void', c: '#c6f42d', b: { luck: .5, cheap: .25, tax: .2, echo: .08, sing: .01, nul: .04 }, d: '+50% crate luck, every crate 25% cheaper, and when you beat someone there is a 20% chance they lose 50% more. Void Echo: 8% of your wins echo and pay their profit a second time, and 1 echo in 100 tears open a Singularity that pays 10× the profit (up to 250× your bet). Null: 4% of your losses are erased from existence' }
   ];
@@ -228,7 +228,7 @@
     v.tt = Array.isArray(v.tt) ? TT.map(t => t.id).filter(id => v.tt.includes(id)) : [];
     if (!v.tt.includes(v.te)) v.te = '';
     { const c = x => Math.max(0, Math.min(1e6, Math.floor(Number(x) || 0))), o = v.tc && typeof v.tc === 'object' ? v.tc : {}; v.tc = { shark: c(o.shark), ice: c(o.ice), party: c(o.party) }; }
-    { const o = v.wx && typeof v.wx === 'object' ? v.wx : {}, n = x => Math.max(0, Number(x) || 0); v.wx = { ec: Math.floor(n(o.ec)) % 1e7, sg: Math.floor(n(o.sg)) % 1e7, ls: Math.min(999, Math.floor(n(o.ls))), hl: Math.min(1e13, Math.round(n(o.hl) * 100) / 100), sack: Math.min(1e13, Math.round(n(o.sack) * 100) / 100) }; }
+    { const o = v.wx && typeof v.wx === 'object' ? v.wx : {}, n = x => Math.max(0, Number(x) || 0); v.wx = { ice: Math.min(1e13, Math.round(n(o.ice) * 100) / 100), ss: Math.floor(n(o.ss)) % 1e7, wi: Math.floor(n(o.wi)) % 1e7, ec: Math.floor(n(o.ec)) % 1e7, sg: Math.floor(n(o.sg)) % 1e7, ls: Math.min(999, Math.floor(n(o.ls))), hl: Math.min(1e13, Math.round(n(o.hl) * 100) / 100), sack: Math.min(1e13, Math.round(n(o.sack) * 100) / 100) }; }
     v.ps = Array.isArray(v.ps) ? PSTY.map(x => x.id).filter(id => v.ps.includes(id)) : [];
     // profile: bio, picture, style, showcase picks, hidden stats, last name change
     const pf = v.pf && typeof v.pf === 'object' ? v.pf : {};
@@ -290,6 +290,8 @@
       if (moon) { up += 1; why = 'moon'; }
       if (up > 0) { nw = b + (w - b) * (1 + up); why = why || 'bonus'; }
       if (hot) { const h = Math.min((w - b) * B.hell, X.hl); if (h > 0) { nw += h; why = 'hell'; } }
+      if (!pvp && B.shoot && Math.random() < B.shoot) { nw += (w - b) * .6; why = 'star'; X.ss = (X.ss + 1) % 1e7; setTimeout(() => d.burst && d.burst(innerWidth / 2, innerHeight * .35, 40, ['#ffd84d', '#ffffff', '#fff3b0'], 'spark', 320), 250); }
+      if (!pvp && B.frz && X.ice > 0) { nw += X.ice; t = `Thaw! The Blizzard Glaive melts your ice: +${d.fmt(X.ice)} chips`; X.ice = 0; why = 'thaw'; }
       if (!pvp && B.echo && Math.random() < B.echo) { const sg = Math.random() < (B.sing || 0); nw += sg ? Math.min((w - b) * 10, b * 250) : w - b; why = sg ? 'sing' : 'echo'; X.ec = (X.ec + 1) % 1e7; if (sg) X.sg = (X.sg + 1) % 1e7; setTimeout(() => voidFx(sg), 250); }
       if (!pvp && B.sack && m >= 3 && X.sack > 0) { nw += X.sack; t = `Krampus empties his Coal Sack: +${d.fmt(X.sack)} chips`; X.sack = 0; why = 'sack'; }
     } else if (w < b && !pvp) {
@@ -300,12 +302,15 @@
     }
     nw = Math.floor(nw * 100) / 100; const extra = Math.round((nw - w) * 100) / 100;
     if (!pvp) {
+      if (B.frz && nw < b && Math.random() < B.frz) { const f = Math.round((b - nw) * 100) / 100; X.ice = Math.min(1e13, Math.round((X.ice + f) * 100) / 100); setTimeout(() => { d.ctoast && d.ctoast(`Deep Freeze: your ${d.fmt(f)} chip loss froze. Your next win thaws it`, W.c, '❄️'); d.burst && d.burst(innerWidth / 2, innerHeight * .35, 30, ['#7fe3ff', '#ffffff', '#bfefff'], 'spark', 240); }, 1200); }
+      if (B.wish && b >= (d.S.bal + b) * .01 && Math.random() < B.wish) { const v = d.S.inv; v.cr.weapon = Math.min(9999, v.cr.weapon + 1); X.wi = (X.wi + 1) % 1e7; setTimeout(() => { d.ctoast && d.ctoast('Make a Wish! The Northern Star dropped a free Weapon Crate in your bag', W.c, '🌟'); refresh(); }, 1800); }
       if (B.sack && nw < b) X.sack = Math.round((X.sack + (b - nw) * B.sack) * 100) / 100;
       if (w > b) { X.ls = 0; X.hl = 0; } else if (nw < b) { X.ls = Math.min(999, X.ls + 1); X.hl = Math.min(1e13, Math.round((X.hl + b - nw) * 100) / 100); }
       if (B.hell && X.ls === 3) setTimeout(() => d.ctoast && d.ctoast('Hellfire Axe ignites: your next win pays +35% profit', W.c, '⚔️'), 2600);
     }
     if (!t && why === 'hell') t = `Hellfire! +${d.fmt(extra)} chips`;
     if (!t && why === 'moon') t = `Blood Moon! +${d.fmt(extra)} chips`;
+    if (!t && why === 'star') t = `Shooting Star! +${d.fmt(extra)} chips`;
     if (!t && why === 'echo') t = `Void Echo! Your win paid twice: +${d.fmt(extra)} chips`;
     if (!t && why === 'sing') t = `SINGULARITY! The Nullblade pays 10× profit: +${d.fmt(extra)} chips`;
     return extra > 0 ? { w: nw, extra, why, n: W.n, c: W.c, t } : null;
@@ -321,6 +326,8 @@
   /* live status line for the special passives, shown on your own profile */
   function wStat(w) {
     const X = inv().wx, d = D();
+    if (w.b.frz) return X.ice > 0 ? `Frozen: ${d.fmt(X.ice)} chips waiting for your next win` : 'No ice yet';
+    if (w.b.shoot) return `Shooting Stars: ${X.ss.toLocaleString()} · Wishes: ${X.wi.toLocaleString()}`;
     if (w.b.echo) return `Void Echoes: ${X.ec.toLocaleString()} · Singularities: ${X.sg.toLocaleString()}`;
     if (w.b.sack) return `Coal Sack: ${d.fmt(X.sack)} chips waiting for a 3× win`;
     if (w.b.hell) return X.ls >= 3 ? `Hellfire lit: next win +35% (up to ${d.fmt(X.hl)})` : `Losses in a row: ${X.ls}/3`;
