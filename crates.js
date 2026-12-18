@@ -90,12 +90,12 @@
     { id: 'chakram', s: '+6% on versus wins', r: 2, n: 'Ember Chakram', t: 'chakram', f: 'slash', c: '#ff9f43', b: { pvp: .06 }, d: 'Win 6% more in head-to-head matches and party pots' },
     { id: 'hammer', s: 'Charms +5 plays', r: 3, n: 'Thunder Hammer', t: 'hammer', f: 'smash', c: '#c77dff', b: { chp: 5 }, d: 'Charms last 15 plays instead of 10' },
     { id: 'halberd', s: '+8% luck · Weapon Crates 8% off', r: 3, n: 'Royal Halberd', t: 'halberd', f: 'slash', c: '#4db8ff', b: { luck: .08, wcheap: .08 }, d: '+8% crate luck and Weapon Crates cost 8% less' },
-    { id: 'flail', s: '+12% on 5× wins', r: 3, n: 'Storm Flail', t: 'flail', f: 'smash', c: '#7fe3ff', b: { bigw: .12 }, d: 'Wins of 5× or more pay an extra 12%' },
+    { id: 'flail', s: '+6% on 5× wins', r: 3, n: 'Storm Flail', t: 'flail', f: 'smash', c: '#7fe3ff', b: { bigw: .06 }, d: 'Wins of 5× or more pay an extra 6%' },
     { id: 'scythe', s: '+20% luck · crates 15% off · ×1.05 chips', r: 4, n: 'Golden Scythe', t: 'scythe', f: 'slash', c: '#ffd84d', b: { luck: .2, cheap: .15, boost: .05 }, d: '+20% crate luck, every crate 15% cheaper, and every win pays ×1.05' },
     { id: 'bow', s: '+15% luck · 6% refund on losses', r: 4, n: 'Sunfire Longbow', t: 'bow', f: 'shot', c: '#ffb020', b: { luck: .15, refund: .06 }, d: '+15% crate luck and a 6% chance a losing bet is refunded' },
     { id: 'claymore', s: '+8% winnings · charms +4 plays', r: 4, n: 'Crown Claymore', t: 'claymore', f: 'slash', c: '#ffd84d', b: { boost: .08, chp: 4 }, d: 'Every win pays 8% more and charms last 4 extra plays' },
-    { id: 'axe', s: '+30% luck · 2,000 refills', r: 5, n: 'Hellfire Axe', t: 'axe', f: 'smash', c: '#ff3b2e', b: { luck: .3, refill: 2000 }, d: '+30% crate luck and refills give 2,000 chips' },
-    { id: 'staff', s: '+25% luck · 10% of losses back', r: 5, n: 'Bloodmoon Scepter', t: 'staff', f: 'shot', c: '#ff2e4d', b: { luck: .25, back: .1, refill: 1500 }, d: '+25% crate luck, 10% of every lost bet back, refills give 1,500 chips' },
+    { id: 'axe', s: '+30% luck · Hellfire: lose 3 in a row, next win +35%', r: 5, n: 'Hellfire Axe', t: 'axe', f: 'smash', c: '#ff3b2e', b: { luck: .3, refill: 2000, hell: .35 }, d: '+30% crate luck and 2,000 chip refills. Hellfire: lose 3 bets in a row and the axe ignites, so your next win pays 35% more profit, up to what the losing streak cost you' },
+    { id: 'staff', s: '+25% luck · 8% of losses back · 5% Blood Moon bets', r: 5, n: 'Bloodmoon Scepter', t: 'staff', f: 'shot', c: '#ff2e4d', b: { luck: .25, back: .08, refill: 1500, moon: .05 }, d: '+25% crate luck, 8% of every lost bet back and 1,500 chip refills. Blood Moon: each bet has a 5% chance to land under the moon, so a win pays double profit and a loss is refunded in full' },
     // Christmas Frenzy: only from the Christmas Crate in the event shop
     { id: 'cane', ev: 1, s: '+10% luck · Lucky Crates 8% off', r: 3, n: 'Peppermint Sabre', t: 'cane', f: 'slash', c: '#ff4d5e', b: { luck: .1, skin: .08 }, d: '+10% crate luck and Lucky Crates cost 8% less' },
     { id: 'icicle', ev: 1, s: '5% refund on losses · +3% winnings', r: 3, n: 'Frostbite Dirk', t: 'icicle', f: 'slash', c: '#7fe3ff', b: { refund: .05, boost: .03 }, d: 'A 5% chance a losing bet is refunded, and every win pays 3% more' },
@@ -103,7 +103,7 @@
     { id: 'wreath', ev: 1, s: '+16% luck · 8% of losses back', r: 4, n: 'Holly Chakram', t: 'wreath', f: 'slash', c: '#36b865', b: { luck: .16, back: .08 }, d: '+16% crate luck and 8% of every lost bet back' },
     { id: 'glaive', ev: 1, s: '+32% luck · crates 18% off · Frenzy tokens ×1.25', r: 5, n: 'Blizzard Glaive', t: 'glaive', f: 'frost', c: '#7fe3ff', b: { luck: .32, cheap: .18, xtk: .25 }, d: '+32% crate luck, every crate 18% cheaper, and 25% more Frenzy tokens from wins' },
     { id: 'nstar', ev: 1, s: '+30% luck · crates 15% off · ×1.04 chips · tokens ×1.25', r: 5, n: 'Northern Star', t: 'nstar', f: 'star', c: '#ffd84d', b: { luck: .3, cheap: .15, boost: .04, xtk: .25 }, d: '+30% crate luck, every crate 15% cheaper, every win pays ×1.04, and 25% more Frenzy tokens from wins' },
-    { id: 'krampus', ev: 1, s: '+60% luck · crates 30% off · ×1.08 wins · tokens ×1.5', r: 8, n: 'Krampus Reaver', t: 'krampus', f: 'krampus', c: '#ff2e4d', b: { luck: .6, cheap: .3, boost: .08, pvp: .15, xtk: .5 }, d: '+60% crate luck, every crate 30% cheaper, every win pays ×1.08, win 15% more in head-to-head and party pots, and 50% more Frenzy tokens from wins' },
+    { id: 'krampus', ev: 1, s: '+60% luck · crates 30% off · ×1.08 wins · Coal Sack', r: 8, n: 'Krampus Reaver', t: 'krampus', f: 'krampus', c: '#ff2e4d', b: { luck: .6, cheap: .3, boost: .08, pvp: .15, xtk: .5, sack: .15 }, d: '+60% crate luck, every crate 30% cheaper, every win pays ×1.08, win 15% more in head-to-head and party pots, and 50% more Frenzy tokens from wins. Coal Sack: 15% of every lost bet goes into Krampus\'s sack, and your next win of 3× or more empties the whole sack into your payout' },
     { id: 'katana', s: '+50% luck · crates 25% off · void tax', r: 6, n: 'Nullblade', t: 'katana', f: 'void', c: '#c6f42d', b: { luck: .5, cheap: .25, tax: .2 }, d: '+50% crate luck, every crate 25% cheaper, and when you beat someone there is a 20% chance they lose 50% more' }
   ];
   const WPID = {}; WPN.forEach(w => { WPID[w.id] = w; });
@@ -228,6 +228,7 @@
     v.tt = Array.isArray(v.tt) ? TT.map(t => t.id).filter(id => v.tt.includes(id)) : [];
     if (!v.tt.includes(v.te)) v.te = '';
     { const c = x => Math.max(0, Math.min(1e6, Math.floor(Number(x) || 0))), o = v.tc && typeof v.tc === 'object' ? v.tc : {}; v.tc = { shark: c(o.shark), ice: c(o.ice), party: c(o.party) }; }
+    { const o = v.wx && typeof v.wx === 'object' ? v.wx : {}, n = x => Math.max(0, Number(x) || 0); v.wx = { ls: Math.min(999, Math.floor(n(o.ls))), hl: Math.min(1e13, Math.round(n(o.hl) * 100) / 100), sack: Math.min(1e13, Math.round(n(o.sack) * 100) / 100) }; }
     v.ps = Array.isArray(v.ps) ? PSTY.map(x => x.id).filter(id => v.ps.includes(id)) : [];
     // profile: bio, picture, style, showcase picks, hidden stats, last name change
     const pf = v.pf && typeof v.pf === 'object' ? v.pf : {};
@@ -282,16 +283,35 @@
   const charmPlays = () => CHARM_PLAYS + wb('chp');
   /* applied to every settled bet after charms: returns the new payout and a short note for the toast */
   function wpay(b, w, m, pvp) {
-    const W = myWp(); if (!W || !(b > 0)) return null; const B = W.b; let nw = w, why = '';
+    const W = myWp(); if (!W || !(b > 0)) return null; const B = W.b; let nw = w, why = '', t = '';
+    const X = inv().wx, d = D(), moon = !pvp && B.moon && Math.random() < B.moon, hot = !pvp && B.hell && X.ls >= 3;
     if (w > b) {
       let up = (B.boost || 0) + (pvp ? B.pvp || 0 : 0) + (m >= 5 ? B.bigw || 0 : 0);
-      if (up > 0) { nw = b + (w - b) * (1 + up); why = 'bonus'; }
+      if (moon) { up += 1; why = 'moon'; }
+      if (up > 0) { nw = b + (w - b) * (1 + up); why = why || 'bonus'; }
+      if (hot) { const h = Math.min((w - b) * B.hell, X.hl); if (h > 0) { nw += h; why = 'hell'; } }
+      if (!pvp && B.sack && m >= 3 && X.sack > 0) { nw += X.sack; t = `Krampus empties his Coal Sack: +${d.fmt(X.sack)} chips`; X.sack = 0; why = 'sack'; }
     } else if (w < b && !pvp) {
-      if (B.refund && Math.random() < B.refund) { nw = b; why = 'refund'; }
+      if (moon) { nw = b; why = 'moon'; t = `Blood Moon refunded your ${d.fmt(b)} chip bet`; }
+      else if (B.refund && Math.random() < B.refund) { nw = b; why = 'refund'; }
       else if (B.back) { nw = w + (b - w) * B.back; why = 'back'; }
     }
     nw = Math.floor(nw * 100) / 100; const extra = Math.round((nw - w) * 100) / 100;
-    return extra > 0 ? { w: nw, extra, why, n: W.n, c: W.c } : null;
+    if (!pvp) {
+      if (B.sack && nw < b) X.sack = Math.round((X.sack + (b - nw) * B.sack) * 100) / 100;
+      if (w > b) { X.ls = 0; X.hl = 0; } else if (nw < b) { X.ls = Math.min(999, X.ls + 1); X.hl = Math.min(1e13, Math.round((X.hl + b - nw) * 100) / 100); }
+      if (B.hell && X.ls === 3) setTimeout(() => d.ctoast && d.ctoast('Hellfire Axe ignites: your next win pays +35% profit', W.c, '⚔️'), 2600);
+    }
+    if (!t && why === 'hell') t = `Hellfire! +${d.fmt(extra)} chips`;
+    if (!t && why === 'moon') t = `Blood Moon! +${d.fmt(extra)} chips`;
+    return extra > 0 ? { w: nw, extra, why, n: W.n, c: W.c, t } : null;
+  }
+  /* live status line for the special passives, shown on your own profile */
+  function wStat(w) {
+    const X = inv().wx, d = D();
+    if (w.b.sack) return `Coal Sack: ${d.fmt(X.sack)} chips waiting for a 3× win`;
+    if (w.b.hell) return X.ls >= 3 ? `Hellfire lit: next win +35% (up to ${d.fmt(X.hl)})` : `Losses in a row: ${X.ls}/3`;
+    return '';
   }
   /* Void Katana: when its owner beats you, 20% chance you lose half your stake again */
   const taxOf = id => { const w = WPID[id]; return w && w.b.tax || 0; };
@@ -1562,7 +1582,7 @@
     const tile = k => { const [n, val, cls, sub] = ST[k]; return `<div class="pft ${cls || ''}"><small>${n}</small><b>${val}</b>${sub ? `<span>${sub}</span>` : ''}</div>`; };
     return `${head}<div class="pin">${edit}
       <div class="psec tabs"><div class="ptabs" role="tablist"><button role="tab" aria-selected="${profTab !== 'bets'}" class="${profTab !== 'bets' ? 'on' : ''}" data-pftab="show">Showcase</button><button role="tab" aria-selected="${profTab === 'bets'}" class="${profTab === 'bets' ? 'on' : ''}" data-pftab="bets">Recent bets <small>${okHb(p.hb).length}</small></button></div>${profTab !== 'bets' && me && !profPick && owned.length ? '<button class="vsb ghost" data-pfpick>Choose skins</button>' : ''}</div>
-      ${profTab === 'bets' ? betsHTML(d, okHb(p.hb), me) : `${p.wp ? (() => { const w = WPID[p.wp]; return `<div class="pwfeat r${w.r}" style="--rc:${RAR[w.r].c};--wc:${w.c}"><div class="pwart">${wpSvg(w.id)}</div><div class="pwtxt"><small>${me ? 'Your weapon' : 'Weapon'} · <em>${RAR[w.r].n}</em></small><b>${w.n}</b><span>${w.d}</span>${me ? '<a class="note" href="#inventory">Swap weapons in your inventory →</a>' : ''}</div></div>`; })() : ''}
+      ${profTab === 'bets' ? betsHTML(d, okHb(p.hb), me) : `${p.wp ? (() => { const w = WPID[p.wp]; return `<div class="pwfeat r${w.r}" style="--rc:${RAR[w.r].c};--wc:${w.c}"><div class="pwart">${wpSvg(w.id)}</div><div class="pwtxt"><small>${me ? 'Your weapon' : 'Weapon'} · <em>${RAR[w.r].n}</em></small><b>${w.n}</b><span>${w.d}</span>${me && wStat(w) ? `<i class="pwst">${wStat(w)}</i>` : ''}${me ? '<a class="note" href="#inventory">Swap weapons in your inventory →</a>' : ''}</div></div>`; })() : ''}
       ${picker || (show.length ? `<div class="pfshow">${show.map(s => itemHTML({ kind: 'skin', id: s.id, r: s.r })).join('')}</div>` : `<p class="note">${me ? 'No skins yet. <a href="#store">Buy a Lucky Crate</a> and your pulls can go here.' : 'No skins to show yet.'}</p>`)}`}
       ${big.length || small.length ? `<h2 class="shh">Stats</h2>` : ''}
       ${!me && p.none ? '<p class="note">This player has not played since profiles were added, so only their leaderboard numbers are shown.</p>' : ''}
