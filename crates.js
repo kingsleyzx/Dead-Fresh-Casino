@@ -301,58 +301,220 @@
     const m = p.m;
     return `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3v7M20 30v7M3 20h7M30 20h7M8 8l5 5M27 27l5 5M8 32l5-5M27 13l5-5" stroke="#101b16" stroke-width="5.5" stroke-linecap="round"/><path d="M20 3v7M20 30v7M3 20h7M30 20h7M8 8l5 5M27 27l5 5M8 32l5-5M27 13l5-5" stroke="${m[0]}" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="11" fill="${m[0]}" stroke="#101b16" stroke-width="2.4"/><circle cx="16" cy="16" r="3.4" fill="${m[1]}"/></svg>`;
   }
-  const RAINBOW = 'conic-gradient(#ff5e5e,#ffd84d,#3dffa2,#4db8ff,#c77dff,#ff5ec4,#ff5e5e)';
-  function preview(g, id) {
-    const p = id ? merge(DEF[g], BYID[id].p) : DEF[g];
-    if (p.fire) return firePreview(g, p);
-    if (g === 'plinko') {
-      const bg = p.rainbow ? RAINBOW : p.golf ? 'radial-gradient(circle at 35% 30%,#fff,#e6e6dc 70%,#bdbdb0)' : `radial-gradient(circle at 35% 30%,${p.h},${p.b} 60%)`;
-      return `<i class="pv ball${p.golf ? ' golf' : ''}" style="background:${bg};${p.glow ? `box-shadow:0 0 18px ${p.glow}` : ''}"></i>`;
+  /* ================= skin art: detailed SVG scenes, one per game, driven by each skin's palette ================= */
+  let SAN = 0;
+  const sid = () => 'sa' + (++SAN).toString(36);
+  const hx2 = c => { c = String(c).replace('#', ''); if (c.length === 3) c = c.split('').map(x => x + x).join(''); return [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16) || 0); };
+  const mixc = (a, b, t) => { const A = hx2(a), B = hx2(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const lt = (c, t) => mixc(c, '#ffffff', t), dk = (c, t) => mixc(c, '#000000', t);
+  const stp = st => st.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('');
+  const rgr = (id, st, cx = .36, cy = .32, r = .75) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stp(st)}</radialGradient>`;
+  const lgr = (id, st, x1 = 0, y1 = 0, x2 = 0, y2 = 1, ex = '') => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stp(st)}${ex}</linearGradient>`;
+  const RBS = [[0, '#ff5e5e'], [.2, '#ffd84d'], [.4, '#3dffa2'], [.6, '#4db8ff'], [.8, '#c77dff'], [1, '#ff5ec4']];
+  const RBSPIN = '<animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="6s" repeatCount="indefinite"/>';
+  const RBC = ['#ff5e5e', '#ffd84d', '#3dffa2', '#4db8ff', '#c77dff', '#ff5ec4'];
+  const sgl = (x, y, r, c = '#fff', o = 1) => { const k = r * .14; return `<path d="M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z" fill="${c}" opacity="${o}"/>`; };
+  const f1 = v => Math.round(v * 10) / 10;
+  /* glossy sphere: flat or gradient fill, optional stripe and number, then shared shading, rim light and specular */
+  function sph(cx, cy, r, o) {
+    const u = sid(); let d = `<clipPath id="${u}c"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>`, s = '';
+    d += rgr(u + 'h', [[0, '#ffffff', .6], [.28, '#ffffff', 0], [.62, '#000000', .08], [.9, '#000000', .5], [1, '#000000', .72]], .34, .3, .78);
+    let fill = o.c;
+    if (o.metal) { d += lgr(u + 'm', [[0, '#ffffff'], [.25, lt(o.c, .45)], [.45, o.c], [.55, dk(o.c, .6)], [.72, lt(o.c, .25)], [1, dk(o.c, .55)]], 0, 0, .6, 1); fill = `url(#${u}m)`; }
+    if (o.rainbow) { d += lgr(u + 'r', RBS, 0, 0, 1, 1, RBSPIN); fill = `url(#${u}r)`; }
+    if (o.molten) { d += rgr(u + 'f', [[0, '#fff4c2'], [.25, '#ffb020'], [.6, '#ff2e4d'], [1, '#5a0010']], .4, .36, .8); fill = `url(#${u}f)`; }
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`;
+    if (o.golf) {
+      let dots = ''; for (let y = cy - r; y < cy + r; y += r * .22) for (let x = cx - r + ((Math.round((y - cy) / (r * .22)) & 1) ? r * .11 : 0); x < cx + r; x += r * .22) dots += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r * .07)}"/>`;
+      s += `<g clip-path="url(#${u}c)" fill="#000" opacity=".13">${dots}</g>`;
     }
-    if (g === 'crash') {
-      const fill = p.rainbow ? 'url(#rbw)' : p.line;
-      return `<svg class="pv" viewBox="0 0 80 60" aria-hidden="true"><defs><linearGradient id="rbw"><stop offset="0" stop-color="#ff5e5e"/><stop offset=".33" stop-color="#ffd84d"/><stop offset=".66" stop-color="#3dffa2"/><stop offset="1" stop-color="#4db8ff"/></linearGradient></defs><path d="M6 54 Q36 50 52 22" fill="none" stroke="${fill}" stroke-width="4" stroke-linecap="round"/><g transform="translate(55 18) rotate(-52)"><path d="M-14 -5 L-26 0 L-14 5Z" fill="${p.fl}"/><g stroke="#101b16" stroke-width="2" stroke-linejoin="round"><path d="M-11 -5 L-19 -13 L-4 -6Z M-11 5 L-19 13 L-4 6Z" fill="${p.fin}"/><ellipse rx="15" ry="7" fill="${p.body}"/><path d="M9 -5.6 Q21 0 9 5.6Z" fill="${p.fin}"/></g><circle cx="2" cy="-1" r="2.6" fill="${p.win}"/></g></svg>`;
-    }
-    if (g === 'mines') return `<i class="pv tile" style="background:${p.pat ? p.pat + ',' : ''}linear-gradient(${p.t1},${p.t2});box-shadow:inset 0 -5px 0 ${p.sh}${p.glow ? `,0 0 16px ${p.glow}` : ''}">${gemSvg(p)}</i>`;
-    if (g === 'pool') {
-      const c = p.rainbow ? null : p.cols;
-      const ball = (col, n, stripe) => `<i class="pb" style="background:${p.rainbow ? RAINBOW : stripe ? `linear-gradient(${p.base} 24%,${col} 24% 76%,${p.base} 76%)` : p.metal ? `radial-gradient(circle at 35% 30%,#fff,${col} 55%,#555)` : col};${p.glow ? `box-shadow:0 0 10px ${p.rainbow ? '#c77dff' : col}` : ''}"><b>${n}</b></i>`;
-      return `<span class="pv pool">${ball(c ? c[2] : 0, 3)}${ball(c ? c[7] : 0, 8)}${ball(c ? c[0] : 0, 9, 1)}</span>`;
-    }
-    if (g === 'wheel') {
-      const ks = [0, 1.5, 0, 2, 0, 1.2, 0, 3, 0, 1.7, 0, 29.7], seg = 100 / ks.length;
-      const bg = p.rainbow ? RAINBOW : `conic-gradient(${ks.map((k, i) => `${p.pal[k]} ${i * seg}% ${(i + 1) * seg}%`).join(',')})`;
-      return `<i class="pv wheel" style="background:${bg};border-color:${p.rim[1]};box-shadow:0 0 0 3px ${p.rim[0]}"></i>`;
-    }
-    if (g === 'hockey') {
-      const bg = p.rainbow ? RAINBOW : `radial-gradient(circle,${p.m[2]} 0 22%,${p.m[0]} 23% 58%,${p.m[1]} 59%)`;
-      return `<span class="pv hk"><i style="background:${bg};${p.glow ? `box-shadow:0 0 14px ${p.glow}` : ''}"></i><u style="background:${p.pk};border-color:${p.pr}"></u></span>`;
-    }
-    if (g === 'chess') {
-      const pawn = (q, cls) => `<svg viewBox="0 0 30 40" class="${cls}" aria-hidden="true"><path d="M7 38h16l-1.5-4h-13zM9.5 34c1-5 2-9 3-13h5c1 4 2 8 3 13zM9.5 21h11l-1.6-2.5h-7.8z" fill="${q.c}" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round" ${q.o ? 'fill-opacity=".7"' : ''}/><circle cx="15" cy="13" r="5.6" fill="${q.c}" stroke="#101b16" stroke-width="1.6" ${q.o ? 'fill-opacity=".7"' : ''}/><circle cx="13.2" cy="11.2" r="1.6" fill="#fff" opacity="${q.m ? .9 : .5}"/></svg>`;
-      return `<span class="pv chess">${pawn(p.w, 'a')}${pawn(p.b, 'b')}</span>`;
-    }
-    return '';
+    if (o.stripe) s += `<path clip-path="url(#${u}c)" d="M${cx - r} ${cy - r * .42}Q${cx} ${cy - r * .6} ${cx + r} ${cy - r * .42}V${cy + r * .4}Q${cx} ${cy + r * .58} ${cx + r * -1} ${cy + r * .4}Z" fill="${o.stripe}"/>`;
+    if (o.n != null) s += `<ellipse cx="${f1(cx - r * .1)}" cy="${f1(cy - r * .06)}" rx="${f1(r * .32)}" ry="${f1(r * .3)}" fill="#fbfaf4"/><text x="${f1(cx - r * .1)}" y="${f1(cy + r * .1)}" font-family="Rubik,Arial,sans-serif" font-weight="800" font-size="${f1(r * .4)}" text-anchor="middle" fill="#141414">${o.n}</text>`;
+    if (o.veins) s += `<g clip-path="url(#${u}c)" filter="url(#w-gw)" stroke="${o.veins}" stroke-width="${f1(r * .07)}" fill="none" opacity=".9"><path d="M${cx - r} ${cy}l${r * .4} ${-r * .2} ${r * .3} ${r * .25} ${r * .4} ${-r * .3} ${r * .5} ${r * .2}M${cx - r * .3} ${cy - r}l${r * .2} ${r * .5} ${-r * .1} ${r * .4} ${r * .3} ${r * .6}"/></g>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${u}h)"/>`;
+    s += `<path d="M${f1(cx + r * .82)} ${f1(cy + r * .1)}A${r * .86} ${r * .86} 0 0 1 ${f1(cx + r * .05)} ${f1(cy + r * .84)}" stroke="${o.rim || lt(o.c, .5)}" stroke-width="${f1(r * .07)}" fill="none" opacity=".55"/>`;
+    s += `<ellipse cx="${f1(cx - r * .38)}" cy="${f1(cy - r * .42)}" rx="${f1(r * .3)}" ry="${f1(r * .16)}" transform="rotate(-38 ${f1(cx - r * .38)} ${f1(cy - r * .42)})" fill="#fff" opacity=".9"/><circle cx="${f1(cx + r * .02)}" cy="${f1(cy - r * .64)}" r="${f1(r * .06)}" fill="#fff" opacity=".85"/>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#06090b" stroke-width=".8"/>`;
+    return `<defs>${d}</defs>${s}`;
   }
-  const MOLT = 'radial-gradient(circle at 36% 32%,#fff4c2,#ffb020 26%,#ff2e4d 60%,#6a0012)';
-  function firePreview(g, p) {
-    if (g === 'plinko') return `<span class="pv fire fball"><i class="fl"></i><i class="pv ball" style="background:${MOLT}"></i></span>`;
-    if (g === 'crash') return `<svg class="pv fire" viewBox="0 0 80 60" aria-hidden="true"><defs><linearGradient id="ftr" x1="0" x2="1"><stop offset="0" stop-color="#5a0010"/><stop offset=".55" stop-color="#ff2e4d"/><stop offset="1" stop-color="#ffd27a"/></linearGradient><radialGradient id="ffl" cx=".85" cy=".5" r=".9"><stop offset="0" stop-color="#fffbe8"/><stop offset=".3" stop-color="#ffd27a"/><stop offset=".65" stop-color="#ff6a2e"/><stop offset="1" stop-color="#c4001f" stop-opacity="0"/></radialGradient></defs><path d="M6 54 Q36 50 52 22" fill="none" stroke="url(#ftr)" stroke-width="5" stroke-linecap="round"/><g fill="#ffb020"><circle cx="20" cy="50" r="1.3"/><circle cx="33" cy="44" r="1.1"/><circle cx="41" cy="38" r="1.5" fill="#ff6a2e"/><circle cx="27" cy="53" r="1"/></g><g transform="translate(55 18) rotate(-52)"><path class="fx" d="M-13 -7 Q-26 -6 -34 0 Q-26 6 -13 7Z" fill="url(#ffl)"/><g stroke="#101b16" stroke-width="2" stroke-linejoin="round"><path d="M-11 -5 L-19 -13 L-4 -6Z M-11 5 L-19 13 L-4 6Z" fill="#ff2e4d"/><ellipse rx="15" ry="7" fill="#1a0508"/><path d="M9 -5.6 Q21 0 9 5.6Z" fill="#ff2e4d"/></g><path d="M-11 -1 L-7 1.5 L-3 -2.5 L1 2 M-5 4 L-1 1 L4 4 M5 -4 L7 -1 L11 -2.5" fill="none" stroke="#ff8a3d" stroke-width="1.3" stroke-linecap="round"/><circle cx="2" cy="-1" r="2.6" fill="#ffd84d"/></g></svg>`;
-    if (g === 'mines') return `<i class="pv tile fire" style="background:${(p.pat ? p.pat + ',' : '').replace(/"/g, '&quot;')}linear-gradient(${p.t1},${p.t2});box-shadow:inset 0 -5px 0 ${p.sh},inset 0 0 14px rgba(255,90,20,.6)">${gemSvg(p)}</i>`;
-    if (g === 'pool') {
-      const ball = (col, n) => `<i class="pb" style="background:radial-gradient(circle at 35% 30%,#ffe9a8,${col} 45%,#2a0005);box-shadow:0 0 10px #ff3a1a"><b>${n}</b></i>`;
-      return `<span class="pv pool fire"><i class="pb" style="background:radial-gradient(circle at 36% 32%,#fffbe8,#ffe08a 28%,#ff8a3d 62%,#c4280f);box-shadow:0 0 12px #ffb020"></i>${ball(p.cols[2], 3)}${ball(p.cols[0], 9)}</span>`;
+  /* rarity dressing shared by every game */
+  function fxBack(r, cx, cy, sz, col, p) {
+    let s = '';
+    if (p.fire) s += `<g filter="url(#w-fl2)" opacity=".85"><ellipse cx="${cx}" cy="${cy + 4}" rx="${sz * .74}" ry="${sz * .64}" fill="#ff2e0a" opacity=".8"/><ellipse cx="${cx}" cy="${cy - sz * .2}" rx="${sz * .42}" ry="${sz * .6}" fill="#ffb020" opacity=".7"/></g>`;
+    else if (r === 6) s += `<g filter="url(#w-fl1)" opacity=".6"><circle cx="${cx}" cy="${cy}" r="${sz * .8}" fill="none" stroke="#3dbb12" stroke-width="10"/><circle cx="${cx}" cy="${cy}" r="${sz * .9}" fill="none" stroke="#c6f42d" stroke-width="4"/></g>`.replace('r="' + sz * .9 + '"', 'r="' + sz * .8 + '"');
+    else if (r === 4) { const u = sid(); s += `<defs>${rgr(u, [[0, '#ffffff', .5], [1, '#ffffff', 0]], .5, .5, .5)}</defs><g opacity=".55">${[0, 30, 60, 90, 120, 150].map(a => `<path d="M${cx} ${cy}L${f1(cx + 70 * Math.cos(a * Math.PI / 180 - .05))} ${f1(cy + 70 * Math.sin(a * Math.PI / 180 - .05))}L${f1(cx + 70 * Math.cos(a * Math.PI / 180 + .05))} ${f1(cy + 70 * Math.sin(a * Math.PI / 180 + .05))}ZM${cx} ${cy}L${f1(cx - 70 * Math.cos(a * Math.PI / 180 - .05))} ${f1(cy - 70 * Math.sin(a * Math.PI / 180 - .05))}L${f1(cx - 70 * Math.cos(a * Math.PI / 180 + .05))} ${f1(cy - 70 * Math.sin(a * Math.PI / 180 + .05))}Z" fill="url(#${u})"/>`).join('')}</g>`; }
+    if (r >= 2 && !p.fire) s += `<circle cx="${cx}" cy="${cy}" r="${sz * .85}" fill="${col}" opacity="${r >= 3 ? .28 : .16}" filter="url(#w-sb)"/>`;
+    return s;
+  }
+  function fxFront(r, p, col) {
+    let s = '';
+    if (p.fire) s += `<g filter="url(#w-gw)" fill="#ffb020">${[[18, 22, 1.6], [104, 16, 1.4], [98, 86, 1.2], [14, 70, 1.3], [62, 6, 1.2]].map(([x, y, q]) => `<circle cx="${x}" cy="${y}" r="${q}"/>`).join('')}</g>`;
+    if (r === 6) s += `<g filter="url(#w-gw)">${[[16, 18, 1.4, '#c6f42d'], [106, 22, 1.2, '#e4ff8a'], [102, 88, 1.3, '#c6f42d'], [12, 80, 1.1, '#3dffa2']].map(([x, y, q, c]) => `<circle cx="${x}" cy="${y}" r="${q}" fill="${c}"/>`).join('')}</g>` + sgl(100, 14, 7, '#e4ff8a') + sgl(18, 60, 4);
+    else if (r >= 2) s += sgl(100, 16, r >= 4 ? 7 : 5.5, '#fff', .95) + (r >= 3 ? sgl(20, 74, 4, lt(col, .5), .9) : '');
+    return s;
+  }
+  const RCOL = ['#b9d3c6', '#3dffa2', '#4db8ff', '#c77dff', '#ffd84d', '#ff3b5c', '#c6f42d'];
+  function artPlinko(p) {
+    let s = '';
+    s += [[22, 30], [44, 18], [92, 26], [104, 52], [16, 62]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#cfd8de"/><circle cx="${x - 1}" cy="${y - 1}" r="1.2" fill="#fff"/><circle cx="${x}" cy="${y}" r="3.4" fill="none" stroke="#06090b" stroke-width=".6"/>`).join('');
+    const tr = p.fire ? '255,120,40' : p.t;
+    const u = sid();
+    s += `<defs>${lgr(u, [[0, `rgb(${tr})`, 0], [1, `rgb(${tr})`, .75]], 0, 0, 1, 1)}</defs><path d="M30 2Q40 26 52 36L66 28Q52 18 46 0Z" fill="url(#${u})"/>`;
+    if (p.pulse) s += `<circle cx="62" cy="54" r="34" fill="none" stroke="${p.glow || '#c6f42d'}" stroke-width="1.4" opacity=".6"/><circle cx="62" cy="54" r="40" fill="none" stroke="${p.glow || '#c6f42d'}" stroke-width=".8" opacity=".35"/>`;
+    s += `<ellipse cx="64" cy="88" rx="22" ry="4" fill="#000" opacity=".45" filter="url(#w-sb)"/>`;
+    if (p.glow && !p.fire) s += `<circle cx="62" cy="54" r="30" fill="${p.glow}" opacity=".35" filter="url(#w-sb)"/>`;
+    s += sph(62, 54, 26, { c: p.golf ? '#f4f4ee' : p.b, golf: p.golf, rainbow: p.rainbow, molten: p.fire, rim: p.h, veins: p.fire ? '#fff4c2' : 0 });
+    return s;
+  }
+  function artCrash(p) {
+    const u = sid(), body = p.body, fin = p.fin;
+    let d = lgr(u + 'b', [[0, lt(body, .55)], [.3, body], [.75, p.belly], [1, dk(p.belly, .5)]], 0, 0, 1, 0);
+    d += lgr(u + 'f', [[0, lt(fin, .45)], [.5, fin], [1, dk(fin, .5)]], 0, 0, 1, 0);
+    d += rgr(u + 'w', [[0, '#ffffff'], [.3, lt(p.win, .3)], [.75, p.win], [1, dk(p.win, .6)]], .35, .3, .8);
+    d += lgr(u + 'n', [[0, '#eef2f5'], [.4, '#9aa5ae'], [1, '#2a3036']], 0, 0, 1, 0);
+    d += rgr(u + 'o', [[0, p.fl2], [.45, p.fl], [1, p.fl, 0]], .5, .2, .8);
+    d += lgr(u + 't', p.rainbow ? RBS : [[0, `rgb(${p.glow})`, 0], [1, `rgb(${p.glow})`, .9]], 0, 1, 1, 0);
+    let s = `<defs>${d}</defs>`;
+    s += `<path d="M2 98Q34 90 56 62" stroke="url(#${u}t)" stroke-width="5" fill="none" stroke-linecap="round" filter="url(#w-gw)"/><path d="M8 98Q36 90 56 62" stroke="#fff" stroke-width="1.2" fill="none" opacity=".6"/>`;
+    if (p.sp) s += [[20, 84, 1.8], [34, 78, 1.4], [12, 92, 1.2], [44, 70, 1.6]].map(([x, y, q]) => `<circle cx="${x}" cy="${y}" r="${q}" fill="rgb(${p.sp})"/>`).join('');
+    if (p.sparkle) s += sgl(30, 70, 4, '#fff') + sgl(14, 88, 3, '#fff', .8);
+    let r = `<path d="M0 28Q-6 46 0 58Q6 46 0 28Z" fill="url(#${u}o)" filter="url(#w-gw)"/><path d="M0 28Q-3 38 0 46Q3 38 0 28Z" fill="${p.fl2}"/>`;
+    r += `<path d="M-11 8L-25 24L-24 31L-10 22Z" fill="url(#${u}f)" stroke="#06090b" stroke-width=".7"/><path d="M11 8L25 24L24 31L10 22Z" fill="url(#${u}f)" stroke="#06090b" stroke-width=".7"/>`;
+    r += `<path d="M-7 20H7L9 28H-9Z" fill="url(#${u}n)" stroke="#06090b" stroke-width=".7"/>`;
+    r += `<path d="M0 -36C9 -28 12 -14 12 0L11 21H-11L-12 0C-12 -14 -9 -28 0 -36Z" fill="url(#${u}b)" stroke="#06090b" stroke-width=".8"/>`;
+    r += `<path d="M0 -36C9 -28 12 -14 12 -12H-12C-12 -14 -9 -28 0 -36Z" fill="url(#${u}f)"/><path d="M-12 -12H12" stroke="#06090b" stroke-width=".8"/><path d="M-11.6 -10H11.6" stroke="${lt(body, .7)}" stroke-width=".8" opacity=".7"/>`;
+    r += `<path d="M-11 14H11" stroke="#06090b" stroke-width=".7"/><path d="M-11 15.4H11" stroke="#fff" stroke-width=".5" opacity=".5"/>`;
+    r += `<circle cx="0" cy="0" r="7" fill="url(#${u}n)" stroke="#06090b" stroke-width=".7"/><circle cx="0" cy="0" r="5" fill="url(#${u}w)"/><path d="M-3 -2.4A4 4 0 0 1 1.6 -3.6" stroke="#fff" stroke-width="1.2" fill="none"/>`;
+    r += `<path d="M1.2 22V30" stroke="#06090b" stroke-width="2.4"/><path d="M0 -1V28" stroke="none"/><path d="M-1.6 8L0 24L1.6 8Z" fill="url(#${u}f)" stroke="#06090b" stroke-width=".5"/>`;
+    r += `<path d="M-8 -24Q-9 -10 -8.4 12" stroke="#fff" stroke-width="1.4" fill="none" opacity=".75"/>`;
+    s += `<g transform="translate(70 44) rotate(38)">${r}</g>`;
+    return s;
+  }
+  function tilePat(p, x, y, w, h) {
+    const P = p.pat || '', cl = (a, o) => `<g opacity="${o}">${a}</g>`;
+    let s = '';
+    if (P.includes('svg+xml')) { for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const cx = x + i * 14 + (j & 1 ? 7 : 0), cy = y + j * 11; s += `<path d="M${cx - 7} ${cy}Q${cx} ${cy + 12} ${cx + 7} ${cy}" fill="none" stroke="#ff5a2e" stroke-width="1"/>`; } return cl(s, .55); }
+    if (P.includes('radial-gradient(1.5px')) { for (let i = 0; i < 26; i++) s += `<circle cx="${f1(x + ((i * 37) % w))}" cy="${f1(y + ((i * 53) % h))}" r="${i % 5 ? .6 : 1.1}" fill="#fff"/>`; return `<ellipse cx="${x + w * .65}" cy="${y + h * .35}" rx="${w * .4}" ry="${h * .22}" fill="#c77dff" opacity=".35" filter="url(#w-sb)"/>` + s; }
+    if (P.includes('rgba(198,244,45')) { for (let i = 0; i <= w; i += 10) s += `<path d="M${x + i} ${y}V${y + h}M${x} ${y + i}H${x + w}" stroke="#c6f42d" stroke-width=".5"/>`; return cl(s, .45); }
+    if (P.includes('repeating-linear-gradient(90deg')) { for (let i = 0; i <= w; i += 7) s += `<path d="M${x + i} ${y}V${y + h}" stroke="#ffd84d" stroke-width=".6"/>`; return cl(s, .4); }
+    if (P.includes('115deg')) return cl(`<path d="M${x} ${y + 12}Q${x + 30} ${y + 24} ${x + 44} ${y + 8}T${x + w} ${y + 30}M${x + 6} ${y + h}Q${x + 30} ${y + 40} ${x + w} ${y + h - 6}M${x + 20} ${y}Q${x + 26} ${y + 30} ${x + 50} ${y + h}" fill="none" stroke="#7a776e" stroke-width=".8"/>`, .6);
+    if (P.includes('45deg')) { for (let i = -h; i < w; i += 16) s += `<path d="M${x + i} ${y}L${x + i + h} ${y + h}M${x + i + h} ${y}L${x + i} ${y + h}" stroke="#fff" stroke-width="1.2"/>`; return cl(s, .12); }
+    if (P.includes('radial-gradient(rgba(255,255,255')) { for (let j = 5; j < h; j += 10) for (let i = 5; i < w; i += 10) s += `<circle cx="${x + i}" cy="${y + j}" r="1.5" fill="#fff"/>`; return cl(s, .2); }
+    return cl(`<path d="M${x} ${y + h}L${x + w} ${y}" stroke="#fff" stroke-width="14"/>`, .07);
+  }
+  function gemCut(cx, cy, R, g) {
+    const [c, dd, li] = g, o = [], i = [];
+    for (let a = -90; a < 270; a += 45) { const t = a * Math.PI / 180; o.push([cx + R * Math.cos(t), cy + R * Math.sin(t)]); i.push([cx + R * .5 * Math.cos(t), cy + R * .5 * Math.sin(t)]); }
+    const P = a => a.map(q => q.map(f1).join(',')).join(' ');
+    let s = `<polygon points="${P(o)}" fill="${dk(dd, .3)}"/>`;
+    const cols = [li, lt(li, .4), c, dd, dk(dd, .3), dd, c, li];
+    for (let k = 0; k < 8; k++) s += `<polygon points="${P([o[k], o[(k + 1) % 8], i[(k + 1) % 8], i[k]])}" fill="${cols[k]}"/>`;
+    s += `<polygon points="${P(i)}" fill="${c}"/><polygon points="${P([i[7], i[0], i[1], [cx, cy]])}" fill="${lt(li, .3)}" opacity=".8"/>`;
+    s += `<polygon points="${P(o)}" fill="none" stroke="#06090b" stroke-width=".8"/>`;
+    return `<g filter="url(#w-gw)">${s}</g>` + sgl(cx - R * .3, cy - R * .38, R * .5);
+  }
+  function artMines(p) {
+    const u = sid(); let s = `<defs>${lgr(u + 't', [[0, lt(p.t1, .18)], [1, p.t2]], 0, 0, .3, 1)}<clipPath id="${u}c"><rect x="22" y="12" width="76" height="66" rx="9"/></clipPath></defs>`;
+    s += `<ellipse cx="60" cy="92" rx="40" ry="4" fill="#000" opacity=".5" filter="url(#w-sb)"/>`;
+    s += `<rect x="22" y="20" width="76" height="68" rx="9" fill="${p.sh}" stroke="#06090b" stroke-width=".8"/><rect x="22" y="12" width="76" height="66" rx="9" fill="url(#${u}t)" stroke="#06090b" stroke-width=".8"/>`;
+    s += `<g clip-path="url(#${u}c)">${tilePat(p, 22, 12, 76, 66)}<path d="M22 12H98L22 50Z" fill="#fff" opacity=".07"/></g>`;
+    s += `<rect x="25" y="15" width="70" height="60" rx="7" fill="none" stroke="#fff" stroke-width="1" opacity=".3"/><path d="M27 75H93" stroke="#000" stroke-width="1.4" opacity=".35"/>`;
+    s += gemCut(60, 45, 21, p.g);
+    return s;
+  }
+  function artPool(p) {
+    let s = `<ellipse cx="60" cy="92" rx="46" ry="5" fill="#000" opacity=".5" filter="url(#w-sb)"/>`;
+    const c = p.cols, base = p.base, rb = p.rainbow, mol = p.fire;
+    if (p.glow) s += `<circle cx="60" cy="54" r="40" fill="${rb ? '#c77dff' : c[0]}" opacity=".25" filter="url(#w-sb)"/>`;
+    s += sph(38, 42, 18, { c: rb ? '#fff' : c[2], n: 3, rainbow: rb, molten: mol, rim: lt(rb ? '#fff' : c[2], .5) });
+    s += sph(82, 42, 18, { c: rb ? '#111' : c[7], n: 8, metal: p.metal, rainbow: rb, rim: lt(rb ? '#c77dff' : c[7], .6) });
+    s += sph(60, 68, 19, { c: rb ? '#fff' : base, stripe: rb ? 0 : c[0], n: 9, rainbow: rb, molten: mol, rim: lt(c[0] || '#fff', .4) });
+    if (p.shine) s += sgl(92, 26, 5) + sgl(70, 54, 3.4);
+    return s;
+  }
+  function artWheel(p) {
+    const u = sid(), cx = 60, cy = 50, RX = 46, RY = 36, ks = [0, 1.5, 0, 2, 0, 1.2, 0, 3, 0, 1.7, 0, 29.7], n = ks.length;
+    let d = lgr(u + 'r', [[0, p.rim[0]], [.5, p.rim[2]], [1, p.rim[1]]], 0, 0, 1, 1) + rgr(u + 'h', [[0, '#ffffff', .25], [.5, '#ffffff', 0], [1, '#000000', .4]], .4, .3, .8) + rgr(u + 'g', [[0, '#fff6c4'], [.5, '#ffd84d'], [1, '#8a560a']]);
+    let s = `<defs>${d}</defs><ellipse cx="${cx}" cy="94" rx="40" ry="4" fill="#000" opacity=".5" filter="url(#w-sb)"/>`;
+    s += `<ellipse cx="${cx}" cy="${cy + 7}" rx="${RX}" ry="${RY}" fill="${dk(p.rim[1], .45)}" stroke="#06090b" stroke-width=".8"/><ellipse cx="${cx}" cy="${cy}" rx="${RX}" ry="${RY}" fill="url(#${u}r)" stroke="#06090b" stroke-width=".8"/>`;
+    const rx = RX - 6, ry = RY - 5;
+    for (let k = 0; k < n; k++) {
+      const a0 = (k / n) * Math.PI * 2 - Math.PI / 2, a1 = ((k + 1) / n) * Math.PI * 2 - Math.PI / 2;
+      const col = p.rainbow ? RBC[k % 6] : p.pal[ks[k]];
+      s += `<path d="M${cx} ${cy}L${f1(cx + rx * Math.cos(a0))} ${f1(cy + ry * Math.sin(a0))}A${rx} ${ry} 0 0 1 ${f1(cx + rx * Math.cos(a1))} ${f1(cy + ry * Math.sin(a1))}Z" fill="${col}" stroke="${dk(p.rim[1], .3)}" stroke-width=".6"/>`;
     }
-    if (g === 'wheel') {
-      const ks = [0, 1.5, 0, 2, 0, 1.2, 0, 3, 0, 1.7, 0, 29.7], seg = 100 / ks.length;
-      return `<span class="pv fire fwheel"><i class="pv wheel" style="background:radial-gradient(circle,rgba(20,0,4,.55),transparent 55%),conic-gradient(${ks.map((k, i) => `${p.pal[k]} ${i * seg}% ${(i + 1) * seg}%`).join(',')});border-color:${p.rim[1]}"></i></span>`;
-    }
-    if (g === 'hockey') return `<span class="pv hk fire"><i style="background:radial-gradient(circle,#fff4c2 0 8%,#ffb020 16%,#ff2e4d 30%,#6a0012 42%,#8a0018 58%,#ff2e4d 59%,#5c0010)"></i><u style="background:#120203;border-color:#ff6a2e"></u></span>`;
-    if (g === 'chess') {
-      const pawn = (q, cls, veins) => `<svg viewBox="0 0 30 40" class="${cls}" aria-hidden="true"><path d="M7 38h16l-1.5-4h-13zM9.5 34c1-5 2-9 3-13h5c1 4 2 8 3 13zM9.5 21h11l-1.6-2.5h-7.8z" fill="${q}" stroke="#101b16" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15" cy="13" r="5.6" fill="${q}" stroke="#101b16" stroke-width="1.6"/>${veins ? '<path d="M12 15l3-2 2 3M11 30l3-4 2 2 2-5M10 36l4-2 3 2" fill="none" stroke="#ff8a3d" stroke-width="1.1" stroke-linecap="round"/>' : '<circle cx="13.2" cy="11.2" r="1.6" fill="#fff" opacity=".7"/>'}</svg>`;
-      return `<span class="pv chess fire">${pawn('#b0002a', 'a')}${pawn('#0a0304', 'b', 1)}</span>`;
-    }
-    return '';
+    s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${u}h)"/>`;
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; s += `<circle cx="${f1(cx + (RX - 3) * Math.cos(a))}" cy="${f1(cy + (RY - 2.5) * Math.sin(a))}" r="1.5" fill="${k & 1 ? p.off : p.on}"${k & 1 ? '' : ' filter="url(#w-gw)"'}/>`; }
+    s += `<ellipse cx="${cx}" cy="${cy + 1.6}" rx="9" ry="7" fill="${dk(p.rim[1], .4)}"/><ellipse cx="${cx}" cy="${cy}" rx="9" ry="7" fill="url(#${u}g)" stroke="#06090b" stroke-width=".7"/><ellipse cx="${cx - 2}" cy="${cy - 2}" rx="3" ry="1.6" fill="#fff" opacity=".8"/>`;
+    s += `<path d="M${cx - 7} 4H${cx + 7}L${cx} 20Z" fill="url(#${u}g)" stroke="#06090b" stroke-width=".8"/><circle cx="${cx}" cy="9" r="2.2" fill="#ff3b5c" stroke="#06090b" stroke-width=".5"/>`;
+    s += `<path d="M${cx - 36} ${cy - 14}A${RX - 2} ${RY - 2} 0 0 1 ${cx - 8} ${cy - RY + 2}" stroke="#fff" stroke-width="1.2" fill="none" opacity=".6"/>`;
+    return s;
+  }
+  function artHockey(p) {
+    const u = sid(), [m0, m1, m2] = p.rainbow ? ['#ff5ec4', '#7d3cff', '#ffffff'] : p.m;
+    let d = lgr(u + 's', [[0, dk(m1, .2)], [.3, lt(m0, .2)], [.6, m1], [1, dk(m1, .6)]], 0, 0, 1, 0);
+    d += rgr(u + 't', p.rainbow ? RBS.map(([o, c]) => [o, c]) : [[0, lt(m2, .3)], [.35, m2], [.4, m0], [.85, m0], [1, dk(m0, .35)]], .5, .45, .6);
+    d += lgr(u + 'k', [[0, dk(m0, .35)], [.35, lt(m0, .45)], [.6, m0], [1, dk(m0, .55)]], 0, 0, 1, 0);
+    d += lgr(u + 'p', [[0, `rgb(${p.tr})`, 0], [1, `rgb(${p.tr})`, .8]], 0, 0, 1, 0);
+    if (p.metal) d += lgr(u + 'm', [[0, '#ffffff'], [.3, m0], [.55, dk(m1, .4)], [.75, lt(m0, .3)], [1, dk(m1, .5)]], 0, 0, 1, 0);
+    let s = `<defs>${d}</defs><ellipse cx="60" cy="90" rx="48" ry="5" fill="#000" opacity=".5" filter="url(#w-sb)"/>`;
+    s += `<path d="M56 78Q74 76 88 74" stroke="url(#${u}p)" stroke-width="7" stroke-linecap="round" fill="none" opacity=".8"/>`;
+    s += `<ellipse cx="96" cy="80" rx="15" ry="5.6" fill="${dk(p.pk, .4)}"/><path d="M81 74V80A15 5.6 0 0 0 111 80V74Z" fill="${p.pk}" stroke="#06090b" stroke-width=".7"/><ellipse cx="96" cy="74" rx="15" ry="5.6" fill="${lt(p.pk, .15)}" stroke="${p.pr}" stroke-width="1.6"/><ellipse cx="96" cy="74" rx="9" ry="3.2" fill="none" stroke="${p.pr}" stroke-width=".6" opacity=".6"/>`;
+    const side = p.metal ? `url(#${u}m)` : `url(#${u}s)`;
+    s += `<path d="M14 62V71A30 11 0 0 0 74 71V62Z" fill="${side}" stroke="#06090b" stroke-width=".8"/><ellipse cx="44" cy="62" rx="30" ry="11" fill="url(#${u}t)" stroke="#06090b" stroke-width=".8"/>`;
+    s += `<ellipse cx="44" cy="62" rx="22" ry="7.8" fill="none" stroke="${dk(m0, .35)}" stroke-width="1"/>`;
+    s += `<path d="M36 62V40C36 34 52 34 52 40V62A8 3 0 0 1 36 62Z" fill="${p.metal ? `url(#${u}m)` : `url(#${u}k)`}" stroke="#06090b" stroke-width=".8"/>`;
+    s += `<ellipse cx="44" cy="34" rx="13" ry="7" fill="${p.metal ? `url(#${u}m)` : `url(#${u}k)`}" stroke="#06090b" stroke-width=".8"/><ellipse cx="44" cy="31" rx="11" ry="4.6" fill="${lt(m0, .35)}"/><ellipse cx="40" cy="30" rx="4" ry="1.6" fill="#fff" opacity=".85"/>`;
+    s += `<path d="M39 42V60" stroke="#fff" stroke-width="1.6" opacity=".6"/><path d="M18 66Q30 72 44 73" stroke="#fff" stroke-width="1" fill="none" opacity=".5"/>`;
+    return s;
+  }
+  function matGrad(id, q, em) {
+    const c = q.c, r = q.r == null ? .3 : q.r, m = q.m;
+    const hi = lt(c, m ? .85 : .7 * (1 - r) + .1);
+    const st = m ? [[0, dk(c, .7)], [.18, c], [.3, hi], [.38, lt(c, .3)], [.55, dk(c, .5)], [.72, c], [.86, lt(c, .3)], [1, dk(c, .7)]]
+      : [[0, dk(c, .55)], [.2, c], [.34, hi], [.44, lt(c, .12)], [.72, c], [1, dk(c, .6)]];
+    return lgr(id, st, 0, 0, 1, 0);
+  }
+  function king(x, q, id, u) {
+    const op = q.o ? ` fill-opacity="${q.o}"` : '', F = `fill="url(#${id})"${op} stroke="#06090b" stroke-width=".8" stroke-linejoin="miter"`;
+    let s = `<path d="M${x - 1.6} 12H${x + 1.6}V16H${x + 5}V19H${x + 1.6}V25H${x - 1.6}V19H${x - 5}V16H${x - 1.6}Z" ${F}/>`;
+    s += `<path d="M${x - 8} 34L${x - 10} 27L${x - 4} 29.5L${x} 24L${x + 4} 29.5L${x + 10} 27L${x + 8} 34Z" ${F}/>`;
+    s += `<path d="M${x - 9} 34H${x + 9}V37.5H${x - 9}Z" ${F}/>`;
+    s += `<path d="M${x - 6.4} 37.5C${x - 5.6} 50 ${x - 8} 61 ${x - 11.5} 67H${x + 11.5}C${x + 8} 61 ${x + 5.6} 50 ${x + 6.4} 37.5Z" ${F}/>`;
+    s += `<path d="M${x - 13} 67H${x + 13}V71H${x - 13}Z" ${F}/><path d="M${x - 15.5} 71H${x + 15.5}L${x + 17.5} 78V83H${x - 17.5}V78Z" ${F}/>`;
+    s += `<path d="M${x - 3.6} 40C${x - 3} 52 ${x - 5} 60 ${x - 7.6} 66" stroke="#fff" stroke-width="1.1" fill="none" opacity=".7"/><path d="M${x - 14} 77H${x + 14}" stroke="#000" stroke-width=".7" opacity=".5"/>`;
+    return s;
+  }
+  function knight(x, q, id) {
+    const op = q.o ? ` fill-opacity="${q.o}"` : '', F = `fill="url(#${id})"${op} stroke="#06090b" stroke-width=".8" stroke-linejoin="miter"`;
+    const P = pts => pts.map(([a, b], i) => (i ? 'L' : 'M') + f1(x + a) + ' ' + f1(b)).join('') + 'Z';
+    let s = `<path d="${P([[-11, 67], [-12, 60], [-7, 54], [-5, 50], [-15, 49], [-19, 43], [-15, 37], [-9, 31], [-4, 25], [1, 22], [3, 15], [7, 21], [12, 25], [15, 34], [16, 44], [14, 54], [12.5, 60], [12, 67]])}" ${F}/>`;
+    s += `<path d="M${x + 2} 24L${x + 8} 30L${x + 11} 40L${x + 11} 52" stroke="#000" stroke-width="1" fill="none" opacity=".45"/><path d="M${x + 4} 23L${x + 9} 28M${x + 7} 31L${x + 12} 34M${x + 9} 38L${x + 14} 40" stroke="${lt(q.c, .3)}" stroke-width=".7" opacity=".6"/>`;
+    s += `<circle cx="${x - 6}" cy="34" r="1.3" fill="#06090b"/><path d="M${x - 14} 40L${x - 10} 38" stroke="#06090b" stroke-width=".7"/><path d="M${x - 7} 28L${x - 13} 36" stroke="#fff" stroke-width="1" opacity=".6"/>`;
+    s += `<path d="M${x - 13} 67H${x + 13}V71H${x - 13}Z" ${F}/><path d="M${x - 15.5} 71H${x + 15.5}L${x + 17.5} 78V83H${x - 17.5}V78Z" ${F}/>`;
+    return s;
+  }
+  function artChess(p) {
+    const u = sid(), w = p.w, b = p.b;
+    let d = matGrad(u + 'w', w) + matGrad(u + 'b', b);
+    let s = `<defs>${d}</defs>`;
+    const sq = (a, c) => `<polygon points="${a.map(q => q.join(',')).join(' ')}" fill="${c}"/>`;
+    s += sq([[8, 86], [60, 74], [112, 86], [60, 98]], '#0f3a24') + sq([[34, 80], [60, 74], [86, 80], [60, 86]], '#e9dfc4') + sq([[8, 86], [34, 80], [60, 86], [34, 92]], '#e9dfc4') + sq([[60, 86], [86, 80], [112, 86], [86, 92]], '#e9dfc4');
+    s += `<polygon points="8,86 60,74 112,86 60,98" fill="none" stroke="#06090b" stroke-width=".8"/><ellipse cx="60" cy="84" rx="44" ry="6" fill="#000" opacity=".35" filter="url(#w-sb)"/>`;
+    if (w.em || b.em) s += `<circle cx="60" cy="50" r="40" fill="${w.em || b.em}" opacity=".3" filter="url(#w-sb)"/>`;
+    s += `<g transform="translate(0 -1)">${king(42, w, u + 'w')}</g><g transform="translate(0 2)">${knight(80, b, u + 'b')}</g>`;
+    if (w.em) s += `<g filter="url(#w-gw)" stroke="${w.em}" stroke-width="1" fill="none" opacity=".9"><path d="M40 40L38 52L42 60M44 44L46 56"/></g>`;
+    if (b.em) s += `<g filter="url(#w-gw)" stroke="${b.em}" stroke-width="1.2" fill="none"><path d="M74 36L80 44L78 54L84 62M86 30L90 40"/></g>`;
+    if (w.o) s += sgl(36, 46, 4) + sgl(48, 30, 3);
+    return s;
+  }
+  function preview(g, id) {
+    wDefs();
+    const p = id ? merge(DEF[g], BYID[id].p) : DEF[g], r = id ? BYID[id].r : 0;
+    const fn = { plinko: artPlinko, crash: artCrash, mines: artMines, pool: artPool, wheel: artWheel, hockey: artHockey, chess: artChess }[g];
+    if (!fn) return '';
+    const col = p.fire ? '#ff5a14' : r === 6 ? '#c6f42d' : RCOL[r];
+    return `<svg class="pv sart${p.fire ? ' sfire' : ''}" viewBox="0 0 120 100" aria-hidden="true">${fxBack(r, 60, 52, 44, col, p)}${fn(p)}${fxFront(r, p, col)}</svg>`;
   }
   function itemHTML(it, big) {
     const rc = RAR[it.r].c;
