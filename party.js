@@ -18,7 +18,7 @@
 
   const MODES = {
     streak: { n: 'Hot Streak', pot: 1, g: 'streak', d: 'Flip cards as a table. Ride the streak to stack points or bank them before an ice card freezes everyone still in. Most points after 5 rounds takes the pot.' },
-    golf: { n: 'Mini Golf', pot: 1, g: 'golf', d: 'Five 3D holes, one putt at a time in turn. Fewest strokes takes the pot.' },
+    golf: { n: 'Mini Golf', pot: 1, g: 'golf', d: 'Five 3D holes, one putt at a time in turn. Fewest strokes takes the pot. With AI in the game, a win pays 1.5× on Easy, 1.75× on Medium and 3× on Hard.' },
     pool: { n: 'Pool', pot: 1, g: 'pool', noai: 1, d: 'Players only, no AI. One shot each, in turn, on the same table. Most balls potted takes the pot. Needs at least 2 players.' },
     crash: { n: 'Crash', pot: 0, g: 'crash', d: 'One rocket for the whole party. Everyone picks their own moment to cash out, and the graph shows where each player jumped.' },
     dice: { n: 'Dice', pot: 0, g: 'dice', d: 'Everyone sets their own target and over or under, then the host rolls one number for the whole table.' },
@@ -292,16 +292,20 @@
     if (P.stake && P.stake.key === key) {
       const m = Math.min(8, Math.max(0, num(s.g.res && s.g.res[P.me], 0)));
       if (m === 0 && D().voidTax) { const wm = (s.g.win || []).map(id => memOf(s, id)).find(x => x && x.w && window.SHOP && SHOP.taxOf(x.w) > 0); if (wm) D().voidTax(s.bet, wm.w, wm.n); }
-      payout(m, w => m > 0 ? (m < s.mem.length ? `You tied for the win and take ${fmt(w)} chips.` : `You win the pot: ${fmt(w)} chips!`) : `No luck this time. The pot went to ${winNames(s)}.`);
+      payout(m, w => m > 0 ? ((s.g.win || []).length > 1 ? `You tied for the win and take ${fmt(w)} chips.` : `You win the pot: ${fmt(w)} chips!`) : `No luck this time. The pot went to ${winNames(s)}.`);
       if (m > 0) confetti();
       if (game === 'pool' && m > 1) window.SHOP&&SHOP.tcount&&SHOP.tcount('shark');
     }
   }
   function potFinish(H, g, score, low) {
     const v = H.mem.map(m => score(m.id)), best = low ? Math.min(...v) : Math.max(...v), win = H.mem.filter((m, i) => v[i] === best).map(m => m.id);
-    g.res = {}; H.mem.forEach(m => { g.res[m.id] = win.includes(m.id) ? Math.round(H.mem.length / win.length * 10000) / 10000 : 0; });
+    const px = potX(H); g.res = {}; H.mem.forEach(m => { g.res[m.id] = win.includes(m.id) ? Math.round(px / win.length * 10000) / 10000 : 0; });
     g.win = win; g.ph = 'end'; HP.dl = 0; return true;
   }
+  // with AI seats, a golf win pays the course rate (like solo golf) instead of a buy-in for every AI; real players' buy-ins always count in full
+  const GMX = { easy: 1.5, mid: 1.75, hard: 3 };
+  const potX = s => { if (s.mode !== 'golf' || !s.mem.some(m => m.bot)) return s.mem.length; const h = s.mem.filter(m => !m.bot).length, lv = (s.g && s.g.lv) || (s.opt && s.opt.lv) || 'mid'; return Math.max(h, GMX[lv] || GMX.mid); };
+  const potOf = s => s.bet * potX(s);
   const winNames = s => (s.g.win || []).map(id => { const m = memOf(s, id); return m ? m.n : '?'; }).join(' and ');
 
   /* ---- Crash: one launch for everyone, each player cashes out on their own ---- */
@@ -583,7 +587,7 @@
       GF.ptSync({ turn: g.turn, hole: g.hole, hend: g.ph === 'hend' || g.ph === 'end', pl: golfRows(s) });
       if (g.ph === 'end' && P.gfEnd !== s.gid) {
         P.gfEnd = s.gid; const mine = (g.win || []).includes(P.me), tot = id => (g.sc[id] || []).reduce((a, b) => a + b, 0);
-        GF.ptEnd(mine ? (g.win.length > 1 ? 'You tied for the win!' : 'You win the pot!') : `${winNames(s)} ${g.win.length > 1 ? 'tie' : 'wins'}`, `${tot(g.win[0])} strokes · ${fmt(s.bet * s.mem.length)} chip pot`, mine);
+        GF.ptEnd(mine ? (g.win.length > 1 ? 'You tied for the win!' : 'You win the pot!') : `${winNames(s)} ${g.win.length > 1 ? 'tie' : 'wins'}`, `${tot(g.win[0])} strokes · ${fmt(potOf(s))} chip pot`, mine);
       }
     }
     if (s.mode === 'pool') {
@@ -657,7 +661,7 @@
   function topHTML(s) { return `<div class="pt-top" id="ptTop">${topInner(s)}</div>`; }
   function topInner(s) {
     const pot = MODES[s.mode].pot, live = s.ph === 'play';
-    return `<div class="pt-tc"><small>Party code</small><b>${s.solo ? 'Solo' : esc(s.c)}</b></div><div class="pt-tm">${ICON[s.mode]}<span><b>${esc(MODES[s.mode].n)}</b><small>${pot ? `${fmt(s.bet)} chip buy-in${live ? ` · pot ${fmt(s.bet * s.mem.length)}` : ''}` : `${fmt(s.bet)} chips a round`} · ${s.mem.length}${live ? '' : ' of ' + s.seats} players</small></span></div><div class="pt-tb">${P.host && live && !s.solo && (!pot || (s.g && s.g.ph === 'end')) ? `<button class="vsb ghost" data-pa="lobby">Back to lobby</button>` : ''}<button class="vsb ghost" data-pa="leave">${live && pot && s.g && s.g.ph !== 'end' ? 'Forfeit and leave' : 'Leave'}</button></div>`;
+    return `<div class="pt-tc"><small>Party code</small><b>${s.solo ? 'Solo' : esc(s.c)}</b></div><div class="pt-tm">${ICON[s.mode]}<span><b>${esc(MODES[s.mode].n)}</b><small>${pot ? `${fmt(s.bet)} chip buy-in${live ? ` · pot ${fmt(potOf(s))}` : ''}` : `${fmt(s.bet)} chips a round`} · ${s.mem.length}${live ? '' : ' of ' + s.seats} players</small></span></div><div class="pt-tb">${P.host && live && !s.solo && (!pot || (s.g && s.g.ph === 'end')) ? `<button class="vsb ghost" data-pa="lobby">Back to lobby</button>` : ''}<button class="vsb ghost" data-pa="leave">${live && pot && s.g && s.g.ph !== 'end' ? 'Forfeit and leave' : 'Leave'}</button></div>`;
   }
   function seatCard(s, m, extra) {
     const you = m.id === P.me, host = s.mem[0] && s.mem[0].id === m.id && !m.bot;
@@ -674,7 +678,7 @@
   function endBar(s, unit) {
     const g = s.g; if (!g || g.ph !== 'end') return '';
     const mine = (g.win || []).includes(P.me);
-    return `<div class="pt-end${mine ? ' won' : ''}"><b>${mine ? (g.win.length > 1 ? 'You tied for the win!' : 'You win the pot!') : esc(winNames(s)) + (g.win.length > 1 ? ' tie' : ' wins')}</b><span>${fmt(s.bet * s.mem.length)} chip pot${g.win.length > 1 ? ', split' : ''}</span>${P.host ? '<button class="go" data-pa="again">Play again</button>' : '<small>Waiting for the host…</small>'}</div>`;
+    return `<div class="pt-end${mine ? ' won' : ''}"><b>${mine ? (g.win.length > 1 ? 'You tied for the win!' : 'You win the pot!') : esc(winNames(s)) + (g.win.length > 1 ? ' tie' : ' wins')}</b><span>${fmt(potOf(s))} chip pot${g.win.length > 1 ? ', split' : ''}</span>${P.host ? '<button class="go" data-pa="again">Play again</button>' : '<small>Waiting for the host…</small>'}</div>`;
   }
   function lobbyHTML(s) {
     const host = P.host;
@@ -731,7 +735,7 @@
         const me = g.pl && g.pl[P.me], key = `${s.gid}:${g.r}:${g.k}`, mine = P.it.sk && P.it.sk.k === key ? P.it.sk.b : null;
         let ban = '';
         if (g.ph === 'rend') ban = g.why === 'ice' ? `<i class="hs-bigice">${HSI.ice}</i><b class="cold">Ice card!</b><span>Everyone still riding loses this round's points.</span>` : g.why === 'deck' ? `<b>Deck cleared!</b><span>Everyone still in banks their streak.</span>` : `<b>Everyone banked</b><span>${g.r < g.R ? 'Next round is coming up.' : 'That was the last round.'}</span>`;
-        if (g.ph === 'end') { const w = winNames(s), mine2 = (g.win || []).includes(P.me); ban = `<b class="${mine2 ? 'win' : ''}">${mine2 ? (g.win.length > 1 ? 'You tied for the win!' : 'You win the pot!') : esc(w) + (g.win.length > 1 ? ' tie' : ' wins')}</b><span>${fmt(s.bet * s.mem.length)} chip pot${g.win.length > 1 ? ', split' : ''}</span>${P.host ? `<div class="hs-again"><button class="go" data-pa="again">Play again</button></div>` : '<div class="hs-again"><small>Waiting for the host…</small></div>'}`; }
+        if (g.ph === 'end') { const w = winNames(s), mine2 = (g.win || []).includes(P.me); ban = `<b class="${mine2 ? 'win' : ''}">${mine2 ? (g.win.length > 1 ? 'You tied for the win!' : 'You win the pot!') : esc(w) + (g.win.length > 1 ? ' tie' : ' wins')}</b><span>${fmt(potOf(s))} chip pot${g.win.length > 1 ? ', split' : ''}</span>${P.host ? `<div class="hs-again"><button class="go" data-pa="again">Play again</button></div>` : '<div class="hs-again"><small>Waiting for the host…</small></div>'}`; }
         set('hsBan', ban); const bn = $('hsBan'); if (bn) { bn.classList.toggle('on', !!ban); bn.classList.toggle('ice', g.ph === 'rend' && g.why === 'ice'); bn.classList.toggle('gold', g.ph === 'end' && (g.win || []).includes(P.me)); }
         set('hsMe', me ? (me.st === 'in' ? `Your streak <b>${me.rp}</b> pts <em>riding</em>` : me.st === 'bank' ? `You banked <b>+${me.bk}</b> this round` : me.st === 'ice' ? `Frozen. Lost <b>${me.lost}</b> pts` : '') + `<span>Total <b>${me.t}</b></span>` : '');
         const act = $('hsAct'), can = g.ph === 'call' && me && me.st === 'in';
