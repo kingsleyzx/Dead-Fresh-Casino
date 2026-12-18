@@ -291,6 +291,17 @@
       const { data } = await sb.from('lc_docs').select('path,data').eq('col', 'board').contains('data', { txto: [uid] }).limit(200);
       return (data || []).map(x => ({ ...(x.data || {}), uid: lastSeg(x.path) }));
     },
+    async dmAll() { // my private messages, both ways: the database only lets me read the ones I sent or received
+      await ready;
+      const { data, error } = await sb.from('lc_docs').select('path,data').like('path', 'dm/%').order('ts', { ascending: false }).limit(500);
+      if (error) throw error;
+      return (data || []).map(x => ({ ...(x.data || {}), id: lastSeg(x.path), to: x.path.split('/')[1] }));
+    },
+    async dmSend(to, id, d) {
+      await ready;
+      const { error } = await sb.from('lc_docs').insert({ path: 'dm/' + to + '/' + id, data: d, ts: new Date().toISOString() });
+      if (error) throw error;
+    },
     watch(col, fn) { return watchCol(col, debounce(fn, 200)); },
     async account() {
       await ready;

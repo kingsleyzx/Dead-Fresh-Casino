@@ -78,6 +78,37 @@ html{scrollbar-color:#2f5a42 #07110c}
 .ibl p{margin:0;color:#eef3ee;font:500 14px/1.4 Rubik,sans-serif;overflow-wrap:anywhere}.ibl p b{color:var(--ic,#c6f42d)}
 .ibl small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .ibe{padding:26px 18px;text-align:center;color:var(--mut);font:500 14px Rubik,sans-serif}
+#ibB{margin-right:0}
+.dmf{display:flex;gap:8px;padding:12px 12px 8px}
+.dmf input,.dmin input{flex:1;min-width:0;padding:9px 13px;border-radius:12px;border:1px solid rgba(163,205,185,.25);background:#0a140f;color:#eef3ee;font:500 14px Rubik,sans-serif}
+.dmf input:focus,.dmin input:focus{outline:none;border-color:var(--cyan)}
+.dme{margin:0 14px 6px;color:var(--coral);font:500 13px Rubik,sans-serif}.dme[hidden]{display:none}
+.dml li{grid-template-columns:38px 1fr auto;align-items:center;cursor:pointer}.dml li:hover{background:rgba(255,255,255,.05)}
+.dml li.new p{color:#fff;font-weight:700}
+.dml p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dml p b{color:#f3ead2}
+.dml em{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#ff4d8d;color:#fff;font:700 11.5px Rubik,sans-serif;display:grid;place-items:center}
+.dmav{flex:none;position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 16px Rubik,sans-serif;font-style:normal;color:#101b16;background:var(--ac,#c6f42d);border:2px solid #101b16}
+.dmav.on::after{content:'';position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#3dffa2;border:2px solid #0d1913}
+.dmw{position:fixed;z-index:61;right:18px;bottom:18px;width:min(350px,calc(100vw - 24px));height:min(470px,calc(100vh - 110px));display:flex;flex-direction:column;background:linear-gradient(180deg,#14261d,#0d1913);border:1px solid rgba(227,194,122,.35);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4);animation:dmIn .22s ease-out}
+.dmw[hidden]{display:none}
+@keyframes dmIn{from{transform:translateY(16px);opacity:0}}
+.dmw header{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-bottom:1px solid rgba(163,205,185,.12);cursor:pointer}
+.dmw header span{flex:1;min-width:0;display:grid;line-height:1.2}
+.dmw header b{font:700 15.5px Rubik,sans-serif;color:#f3ead2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dmw header small{color:var(--mut);font:500 12px Rubik,sans-serif}
+.dmw header button{flex:none;width:30px;height:30px;border:0;border-radius:9px;background:none;color:var(--mut);font:700 15px Rubik,sans-serif;cursor:pointer}
+.dmw header button:hover{background:rgba(255,255,255,.07);color:#fff}
+.dmlog{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:5px}
+.dmm{max-width:80%;padding:8px 12px;border-radius:16px 16px 16px 5px;font:500 14px/1.38 Rubik,sans-serif;overflow-wrap:anywhere;white-space:pre-wrap;background:#21392d;color:#eef3ee;align-self:flex-start}
+.dmm.me{align-self:flex-end;border-radius:16px 16px 5px 16px;background:linear-gradient(135deg,#c6f42d,#3dffa2);color:#101b16}
+.dmm.p{opacity:.7}.dmm.f{opacity:.55;outline:1px solid var(--coral)}
+.dmx{align-self:flex-end;color:var(--coral);font:600 11.5px Rubik,sans-serif;margin:-2px 2px 2px}
+.dmd{align-self:center;color:var(--mut);font:600 11.5px Rubik,sans-serif;margin:8px 0 2px}
+.dmlog .ibe{margin:auto}
+.dmin{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(163,205,185,.12)}
+.dmin .vsb{padding:8px 14px}
+.dmw.min{height:auto}.dmw.min .dmlog,.dmw.min .dmin{display:none}.dmw.min header{border-bottom:0}
+@media(max-width:600px){.dmw{right:8px;left:8px;bottom:8px;width:auto;height:min(470px,calc(100vh - 90px))}}
 #acmds{position:absolute;inset:44px 0 0;z-index:2;background:#0c1812;display:flex;flex-direction:column;border-radius:0 0 14px 14px}
 #acmds[hidden]{display:none}
 #acmds .ach{display:flex;gap:8px;padding:10px}#acmds input{flex:1;font:600 14px Rubik,sans-serif;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--p2);color:var(--ink)}
@@ -2491,6 +2522,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 <header class="top">
   <button class="who" id="who" type="button" hidden aria-label="Change your username"></button>
   <button class="invb ibb" id="ibB" type="button" hidden aria-label="Inbox" aria-expanded="false" aria-controls="ibP"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13.5" rx="2.2" fill="#c6f42d"/><path d="m3.6 7 8.4 6.3L20.4 7"/></svg><span>Inbox</span><b id="ibN" hidden>0</b></button>
+  <button class="invb ibb dmb" id="dmB" type="button" hidden aria-label="Messages" aria-expanded="false" aria-controls="dmP"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" fill="#29d3ff"/><path d="M8.5 9.2h7M8.5 12h4.5"/></svg><span>Messages</span><b id="dmN" hidden>0</b></button>
   <button type="button" class="lvp" id="lvP" hidden aria-label="Level rewards"><b id="lvN">1</b><span class="lvt">LVL</span><i><u id="lvF"></u></i></button>
   <span class="badge" id="admBadge" hidden>Lucky mode</span>
   <a class="invb pfb" id="pfB" href="#profile" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="10" fill="#c6f42d"/><circle cx="12" cy="10" r="3.4" fill="#ffd84d"/><path d="M6.2 18.6c1.2-2.6 3.3-3.9 5.8-3.9s4.6 1.3 5.8 3.9"/></svg><span>Profile</span></a>
@@ -2851,6 +2883,8 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
   <p class="msg l" id="sderr" aria-live="polite"></p>
   <button class="go" id="sdok">Send chips</button>
 </form></div>
+<section class="ibp dmp" id="dmP" hidden aria-label="Messages"><header><b>Messages</b></header><form class="dmf" id="dmF" autocomplete="off"><input id="dmU" maxlength="17" placeholder="Type a username" spellcheck="false" aria-label="Username to message"><button class="vsb ok" type="submit">Chat</button></form><p class="dme" id="dmE" hidden></p><ul class="ibl dml" id="dmL"></ul></section>
+<section class="dmw" id="dmW" hidden aria-label="Private chat"><header id="dmH"><i class="dmav" id="dmWA" aria-hidden="true"></i><span><b id="dmWN"></b><small id="dmWS"></small></span><button type="button" id="dmWB" title="Block" aria-label="Block this player">🚫</button><button type="button" id="dmWM" title="Minimise" aria-label="Minimise chat">–</button><button type="button" id="dmWX" title="Close" aria-label="Close chat">✕</button></header><div class="dmlog" id="dmLog" aria-live="polite"></div><form class="dmin" id="dmI" autocomplete="off"><input id="dmT" maxlength="500" placeholder="Message" aria-label="Message"><button class="vsb ok" type="submit">Send</button></form></section>
 <section class="ibp" id="ibP" hidden aria-label="Inbox"><header><b>Inbox</b><button type="button" id="ibClr">Clear all</button></header><ul class="ibl" id="ibL"></ul></section>
 <div id="vsInv" role="alertdialog" aria-live="assertive" hidden></div>
 <section id="adm" hidden aria-label="Admin console">
@@ -3685,7 +3719,7 @@ async function initShared(){
   else canPost=false;
   if(canPost===false)chatRO();
   if(ME)loadWallet();
-  loadBans();subAnn();subEv();subBoard();chatGame=null;subChat(view);subGrants();frInit();txInit();
+  loadBans();subAnn();subEv();subBoard();chatGame=null;subChat(view);subGrants();frInit();txInit();dmInit();
 }
 async function loadWallet(){
   wDoc=DB.doc('data/users/'+ME+'/wallet');
@@ -3719,12 +3753,110 @@ function ibUI(){const l=ibList(),u=l.filter(m=>!m.r).length,n=$('ibN');n.hidden=
   $('ibB').setAttribute('aria-label',u?`Inbox, ${u} new`:'Inbox');
   if(!$('ibP').hidden)$('ibL').innerHTML=l.length?l.map(m=>`<li class="${m.r?'':'new'}" style="--ic:${/^#[0-9a-f]{3,8}$/i.test(m.c)?m.c:'#c6f42d'}"><span class="ic" aria-hidden="true">${esc(m.ic)}</span><div><p>${m.h}</p><small>${ibAgo(m.ts)}</small></div></li>`).join(''):'<li class="ibe">Nothing here yet. Chips people send you and gifts from the house show up here.</li>';}
 function ibOpen(v){const p=$('ibP'),o=typeof v==='boolean'?v:p.hidden;p.hidden=!o;$('ibB').setAttribute('aria-expanded',String(o));
-  if(o){const r=$('ibB').getBoundingClientRect();p.style.top=Math.round(r.bottom+10)+'px';p.style.left=Math.round(Math.max(16,Math.min(r.left,innerWidth-p.offsetWidth-16)))+'px';ibUI();
+  if(o){if(typeof dmPanel==='function'&&!$('dmP').hidden)dmPanel(false);const r=$('ibB').getBoundingClientRect();p.style.top=Math.round(r.bottom+10)+'px';p.style.left=Math.round(Math.max(16,Math.min(r.left,innerWidth-p.offsetWidth-16)))+'px';ibUI();
     if(ibList().some(m=>!m.r)){setTimeout(()=>{S.ib.forEach(m=>m.r=1);save();$('ibN').hidden=true;},1200);}}else ibUI();}
 $('ibB').addEventListener('click',e=>{e.stopPropagation();ibOpen();});
 $('ibClr').addEventListener('click',()=>{S.ib=[];save();ibUI();});
 document.addEventListener('click',e=>{if(!$('ibP').hidden&&!e.target.closest('#ibP,#ibB'))ibOpen(false);});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ibP').hidden)ibOpen(false);});
+/* Private messages: each one is stored at dm/<receiver>/<id>, and only the sender and the receiver can read it */
+const DM={all:[],names:{},open:null,known:new Set(),loaded:false,busy:false,last:0,err:''};
+const DM_MAX=500,DM_LEN=500;
+const dmLS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d;}catch(e){return d;}};
+const dmRead=()=>dmLS('dfc-dmr',{}),dmBlocked=()=>new Set(dmLS('dfc-dmb',[]));
+function dmSetRead(u,ts){const r=dmRead();if((r[u]||0)>=ts)return;r[u]=ts;try{localStorage.setItem('dfc-dmr',JSON.stringify(r));}catch(e){}}
+function dmBlock(u,on){const b=dmBlocked();if(on)b.add(u);else b.delete(u);try{localStorage.setItem('dfc-dmb',JSON.stringify([...b].slice(-300)));}catch(e){}dmUI();}
+const dmOk=m=>m&&typeof m.uid==='string'&&typeof m.to==='string'&&typeof m.t==='string'&&m.t.trim()&&Number.isFinite(Number(m.ts))&&(m.uid===ME||m.to===ME);
+const dmWith=m=>m.uid===ME?m.to:m.uid;
+const dmName=u=>DM.names[u]||'Player';
+const dmCol=u=>{let h=0;for(const c of String(u))h=(h*31+c.charCodeAt(0))|0;return ['#c6f42d','#3dffa2','#ffd84d','#f08e4c','#29d3ff','#ff6ec7','#c77dff'][Math.abs(h)%7];};
+const dmOnline=u=>others().some(p=>p.by===u);
+const dmAv=(u,on)=>`<i class="dmav${on?' on':''}" style="--ac:${dmCol(u)}" aria-hidden="true">${esc((dmName(u)[0]||'?').toUpperCase())}</i>`;
+function dmHide(u){return BANNED.has(u)||dmBlocked().has(u);}
+function dmConvs(){const r=dmRead(),m=new Map();
+  for(const x of DM.all){const k=dmWith(x);if(dmHide(k))continue;const c=m.get(k)||{u:k,last:null,n:0};c.last=x;if(x.uid!==ME&&x.ts>(r[k]||0))c.n++;m.set(k,c);}
+  return [...m.values()].sort((a,b)=>b.last.ts-a.last.ts);}
+async function dmNames(ids){const need=[...new Set(ids)].filter(u=>u&&u!==ME&&!DM.names[u]);if(!need.length||!LC.playersByIds)return;
+  try{for(const p of await LC.playersByIds(need))if(okUN(p.un))DM.names[p.uid]=p.un;}catch(e){}}
+async function dmLoad(){
+  if(!window.LC||!LC.dmAll||!ME||DM.busy)return;DM.busy=true;
+  try{
+    const rows=(await LC.dmAll()).filter(dmOk).map(m=>({id:String(m.id),uid:m.uid,to:m.to,t:String(m.t).slice(0,DM_LEN),ts:Number(m.ts)}));
+    const ids=new Set(rows.map(m=>m.id));
+    DM.all=rows.concat(DM.all.filter(m=>(m.p||m.f)&&!ids.has(m.id))).sort((a,b)=>a.ts-b.ts).slice(-DM_MAX);
+    await dmNames(DM.all.map(dmWith));
+    const inc=rows.filter(m=>m.uid!==ME&&!DM.known.has(m.id)&&!dmHide(m.uid));rows.forEach(m=>DM.known.add(m.id));
+    if(DM.loaded&&inc.length){const n=inc[inc.length-1],looking=DM.open===n.uid&&!$('dmW').hidden&&!$('dmW').classList.contains('min')&&!document.hidden;
+      if(looking)tone(880,.06,'triangle',.04);else{ctoast(`${dmName(n.uid)}: ${n.t.slice(0,70)}`,'#29d3ff','💬');tone(740,.07,'triangle',.05);setTimeout(()=>tone(990,.09,'triangle',.05),90);const b=$('dmB');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');}}
+    DM.loaded=true;
+  }catch(e){}
+  DM.busy=false;dmUI();
+}
+const dmAgo=ts=>{const d=Date.now()-ts;return d<6e4?'now':d<36e5?Math.floor(d/6e4)+'m':d<864e5?Math.floor(d/36e5)+'h':Math.floor(d/864e5)+'d';};
+const dmDay=ts=>{const d=new Date(ts),t=new Date();return d.toDateString()===t.toDateString()?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([],{month:'short',day:'numeric'})+' '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});};
+function dmUI(){
+  const b=$('dmB');if(!b)return;b.hidden=$('who').hidden;
+  const cv=dmConvs(),u=cv.reduce((a,c)=>a+(c.u===DM.open&&!$('dmW').hidden&&!$('dmW').classList.contains('min')?0:c.n),0),n=$('dmN');
+  n.hidden=!u;n.textContent=u>99?'99+':String(u);b.setAttribute('aria-label',u?`Messages, ${u} new`:'Messages');
+  if(!$('dmP').hidden){const h=cv.length?cv.map(c=>`<li class="${c.n?'new':''}" data-dmu="${esc(c.u)}" tabindex="0" role="button">${dmAv(c.u,dmOnline(c.u))}<div><p><b>${esc(dmName(c.u))}</b></p><small>${c.last.uid===ME?'You: ':''}${esc(c.last.t.slice(0,60))}</small></div><span>${c.n?`<em>${c.n>9?'9+':c.n}</em>`:`<small>${dmAgo(c.last.ts)}</small>`}</span></li>`).join(''):'<li class="ibe">No chats yet. Type someone\'s username above to start one.</li>';
+    const l=$('dmL');if(l.dataset.h!==h){l.dataset.h=h;l.innerHTML=h;}}
+  dmWin();
+}
+function dmWin(){
+  const w=$('dmW'),u=DM.open;if(!u||w.hidden)return;
+  const on=dmOnline(u),bl=dmBlocked().has(u);
+  $('dmWA').outerHTML=dmAv(u,on).replace('<i class="dmav','<i id="dmWA" class="dmav');$('dmWN').textContent=dmName(u);$('dmWS').textContent=bl?'Blocked':on?'Online':'Offline';
+  $('dmWB').textContent=bl?'↩':'🚫';$('dmWB').title=bl?'Unblock':'Block';$('dmWB').setAttribute('aria-label',bl?'Unblock this player':'Block this player');
+  const ms=DM.all.filter(m=>dmWith(m)===u);let h='',prev=0;
+  for(const m of ms){if(m.ts-prev>15*6e4)h+=`<p class="dmd">${esc(dmDay(m.ts))}</p>`;prev=m.ts;
+    h+=`<div class="dmm${m.uid===ME?' me':''}${m.p?' p':''}${m.f?' f':''}">${esc(m.t)}</div>`+(m.f?'<small class="dmx">Not sent</small>':'');}
+  if(bl)h+=`<p class="ibe">You blocked ${esc(dmName(u))}. Their messages are hidden. Tap ↩ to unblock.</p>`;
+  else if(!ms.length)h=`<p class="ibe">This is the start of your chat with <b>${esc(dmName(u))}</b>. Only the two of you can see it.</p>`;
+  if(DM.err)h+=`<small class="dmx">${esc(DM.err)}</small>`;
+  const log=$('dmLog'),stick=log.scrollHeight-log.scrollTop-log.clientHeight<80;
+  if(log.dataset.h!==h){log.dataset.h=h;log.innerHTML=h;if(stick||log.dataset.u!==u){log.scrollTop=log.scrollHeight;log.dataset.u=u;}}
+  $('dmT').disabled=bl;$('dmI').querySelector('button').disabled=bl;
+  if(!w.classList.contains('min')&&!document.hidden){const last=ms.filter(m=>m.uid!==ME).pop();if(last)dmSetRead(u,last.ts);}
+}
+function dmOpen(u,un){if(!u||u===ME)return;if(okUN(un))DM.names[u]=un;DM.open=u;DM.err='';const w=$('dmW');w.hidden=false;w.classList.remove('min');$('dmLog').dataset.h='';dmPanel(false);dmUI();dmLoad();setTimeout(()=>{if(!$('dmT').disabled)$('dmT').focus();},60);}
+function dmPanel(v){const p=$('dmP'),o=typeof v==='boolean'?v:p.hidden;p.hidden=!o;$('dmB').setAttribute('aria-expanded',String(o));
+  if(o){ibOpen(false);const r=$('dmB').getBoundingClientRect();p.style.top=Math.round(r.bottom+10)+'px';p.style.left=Math.round(Math.max(16,Math.min(r.left,innerWidth-p.offsetWidth-16)))+'px';$('dmE').hidden=true;$('dmL').dataset.h='';dmUI();dmLoad();setTimeout(()=>$('dmU').focus(),40);}}
+async function dmStart(){
+  const e=$('dmE'),v=$('dmU').value.trim().replace(/^@/,'');const err=t=>{e.textContent=t;e.hidden=false;};
+  if(!v)return err('Type the username of the player you want to message.');
+  if(!okUN(v))return err('Usernames are 3 to 16 letters, numbers or _.');
+  if(UN&&v.toLowerCase()===UN.toLowerCase())return err("That's you! Type someone else's username.");
+  if(!window.LC||!LC.findPlayer)return err('Messages need an online account.');
+  let p=null;try{p=await LC.findPlayer(v);}catch(x){return err('Could not look that up. Check your connection.');}
+  if(!p||!p.uid)return err(`Nobody is called ${v}.`);if(p.uid===ME)return err("That's you!");
+  if(BANNED.has(p.uid))return err(`${p.un||v} can't receive messages right now.`);
+  $('dmU').value='';e.hidden=true;dmOpen(p.uid,p.un);
+}
+async function dmSend(){
+  const u=DM.open,inp=$('dmT'),t=inp.value.replace(/\s+$/,'').replace(/^\s+/,'').slice(0,DM_LEN);if(!u||!t||dmBlocked().has(u))return;
+  if(!window.LC||!LC.dmSend||!ME){DM.err='Messages need an online account.';dmUI();return;}
+  if(BANNED.has(ME)){DM.err="You can't send messages right now.";dmUI();return;}
+  const now=Date.now();if(now-DM.last<600)return;DM.last=now;
+  const id=now.toString(36)+Math.random().toString(36).slice(2,8),m={id,uid:ME,to:u,t,ts:now,p:1};
+  DM.all.push(m);DM.known.add(id);inp.value='';DM.err='';dmUI();tone(620,.05,'triangle',.04);
+  try{await LC.dmSend(u,id,{uid:ME,to:u,t,ts:now});m.p=0;}
+  catch(e){m.p=0;m.f=1;const s=String(e&&(e.message||e.code)||'');DM.err=/row-level|42501|policy|permission/i.test(s)?"Private messages aren't switched on yet. The site owner needs to run the messages update in Supabase.":'Message not sent. Check your connection and try again.';}
+  dmUI();
+}
+function dmInit(){if(!window.LC||!LC.dmAll||!ME)return;dmLoad();if(LC.watch)LC.watch('dm/'+ME,dmLoad);setInterval(()=>{if(!document.hidden||!DM.loaded)dmLoad();},20000);setInterval(()=>{if(DM.open&&!$('dmW').hidden&&!document.hidden)dmLoad();},6000);setInterval(dmUI,15000);}
+$('dmB').addEventListener('click',e=>{e.stopPropagation();dmPanel();});
+$('dmF').addEventListener('submit',e=>{e.preventDefault();dmStart();});
+$('dmI').addEventListener('submit',e=>{e.preventDefault();dmSend();});
+$('dmL').addEventListener('click',e=>{const li=e.target.closest('[data-dmu]');if(li)dmOpen(li.dataset.dmu);});
+$('dmL').addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('[data-dmu]');if(li)dmOpen(li.dataset.dmu);}});
+$('dmH').addEventListener('click',e=>{const b=e.target.closest('button');const w=$('dmW');
+  if(!b){w.classList.toggle('min');$('dmLog').dataset.h='';dmUI();return;}
+  if(b.id==='dmWX'){w.hidden=true;DM.open=null;dmUI();}
+  else if(b.id==='dmWM'){w.classList.toggle('min');$('dmLog').dataset.h='';dmUI();}
+  else if(b.id==='dmWB'&&DM.open){const bl=dmBlocked().has(DM.open);dmBlock(DM.open,!bl);ctoast(bl?`Unblocked ${dmName(DM.open)}`:`Blocked ${dmName(DM.open)}. You won't see their messages.`,'#f08e4c','🚫');}});
+document.addEventListener('click',e=>{if(!$('dmP').hidden&&!e.target.closest('#dmP,#dmB'))dmPanel(false);});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dmP').hidden)dmPanel(false);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){dmLoad();dmUI();}});
 const TX_MAX=.25,TX_KEEP=14*864e5;
 function txOut(){const now=Date.now();S.tx=(Array.isArray(S.tx)?S.tx:[]).filter(t=>t&&typeof t.id==='string'&&typeof t.to==='string'&&t.n>0&&now-t.ts<TX_KEEP).slice(0,20);return S.tx;}
 function txCap(){return Math.floor(Math.max(0,S.bal)*TX_MAX);}
@@ -3989,7 +4121,7 @@ $('gtf').addEventListener('submit',e=>{e.preventDefault();redeem($('gti').value)
 $('gate').addEventListener('click',e=>{if(e.target.closest('[data-gtx]')){$('gate').hidden=true;gateWant=null;}});
 $('lvP').addEventListener('click',lvRoad);$('lvR').addEventListener('click',e=>{if(e.target.id==='lvR'||e.target.closest('[data-lvx]'))$('lvR').hidden=true;});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lvR').hidden)$('lvR').hidden=true;});
-function whoUI(){const w=$('who');if(UN){w.innerHTML='<i>@</i>'+esc(UN)+' <span aria-hidden="true">✎</span>';w.hidden=false;}else w.hidden=true;$('lvP').hidden=w.hidden;lvUI();if(typeof ibUI==='function')ibUI();}
+function whoUI(){const w=$('who');if(UN){w.innerHTML='<i>@</i>'+esc(UN)+' <span aria-hidden="true">✎</span>';w.hidden=false;}else w.hidden=true;$('lvP').hidden=w.hidden;lvUI();if(typeof ibUI==='function')ibUI();if(typeof dmUI==='function')dmUI();}
 function setUN(v,quiet){UN=v;try{localStorage.setItem('lucky-chips-name',v);}catch(e){}whoUI();dirty=true;if(typeof lobbyPresence==='function')lobbyPresence();
   if(!quiet)renderBoardAgain();}
 function renderBoardAgain(){if(boardRows.length)renderBoard(boardRows);}
@@ -4845,7 +4977,7 @@ async function adminLogin(){if(!window.LC)return;const pw=prompt('Admin password
 let last=performance.now();
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;pUpdate(dt);xUpdate(dt);qUpdate(dt);wUpdate(dt);hUpdate(dt);mpTick();tweenBal(dt);fxTick(dt);if(view==='plinko')pDraw();if(view==='crash')xDraw();if(view==='pool')qDraw();if(view==='wheel')wDraw();if(view==='hockey')hDraw();requestAnimationFrame(frame);}
 
-window.DFC={sendOpen,GN,hr,hrk,popCard,get ADMIN(){return ADMIN;},lvOf,lvTier,LVC,LV_MAX,Q,qRack,qDraw,qPk,get R(){return R;},myPeer,others,pname,lobbyPresence,openCasino,A,fx,voidTax,ctoast,get S(){return S;},save,balUI,readBet,take,pay,say,addRecent,winSound,loseSound,tone,wake,burst,fmt,esc,mpResult,MP,get view(){return view;},get UN(){return UN;}};
+window.DFC={sendOpen,dmOpen,GN,hr,hrk,popCard,get ADMIN(){return ADMIN;},lvOf,lvTier,LVC,LV_MAX,Q,qRack,qDraw,qPk,get R(){return R;},myPeer,others,pname,lobbyPresence,openCasino,A,fx,voidTax,ctoast,get S(){return S;},save,balUI,readBet,take,pay,say,addRecent,winSound,loseSound,tone,wake,burst,fmt,esc,mpResult,MP,get view(){return view;},get UN(){return UN;}};
 function start(){
   wBuild();dUI();mSkin();show(location.hash.slice(1)||'home');balUI();initShared();initRoom();unInit();shownBal=S.bal;$('bal').textContent=fmt(S.bal);
   window.claude?.hot?.snapshot?.(()=>({view}));
