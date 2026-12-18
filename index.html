@@ -3719,7 +3719,7 @@ async function initShared(){
   else canPost=false;
   if(canPost===false)chatRO();
   if(ME)loadWallet();
-  loadBans();subAnn();subEv();subBoard();chatGame=null;subChat(view);subGrants();frInit();txInit();dmInit();
+  loadBans();subAnn();subRefresh();subEv();subBoard();chatGame=null;subChat(view);subGrants();frInit();txInit();dmInit();
 }
 async function loadWallet(){
   wDoc=DB.doc('data/users/'+ME+'/wallet');
@@ -4728,6 +4728,15 @@ function annUI(){const box=$('annc'),has=ANN.length>0;box.hidden=!(has||ADMIN);$
 function subAnn(){if(!DB)return;try{DB.doc(ANN_PATH).onSnapshot(snap=>{ANN=annRead(snap.exists?snap.data():null);annUI();},()=>{});}catch(e){}}
 setInterval(()=>{if(ANN.length)annUI();},60000);
 async function annSave(list){await DB.doc(ANN_PATH).set({list,t:list[0]?list[0].t:'',ts:Date.now()});}
+/* admin "refresh": every open page reloads to pick up the newest version of the site */
+const RF_PATH='grants/00000000-0000-0000-0000-0000000f5e5f';let rfBase=null,rfOn=false;
+function subRefresh(){if(!DB)return;try{DB.doc(RF_PATH).onSnapshot(snap=>{const d=snap.exists?snap.data():null,v=Number(d&&d.rf)||0;if(rfBase===null){rfBase=v;return;}if(v>rfBase){rfBase=v;rfGo();}},()=>{});}catch(e){}}
+function rfGo(){if(rfOn)return;rfOn=true;ctoast('Dead Fresh Carlton just updated. Refreshing…','#29d3ff','🔄');const t0=Date.now();
+  const busy=()=>open>0||(window.PARTY&&PARTY.busy)||(typeof MP!=='undefined'&&MP&&MP.on);
+  const go=()=>{if(busy()&&Date.now()-t0<45000)return setTimeout(go,1000);let done=false;const re=()=>{if(!done){done=true;location.reload();}};Promise.resolve().then(()=>flush()).catch(()=>{}).then(()=>setTimeout(re,300));setTimeout(re,2500);};
+  setTimeout(go,2500);}
+async function postRefresh(){if(!ADMIN)return;if(!DB)return log('Not connected to the server.','er');
+  try{await DB.doc(RF_PATH).set({rf:Date.now()});log('Refreshing every open page, yours too. Players in the middle of a bet get up to 45 seconds to finish it.','ok');}catch(e){log('Could not send the refresh: '+(e&&e.message||e),'er');}}
 async function postAnn(t){
   if(!ADMIN)return false;if(!DB){log('Not connected to the server.','er');return false;}
   t=String(t||'').trim().slice(0,240);
@@ -4906,7 +4915,7 @@ const CMDS=[
   ['Players',[['players','List players you can send chips to'],['existingusers','Everyone who has registered, with kick and ban buttons'],['kick <name>','Close the casino on their screen'],
     ['ban <name>','Lock a player out of the site'],['unban <name>','Let a banned player back in'],['leaderboardremove <name>','Hide a player from the leaderboard for good'],['leaderboardadd <name>','Put them back on it']]],
   ['Invites',[['code','Make one invite code for a new player'],['codes <n>','Make several (up to 50)'],['codes list','Your codes and who used them'],['codes revoke <code>','Stop a code from working']]],
-  ['Announcements',[['announce <text>','Post an announcement every player sees above the casino cards'],['announce clear','Remove all announcements']]],
+  ['Announcements',[['announce <text>','Post an announcement every player sees above the casino cards'],['announce clear','Remove all announcements'],['refresh','Reload the site for everyone who has it open, so they get the newest version']]],
   ['Odds and cheats',[['crash <x>','Rig the next Crash round to stop at x'],['lucky [on|off]','Plinko balls hit the edges, mines never go off, Crash flies to 1000×'],['reveal','Show or hide where the mines are']]],
   ['Console',[['party','Confetti and raining chips'],['reset','Back to 1,000 chips, stats cleared'],['clear','Clear this log'],['help','Print every command in the log'],['close','Hide the console (or press `)']]]];
 const HELP='Commands:\n'+CMDS.map(([g,l])=>g.toUpperCase()+'\n'+l.map(([c,d])=>'  '+c+'\n      '+d).join('\n')).join('\n');
@@ -4923,6 +4932,7 @@ function run(raw){
   if(c==='titles'){log('Titles you can give:\n'+SHOP.TT.map(t=>'  '+t.n+(t.ex?'  (exclusive)':'')).join('\n'),'ok');return;}
   if(c==='title'||c==='givetitle'){const q=parts.slice(2).join(' '),t=SHOP.ttFind(q);if(!arg||!q)return log('Usage: title <name> <title>, like title kingsley quintillionaire. Type titles to see them all.','er');
     if(!t)return log(`No title called "${q}". Type titles to see them all.`,'er');grantTitle(arg,t);return;}
+  if(c==='refresh'||c==='reload'||c==='refreshall'){postRefresh();return;}
   if(c==='announce'||c==='ann'){const t=line.slice(cmd.length).trim();if(!t)return log('Usage: announce <message>, or announce clear','er');postAnn(/^(clear|off|none)$/i.test(t)?'':t);return;}
   if(c==='ban'||c==='unban'||c==='kick'){moderate(arg,c);return;}
   if(c==='code'||c==='codes'){codesCmd(parts.slice(1),c);return;}
