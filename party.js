@@ -700,31 +700,38 @@
   }
 
   /* ---- Hot Streak view ---- */
+  const HSI = {
+    pts: '<svg viewBox="0 0 40 40"><path d="M20 3.5c1.6 6.2 9.6 9.4 9.6 19.2 0 7.4-4.4 13.3-9.6 13.3s-9.6-5.9-9.6-13.3c0-4.6 2.2-7.6 4.4-10.2.2 3.4 1.4 5.6 3 6.6C17 13.6 17.8 8.2 20 3.5z" fill="#ff7a2b" stroke="#101b16" stroke-width="2" stroke-linejoin="round"/><path d="M20.4 16.4c.9 3.6 5.3 5.6 5.3 11 0 4.2-2.5 7.2-5.7 7.2s-5.7-3-5.7-7.2c0-2.4 1.1-4.2 2.3-5.5.3 1.6 1 2.6 1.9 3.1-.4-3.1.6-6.2 1.9-8.6z" fill="#ffd84d"/><path d="M20.2 25.2c.6 1.8 2.6 2.8 2.6 5.4 0 2-1.2 3.4-2.8 3.4s-2.8-1.4-2.8-3.4c0-2.4 1.9-3.5 3-5.4z" fill="#fff8d6"/></svg>',
+    dbl: '<svg viewBox="0 0 40 40"><path d="M24.5 3 9.5 22.5h9L14.5 37l16-20.6h-9.2z" fill="#fff6c2" stroke="#101b16" stroke-width="2.2" stroke-linejoin="round"/><path d="M22.4 7.6 13.4 20h7.4l-2.6 9.6" fill="none" stroke="#ffb21f" stroke-width="2" stroke-linejoin="round"/></svg>',
+    jack: '<svg viewBox="0 0 40 40"><path d="M5 14.5l7.2 6 7.8-12.5 7.8 12.5 7.2-6-3 16.5H8z" fill="#ffd84d" stroke="#101b16" stroke-width="2" stroke-linejoin="round"/><path d="M8.6 26.6h22.8L31 31H9z" fill="#e8a21c"/><path d="M8 31h24v4H8z" fill="#ffd84d" stroke="#101b16" stroke-width="2" stroke-linejoin="round"/><path d="M20 15.5l3 4.2-3 4.2-3-4.2z" fill="#3dffa2" stroke="#101b16" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12.6" cy="24.4" r="1.7" fill="#ff5ca8" stroke="#101b16" stroke-width="1.1"/><circle cx="27.4" cy="24.4" r="1.7" fill="#29d3ff" stroke="#101b16" stroke-width="1.1"/><circle cx="5" cy="14.5" r="2" fill="#fff" stroke="#101b16" stroke-width="1.3"/><circle cx="20" cy="7.6" r="2.2" fill="#fff" stroke="#101b16" stroke-width="1.3"/><circle cx="35" cy="14.5" r="2" fill="#fff" stroke="#101b16" stroke-width="1.3"/></svg>',
+    ice: '<svg viewBox="0 0 40 40"><g stroke="#0b3d57" stroke-width="6.6" stroke-linecap="round"><path d="M20 3v34M5.3 11.5l29.4 17M5.3 28.5l29.4-17"/></g><g stroke="#effdff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20 3v34M5.3 11.5l29.4 17M5.3 28.5l29.4-17"/><path d="M15.6 5.6 20 9.6l4.4-4M15.6 34.4l4.4-4 4.4 4M5.9 17.3l5.6-1.8-1.3-5.7M34.1 22.7l-5.6 1.8 1.3 5.7M10.2 30.2l1.3-5.7-5.6-1.8M29.8 9.8l-1.3 5.7 5.6 1.8"/></g><path d="M20 14.6l4.7 2.7v5.4L20 25.4l-4.7-2.7v-5.4z" fill="#8fe6ff" stroke="#0b3d57" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  };
+  const HSF = '<svg viewBox="0 0 24 24" class="hs-flk"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9.4 3.6 12 6l2.6-2.4M9.4 20.4 12 18l2.6 2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const cardHTML = (c, i, last) => {
     const cls = c.k === 'i' ? 'ice' : c.k === 'x' ? 'dbl' : c.k === 'j' ? 'jack' : 'pts';
-    const big = c.k === 'i' ? '❄' : c.k === 'x' ? '×2' : '+' + c.v, lab = c.k === 'i' ? 'Ice' : c.k === 'x' ? 'Double' : c.k === 'j' ? 'Jackpot' : 'Points';
-    return `<div class="hs-card ${cls}${last ? ' new' : ''}" style="--i:${i}"><span>${lab}</span><b>${big}</b><span class="hs-c2">${lab}</span></div>`;
+    const big = c.k === 'i' ? 'Freeze' : c.k === 'x' ? '×2' : '+' + c.v, lab = c.k === 'i' ? 'Ice' : c.k === 'x' ? 'Double' : c.k === 'j' ? 'Jackpot' : 'Points';
+    return `<div class="hs-card ${cls}${last ? ' new' : ''}" style="--i:${i}"><span>${lab}</span><div class="hs-mid"><i class="hs-em">${HSI[cls]}</i><b>${big}</b></div><span class="hs-c2">${lab}</span></div>`;
   };
   const VIEWS = {
     streak: {
       html: () => `<div class="hs-head"><span class="hs-rd" id="hsRd"></span><span class="hs-risk" id="hsRisk"></span><span class="hs-clk" id="hsClk"></span></div>
         <div class="hs-felt"><div class="hs-row" id="hsCards"></div><div class="hs-deck" id="hsDeck"></div><div class="hs-banner" id="hsBan"></div></div>
         <div class="hs-me" id="hsMe"></div>
-        <div class="hs-act" id="hsAct"><button class="hs-btn ride" data-hs="0"><b>Ride it</b><small>Keep flipping</small></button><button class="hs-btn bank" data-hs="1"><b>Bank</b><small id="hsBankS">Lock in your points</small></button></div>
+        <div class="hs-act" id="hsAct"><button class="hs-btn ride" data-hs="0"><i class="hs-bi">${HSI.pts}</i><b>Ride it</b><small>Keep flipping</small></button><button class="hs-btn bank" data-hs="1"><i class="hs-bi"><svg viewBox="0 0 40 40"><path d="M12.5 17v-4.5a7.5 7.5 0 0 1 15 0V17" fill="none" stroke="#101b16" stroke-width="6" stroke-linecap="round"/><path d="M12.5 17v-4.5a7.5 7.5 0 0 1 15 0V17" fill="none" stroke="#e9f2ee" stroke-width="2.6" stroke-linecap="round"/><rect x="7" y="16" width="26" height="20" rx="4" fill="#ffd84d" stroke="#101b16" stroke-width="2"/><path d="M8.5 20h23" stroke="#fff3b0" stroke-width="2"/><circle cx="20" cy="25" r="3" fill="#101b16"/><path d="M20 26.5v4.5" stroke="#101b16" stroke-width="2.6" stroke-linecap="round"/></svg></i><b>Bank</b><small id="hsBankS">Lock in your points</small></button></div>
         <div class="pt-board" id="hsSeats"></div>`,
       upd(s) {
         const g = s.g; if (!g) return;
         const set = (id, h) => { const el = $(id); if (el && el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } };
-        set('hsRd', g.ph === 'end' ? 'Final results' : `Round <b>${Math.max(1, g.r)}</b> of ${g.R}`);
+        set('hsRd', g.ph === 'end' ? 'Final results' : `Round <b>${Math.max(1, g.r)}</b> of ${g.R}<span class="hs-pips">${Array.from({ length: g.R }, (_, k) => `<i class="${k < g.r - 1 ? 'dn' : k === g.r - 1 ? 'on' : ''}"></i>`).join('')}</span>`);
         const risk = g.n ? Math.round(g.ice / g.n * 100) : 0;
-        set('hsRisk', g.ph === 'end' || g.ph === 'start' ? '' : `<i style="--r:${risk}%"></i>Freeze risk <b>${risk}%</b>`);
+        set('hsRisk', g.ph === 'end' || g.ph === 'start' ? '' : `${HSF}<i style="--r:${risk}%"></i>Freeze risk <b>${risk}%</b>`);
         set('hsCards', (g.fl || []).length ? g.fl.map((c, i) => cardHTML(c, i, i === g.fl.length - 1 && (g.ph === 'call' || g.ph === 'rend'))).join('') : `<p class="hs-empty">${g.ph === 'start' ? 'Shuffling the deck…' : 'Flipping the first card…'}</p>`);
-        set('hsDeck', g.ph === 'end' ? '' : `<div class="hs-back"><b>${num(g.n, 0)}</b><small>cards</small></div><small>${num(g.ice, 0)} ice left</small>`);
+        set('hsDeck', g.ph === 'end' ? '' : `<div class="hs-back"><span class="hs-med"><b>${num(g.n, 0)}</b><small>cards</small></span></div><small class="hs-left">${HSF}${num(g.ice, 0)} ice left</small>`);
         const me = g.pl && g.pl[P.me], key = `${s.gid}:${g.r}:${g.k}`, mine = P.it.sk && P.it.sk.k === key ? P.it.sk.b : null;
         let ban = '';
-        if (g.ph === 'rend') ban = g.why === 'ice' ? `<b class="cold">Ice card!</b><span>Everyone still riding loses this round's points.</span>` : g.why === 'deck' ? `<b>Deck cleared!</b><span>Everyone still in banks their streak.</span>` : `<b>Everyone banked</b><span>${g.r < g.R ? 'Next round is coming up.' : 'That was the last round.'}</span>`;
+        if (g.ph === 'rend') ban = g.why === 'ice' ? `<i class="hs-bigice">${HSI.ice}</i><b class="cold">Ice card!</b><span>Everyone still riding loses this round's points.</span>` : g.why === 'deck' ? `<b>Deck cleared!</b><span>Everyone still in banks their streak.</span>` : `<b>Everyone banked</b><span>${g.r < g.R ? 'Next round is coming up.' : 'That was the last round.'}</span>`;
         if (g.ph === 'end') { const w = winNames(s), mine2 = (g.win || []).includes(P.me); ban = `<b class="${mine2 ? 'win' : ''}">${mine2 ? (g.win.length > 1 ? 'You tied for the win!' : 'You win the pot!') : esc(w) + (g.win.length > 1 ? ' tie' : ' wins')}</b><span>${fmt(s.bet * s.mem.length)} chip pot${g.win.length > 1 ? ', split' : ''}</span>${P.host ? `<div class="hs-again"><button class="go" data-pa="again">Play again</button></div>` : '<div class="hs-again"><small>Waiting for the host…</small></div>'}`; }
-        set('hsBan', ban); const bn = $('hsBan'); if (bn) bn.classList.toggle('on', !!ban);
+        set('hsBan', ban); const bn = $('hsBan'); if (bn) { bn.classList.toggle('on', !!ban); bn.classList.toggle('ice', g.ph === 'rend' && g.why === 'ice'); bn.classList.toggle('gold', g.ph === 'end' && (g.win || []).includes(P.me)); }
         set('hsMe', me ? (me.st === 'in' ? `Your streak <b>${me.rp}</b> pts <em>riding</em>` : me.st === 'bank' ? `You banked <b>+${me.bk}</b> this round` : me.st === 'ice' ? `Frozen. Lost <b>${me.lost}</b> pts` : '') + `<span>Total <b>${me.t}</b></span>` : '');
         const act = $('hsAct'), can = g.ph === 'call' && me && me.st === 'in';
         if (act) act.hidden = g.ph === 'end';
