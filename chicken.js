@@ -6,7 +6,7 @@
   const ctx = cv.getContext('2d');
 
   // difficulty: lanes to cross and the chance of surviving each one. Lane 1 is a free warm-up (always safe, pays 1×);
-  // after that the payout for k lanes = 0.85 / (product of the survival chances) (85% return).
+  // after that the payout for k lanes = 0.99 / (product of the survival chances) (99% return, 85% for players holding 1B+ chips).
   const LV = {
     easy: { n: 21, s: .9385, ss: [.97, .97, .97, .97, .97], t: 'Easy' },
     mid: { n: 19, s: .841, ss: [.93, .93, .93, .93], t: 'Medium' },
@@ -16,7 +16,7 @@
   };
   const sAt = (lv, i) => !i ? 1 : (LV[lv].ss && LV[lv].ss[i - 1]) || LV[lv].s;
   const rAt = (lv, i) => !i ? 1 : (LV[lv].rs && LV[lv].rs[i - 1]) || sAt(lv, i); // the actual chance of surviving lane i
-  const mult = (lv, k) => { if (k <= 1) return 1; let p = 1; for (let i = 0; i < k; i++) p *= sAt(lv, i); return Math.floor(.85 / p * 100) / 100; };
+  const mult = (lv, k) => { if (k <= 1) return 1; let p = 1; for (let i = 0; i < k; i++) p *= sAt(lv, i); return Math.floor((D() && D().hrk ? D().hrk() : .99) / p * 100) / 100; };
   const fx = m => (m >= 100 ? Math.round(m).toLocaleString() : m >= 10 ? m.toFixed(1) : m.toFixed(2)) + '×';
 
   const H = 420, START = 190, LW = 124, FIN = 300, GY = 252, BAR = GY - 136;

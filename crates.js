@@ -21,7 +21,7 @@
     { n: 'Infernal', c: '#ff4d1a', w: 0 } // Krampus Reaver: Christmas Crate only
   ];
   const MYTHIC = 5, SECRET = 6, JOLLY = 7, INFERNAL = 8;
-  const XW = [0, 0, 0, 68, 25, 6.5, 0, 0, .5]; // Christmas Crate odds (Epic, Legendary, Mythic, Infernal)
+  const XW = [0, 0, 0, 72.3, 26.5, 1, 0, 0, .2]; // Christmas Crate odds (Epic, Legendary, Mythic, Infernal)
   const XPCT = .5, XMIN = 1000; // event shop: everything costs half your Frenzy tokens, at least 1,000
   const CRATE_PCT = .01, CHARM_PCT = .05, WPN_PCT = .03, CRATE_MIN = 10000, WPN_MIN = 25000, DUPE_BACK = .5;
   const PCT = { skin: CRATE_PCT, charm: CHARM_PCT, weapon: WPN_PCT }, MIN = { skin: CRATE_MIN, charm: CRATE_MIN, weapon: WPN_MIN };
@@ -51,7 +51,10 @@
   const ttBadge = (id, big) => { const t = TTID[id]; return t ? `<span class="ttl tt-${id}${big ? ' big' : ''}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TTI[id]}</svg></i><b>${t.n}</b></span>` : ''; };
 
   /* charm strength by rarity: up = extra on winnings, cut = share of a loss handed back */
-  const CHARM = [{ up: .02, cut: .01 }, { up: .03, cut: .01 }, { up: .04, cut: .02 }, { up: .06, cut: .02 }, { up: .08, cut: .03 }, { up: .10, cut: .03 }, { up: .12, cut: .04 }];
+  const CHARM_N = [{ up: .10, cut: .05 }, { up: .25, cut: .08 }, { up: .45, cut: .12 }, { up: .70, cut: .16 }, { up: 1.00, cut: .20 }, { up: 1.50, cut: .25 }, { up: 2.50, cut: .35 }];
+  // high rollers (1B+ chips) get much smaller charms
+  const CHARM_HR = [{ up: .02, cut: .01 }, { up: .03, cut: .01 }, { up: .04, cut: .02 }, { up: .06, cut: .02 }, { up: .08, cut: .03 }, { up: .10, cut: .03 }, { up: .12, cut: .04 }];
+  const CHARM = new Proxy(CHARM_N, { get: (t, k) => ((window.DFC && DFC.hr && DFC.hr()) ? CHARM_HR : CHARM_N)[k] });
   const CHARM_PLAYS = 10;
   const POTS = [
     { lv: 1, n: 'Luck Potion', boost: .5, pct: .2, c: '#3dffa2' },
