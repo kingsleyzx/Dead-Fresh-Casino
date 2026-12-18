@@ -293,13 +293,37 @@
   const WART = {}; Object.keys(WJ).forEach(k => { if (k !== 'DEFS') WART[k] = () => WJ[k]; });
   function wpSvg(id, cls) { wDefs(); const w = WPID[id]; if (!w) return ''; const body = WART[w.t](), k = { hammer: .9, gun: .96, xbow: .98, knuckles: .96, chakram: .96, halberd: .95, mace: 1, flail: .96, bow: .95, scythe: .95, katana: 1, axe: 1, staff: 1 }[w.t] || 1.04; return `<svg class="wsvg ${cls || ''}" viewBox="0 0 200 200" aria-hidden="true"><g transform="translate(100 100) scale(${k}) translate(-100 -100)">${['gun', 'knuckles', 'chakram', 'katana', 'axe', 'staff'].includes(w.t) ? body : `<g transform="rotate(45 100 100)">${body}</g>`}</g></svg>`; }
   /* ================= previews ================= */
+  /* mines tiles: sharp brilliant-cut gem (side view) and a spiked sea mine, both from the skin palette */
   function gemSvg(p) {
-    const g = p.g;
-    return `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 15 14 6h12l7 9-13 20z" fill="${g[0]}"/><path d="M7 15h26L20 35z" fill="${g[1]}"/><path d="M14 6l-2 9h16l-2-9z" fill="${g[2]}"/><path d="M12 15l8 20 8-20z" fill="${g[0]}"/><g fill="none" stroke="#101b16" stroke-width="2.2" stroke-linejoin="round"><path d="M7 15 14 6h12l7 9-13 20z"/><path d="M7 15h26M14 6l-2 9 8 20 8-20-2-9"/></g><path d="M15.5 8.5l-1.2 4" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>`;
+    const [c, d, l] = p.g, u = sid(), P = a => a.map(q => q.join(',')).join(' ');
+    const F = [
+      [[4, 16], [13, 9], [10, 16], lt(l, .3)], [[13, 9], [20, 16], [10, 16], lt(c, .35)], [[13, 9], [27, 9], [20, 16], lt(l, .55)],
+      [[27, 9], [30, 16], [20, 16], c], [[27, 9], [36, 16], [30, 16], d],
+      [[4, 16], [10, 16], [20, 36], c], [[10, 16], [20, 16], [20, 36], lt(c, .45)], [[20, 16], [30, 16], [20, 36], dk(c, .1)], [[30, 16], [36, 16], [20, 36], dk(d, .3)]];
+    let s = `<defs><radialGradient id="${u}g"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle cx="20" cy="21" r="19" fill="url(#${u}g)"/>`;
+    s += F.map(f => `<polygon points="${P(f.slice(0, 3))}" fill="${f[3]}"/>`).join('');
+    s += `<path d="M13 9 15.5 16M27 9 24.5 16M10 16 18.6 33.6M30 16 21.4 33.6" stroke="#fff" stroke-width=".4" opacity=".35"/>`;
+    s += `<polygon points="4,16 13,9 27,9 36,16 20,36" fill="none" stroke="#06090b" stroke-width="1.3" stroke-linejoin="round"/><path d="M4 16H36M13 9 10 16 20 36 30 16 27 9M20 16V36" fill="none" stroke="#06090b" stroke-width=".55" opacity=".7"/>`;
+    s += `<path d="M14.5 10.2 12 15" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".9"/>` + sgl(30, 9, 4.2, '#fff') + sgl(9, 24, 2.2, '#fff', .7);
+    return `<svg viewBox="3.5 5 33 33" aria-hidden="true">${s}</svg>`;
   }
   function mineSvg(p) {
-    const m = p.m;
-    return `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3v7M20 30v7M3 20h7M30 20h7M8 8l5 5M27 27l5 5M8 32l5-5M27 13l5-5" stroke="#101b16" stroke-width="5.5" stroke-linecap="round"/><path d="M20 3v7M20 30v7M3 20h7M30 20h7M8 8l5 5M27 27l5 5M8 32l5-5M27 13l5-5" stroke="${m[0]}" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="11" fill="${m[0]}" stroke="#101b16" stroke-width="2.4"/><circle cx="16" cy="16" r="3.4" fill="${m[1]}"/></svg>`;
+    const [m, ml] = p.m, u = sid();
+    let s = `<defs><radialGradient id="${u}b" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#8a949c"/><stop offset=".35" stop-color="#3a4148"/><stop offset=".8" stop-color="#15191d"/><stop offset="1" stop-color="#06080a"/></radialGradient>`;
+    s += `<linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a3036"/><stop offset=".45" stop-color="#c9d1d7"/><stop offset="1" stop-color="#3a4148"/></linearGradient>`;
+    s += `<radialGradient id="${u}c"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${ml}"/><stop offset=".7" stop-color="${m}"/><stop offset="1" stop-color="${dk(m, .5)}"/></radialGradient>`;
+    s += `<radialGradient id="${u}g"><stop offset="0" stop-color="${m}" stop-opacity=".6"/><stop offset="1" stop-color="${m}" stop-opacity="0"/></radialGradient></defs>`;
+    s += `<circle cx="20" cy="20" r="19" fill="url(#${u}g)"/>`;
+    for (let i = 0; i < 8; i++) {
+      const a = i * 45;
+      s += `<g transform="rotate(${a} 20 20)"><path d="M17.6 9.5 18.6 3.2H21.4L22.4 9.5Z" fill="url(#${u}s)" stroke="#06090b" stroke-width=".8" stroke-linejoin="round"/><rect x="18.2" y="1.6" width="3.6" height="2.4" rx=".8" fill="${m}" stroke="#06090b" stroke-width=".7"/></g>`;
+    }
+    s += `<circle cx="20" cy="20" r="11.5" fill="url(#${u}b)" stroke="#06090b" stroke-width="1.2"/>`;
+    s += `<path d="M8.6 20.5Q20 25 31.4 20.5" stroke="#06090b" stroke-width="1.6" fill="none"/><path d="M8.8 21.6Q20 26 31.2 21.6" stroke="#8a949c" stroke-width=".6" fill="none" opacity=".7"/>`;
+    s += [11.5, 15.5, 24.5, 28.5].map((x, i) => `<circle cx="${x}" cy="${i % 3 ? 23.6 : 22.4}" r=".75" fill="#c9d1d7" stroke="#06090b" stroke-width=".3"/>`).join('');
+    s += `<circle cx="20" cy="17" r="4.4" fill="#0b0d10" stroke="#06090b" stroke-width=".8"/><circle cx="20" cy="17" r="3.2" fill="url(#${u}c)"/><circle cx="19" cy="16" r=".9" fill="#fff"/>`;
+    s += `<path d="M12.6 14.5A9 9 0 0 1 17 10.2" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".75"/>`;
+    return `<svg viewBox="1.5 1.5 37 37" aria-hidden="true">${s}</svg>`;
   }
   /* ================= skin art: detailed SVG scenes, one per game, driven by each skin's palette ================= */
   let SAN = 0;
