@@ -5,18 +5,20 @@
   const cv = $('gxc'); if (!cv) return;
   const ctx = cv.getContext('2d');
 
-  // difficulty: lanes to cross and the chance of surviving each one. Payout after k lanes = 0.99 / s^k (99% return).
+  // difficulty: lanes to cross and the chance of surviving each one. Lane 1 is a free warm-up (always safe, pays 1×);
+  // after that the payout for k lanes = 0.99 / (product of the survival chances) (99% return).
   const LV = {
-    easy: { n: 20, s: .9385, ss: [.97, .97, .97, .97, .97], t: 'Easy' },
-    mid: { n: 18, s: .841, ss: [.93, .93, .93, .93], t: 'Medium' },
-    hard: { n: 16, s: .762, ss: [.88, .88, .88], t: 'Hard' },
-    dare: { n: 15, s: .65, ss: [.5, .55, .6], t: 'Daredevil' } // the first lanes are the riskiest
+    easy: { n: 21, s: .9385, ss: [.97, .97, .97, .97, .97], t: 'Easy' },
+    mid: { n: 19, s: .841, ss: [.93, .93, .93, .93], t: 'Medium' },
+    hard: { n: 17, s: .762, ss: [.88, .88, .88], t: 'Hard' },
+    dare: { n: 16, s: .65, ss: [.5, .55, .6], t: 'Daredevil' } // the first lanes are the riskiest
   };
-  const sAt = (lv, i) => (LV[lv].ss && LV[lv].ss[i]) || LV[lv].s;
-  const mult = (lv, k) => { if (!k) return 1; let p = 1; for (let i = 0; i < k; i++) p *= sAt(lv, i); return Math.floor(.99 / p * 100) / 100; };
+  const sAt = (lv, i) => !i ? 1 : (LV[lv].ss && LV[lv].ss[i - 1]) || LV[lv].s;
+  const mult = (lv, k) => { if (k <= 1) return 1; let p = 1; for (let i = 0; i < k; i++) p *= sAt(lv, i); return Math.floor(.99 / p * 100) / 100; };
   const fx = m => (m >= 100 ? Math.round(m).toLocaleString() : m >= 10 ? m.toFixed(1) : m.toFixed(2)) + '×';
 
   const H = 420, START = 190, LW = 124, FIN = 300, GY = 252, BAR = GY - 136;
+  const STOP = BAR - 60, GAP = 128; // carts stop with their bumper just above the cones; queued carts keep a cart-length gap
   const CARTC = ['#f4f1ea', '#c6f42d', '#29d3ff', '#ff5e9e', '#ffd84d', '#f08e4c', '#b98cff'];
   const G = {
     lv: 'mid', state: 'idle', bet: 0, pos: -1, hop: null, dead: false, deadT: 0, won: false,
@@ -32,7 +34,7 @@
     const d = D(); d.wake(); const b = d.readBet(); if (!b) return;
     d.take(b, 'chicken');
     Object.assign(G, { state: 'play', bet: b, pos: -1, hop: null, dead: false, won: false, killer: null, fin: 0 });
-    G.carts = G.carts.filter(c => c.y < H + 140 && !c.keep);
+    G.carts = G.carts.filter(c => c.y < H + 140 && !c.killer && !(G.dead && c.lane === G.pos));
     d.say('Hop across. Cash out before a cart gets you.');
     ui(); hopNext();
   }
@@ -43,28 +45,17 @@
     const lucky = d.A && d.A.lucky;
     const safe = lucky || Math.random() < sAt(G.lv, to);
     G.hop = { from: G.pos, to, t: 0, dur: .34, safe };
-    if (safe) clearLane(to);
     d.tone(520 + to * 18, .07, 'triangle', .05);
     ui();
-  }
-  // a safe lane: carts about to reach the chicken screech to a stop above it, then the cones go up
-  function clearLane(i) {
-    let stop = GY - 112;
-    for (const c of G.carts.filter(c => c.lane === i && !c.gone && !c.killer).sort((a, b) => b.y - a.y)) {
-      if (c.y + 48 > GY - 70 && c.y - 48 < GY + 46) { c.y = GY + 100; c.brake = null; }   // already through
-      else if (c.y < GY) { c.brake = Math.min(stop, Math.max(c.y, BAR - 60)); stop = c.brake - 130; }   // queue up behind the cones
-    }
   }
   function land() {
     const h = G.hop; G.hop = null; G.pos = h.to;
     const d = D(), n = LV[G.lv].n;
     if (!h.safe) { // the cart that gets you
       G.state = 'hit';
-      const near = G.carts.filter(c => c.lane === h.to && !c.gone && c.brake == null && c.y - 48 < GY).sort((a, b) => b.y - a.y)[0];
-      if (near) { G.killer = near; near.killer = true; near.v = Math.max(near.v, 1100); }
-      else { G.killer = { lane: h.to, y: -OY - 140, v: 1250, col: CARTC[Math.floor(Math.random() * CARTC.length)], killer: true }; G.carts.push(G.killer); }
-      let stop = GY - 150; // everything else in this lane stops behind it
-      for (const c of G.carts.filter(c => c.lane === h.to && c !== G.killer && !c.gone && c.brake == null && c.y < G.killer.y).sort((a, b) => b.y - a.y)) { c.brake = Math.max(c.y, Math.min(stop, G.killer.y - 130)); stop = c.brake - 130; }
+      const near = G.carts.filter(c => c.lane === h.to && !c.gone && c.y - 48 < GY).sort((a, b) => b.y - a.y)[0];
+      if (near) { G.killer = near; near.killer = true; near.v = Math.max(near.v, 1700); }
+      else { G.killer = { lane: h.to, y: -OY - 140, v: 1900, col: CARTC[Math.floor(Math.random() * CARTC.length)], killer: true }; G.carts.push(G.killer); }
       ui(); return;
     }
     puff(posX(G.pos), GY + 20, ['#c6f42d', '#ffffff'], 8, 90);
@@ -72,7 +63,7 @@
     ui();
   }
   function cash(all) {
-    if (G.state !== 'play' || G.pos < 0 || G.hop) return;
+    if (G.state !== 'play' || G.pos < (all ? 0 : 1) || G.hop) return;
     const d = D(), m = mult(G.lv, G.pos + 1), w = d.pay(G.bet, m, 'chicken');
     G.state = 'end'; G.won = true; d.winSound();
     d.say(all ? `Made it all the way! ${fx(m)} for ${d.fmt(w)} chips` : `Cashed out at ${fx(m)} for ${d.fmt(w)} chips`, 'w');
@@ -101,6 +92,43 @@
   }
 
   /* ---------- simulation ---------- */
+  // where ordinary carts in lane i have to stop (Infinity = free road)
+  function laneLim(i) {
+    if (G.state === 'idle') return Infinity;
+    if ((G.dead || G.state === 'hit') && i === G.pos) return GY - 150;   // the lane the chicken got hit in
+    if (i <= G.pos) return STOP;                                         // lanes behind the chicken: cones are up
+    if (G.hop && G.hop.safe && G.hop.to === i) return STOP;              // the lane being hopped into safely
+    return Infinity;
+  }
+  // every cart follows the one ahead of it (never overlapping) and never rolls past a barricade
+  function moveCarts(dt) {
+    const lanes = {};
+    for (const c of G.carts) (lanes[c.lane] = lanes[c.lane] || []).push(c);
+    for (const k in lanes) {
+      const i = +k, lim = laneLim(i), hitLane = lim === GY - 150;
+      let cap = Infinity;
+      for (const c of lanes[k].sort((a, b) => b.y - a.y)) {
+        c.stopped = false;
+        if (c.killer) {
+          c.y += c.v * dt;
+          if (!G.dead && c.y + 50 >= GY - 26) splat();
+          if (G.dead) c.y = Math.min(c.y, GY + 150);
+          c.stopped = G.dead && c.y >= GY + 149;
+          cap = c.y - GAP; continue;
+        }
+        let to = Math.min(cap, c.y > lim + 1 ? Infinity : lim);
+        if (c.y > lim + 1 && lim < Infinity) {
+          if (hitLane && c.y < GY) to = c.y;                       // freeze where it is behind the splat
+          else if (c.y - 50 < GY + 60) c.v = Math.max(c.v, 1400);  // already past the cones: floor it clear of the chicken
+        }
+        if (to === Infinity) c.y += c.v * dt;
+        else if (c.y < to) c.y = Math.min(to, c.y + c.v * dt * Math.max(.18, Math.min(1, (to - c.y) / 170)));
+        c.stopped = to !== Infinity && c.y >= to - 1;
+        if (c.stopped && lim === STOP && c.y >= STOP - 1 && G.state !== 'hit') { c.wait = (c.wait || 0) + dt; if (c.wait > 1.4) c.gone = (c.gone || 0) + dt; }
+        cap = c.y - GAP;
+      }
+    }
+  }
   function step(dt) {
     G.t += dt;
     const n = LV[G.lv].n;
@@ -112,20 +140,11 @@
       if (G.hop && G.hop.to === i) continue;
       G.spawn[i] = (G.spawn[i] == null ? Math.random() * 2.5 : G.spawn[i]) - dt;
       if (G.spawn[i] <= 0) {
-        G.spawn[i] = 1.4 + Math.random() * 2.8;
-        if (!G.carts.some(c => c.lane === i && c.y < 120 - OY)) G.carts.push({ lane: i, y: -OY - 130, v: 360 + Math.random() * 380, col: CARTC[Math.floor(Math.random() * CARTC.length)] });
+        G.spawn[i] = 1.1 + Math.random() * 2.2;
+        if (!G.carts.some(c => c.lane === i && c.y < 160 - OY)) G.carts.push({ lane: i, y: -OY - 130, v: 760 + Math.random() * 420, col: CARTC[Math.floor(Math.random() * CARTC.length)] });
       }
     }
-    for (const c of G.carts) {
-      if (c.brake != null) {
-        if (c.y < c.brake) c.y = Math.min(c.brake, c.y + c.v * dt * Math.max(.15, (c.brake - c.y) / 200));
-        else if (!c.keep) { c.wait = (c.wait || 0) + dt; if (c.wait > 1.4) c.gone = (c.gone || 0) + dt; }
-        continue;
-      }
-      c.y += c.v * dt;
-      if (c.killer && !G.dead && c.y + 50 >= GY - 26) { splat(); c.brake = GY + 150; c.keep = 1; }
-      if (!c.killer && G.dead && c.lane === G.pos && c.y < GY && c.y + 50 >= GY - 150) { c.brake = c.y; c.keep = 1; }
-    }
+    moveCarts(dt);
     G.carts = G.carts.filter(c => c.y < H + OY + 160 && !(c.gone > .5));
     for (const p of G.fx) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= p.k === 'f' ? .94 : .9; p.vy = p.vy * (p.k === 'f' ? .94 : .9) + (p.k === 'f' ? 30 : 0) * dt; p.r += p.vr * dt; }
     G.fx = G.fx.filter(p => p.t < p.life);
@@ -194,7 +213,7 @@
     ctx.fillStyle = '#6fd07a'; ctx.beginPath(); ctx.ellipse(fx0 + 150, GY, 120, 84, 0, 0, 6.28); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = O; ctx.stroke();
     flag(fx0 + 190, GY - 6, mult(G.lv, n));
     // carts
-    for (const c of G.carts) cart(laneX(c.lane), c.y, c.col, c.brake != null && c.y >= c.brake - 2, c.gone ? Math.max(0, 1 - c.gone * 2) : 1);
+    for (const c of G.carts) cart(laneX(c.lane), c.y, c.col, c.stopped, c.gone ? Math.max(0, 1 - c.gone * 2) : 1);
     // chicken
     const p = chickenPos();
     if (G.dead) flatChicken(p.x, GY); else chicken(p.x, p.y - p.lift, p.sq, p.lift);
@@ -242,8 +261,8 @@
     if (passed) { const tw = (Math.sin(G.t * 3 + x * .05) + 1) / 2; ctx.fillStyle = `rgba(255,255,255,${.4 + .6 * tw})`; const sx2 = w / 2 - 12, sy2 = -h / 2 + 10, r2 = 3 + 3 * tw; ctx.beginPath(); ctx.moveTo(sx2, sy2 - r2); ctx.lineTo(sx2 + r2 * .3, sy2 - r2 * .3); ctx.lineTo(sx2 + r2, sy2); ctx.lineTo(sx2 + r2 * .3, sy2 + r2 * .3); ctx.lineTo(sx2, sy2 + r2); ctx.lineTo(sx2 - r2 * .3, sy2 + r2 * .3); ctx.lineTo(sx2 - r2, sy2); ctx.lineTo(sx2 - r2 * .3, sy2 - r2 * .3); ctx.fill(); }
     if (next) { ctx.shadowColor = '#c6f42d'; ctx.shadowBlur = 18 + Math.sin(G.t * 6) * 8; ctx.strokeStyle = 'rgba(198,244,45,.8)'; ctx.lineWidth = 2; rr(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8, 17); ctx.stroke(); ctx.shadowBlur = 0; }
     ctx.font = `400 ${m >= 1000 ? 17 : 20}px "Russo One",Impact,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = passed || next ? 'rgba(255,255,255,.55)' : O; ctx.strokeText(fx(m), 0, 1);
-    ctx.fillStyle = passed || next ? O : '#e9f5ef'; ctx.fillText(fx(m), 0, 1);
+    ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = passed || next ? 'rgba(255,255,255,.55)' : O; const lab = m === 1 ? 'SAFE' : fx(m); ctx.strokeText(lab, 0, 1);
+    ctx.fillStyle = passed || next ? O : '#e9f5ef'; ctx.fillText(lab, 0, 1);
     ctx.restore();
   }
   function cones(x, y) {
@@ -370,7 +389,7 @@
     $('gxLane').textContent = `${G.state === 'idle' ? 0 : G.state === 'end' && G.dead ? G.pos : Math.min(n, Math.max(0, k))} / ${n}`;
     document.querySelectorAll('#gxDiff button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.v === G.lv)); b.disabled = play || G.state === 'hit'; });
     const g = $('go'), a = $('alt');
-    if (play) { g.textContent = G.hop ? 'Hopping…' : `Hop · ${fx(mult(G.lv, k + 1))}`; g.className = 'go'; g.disabled = !!G.hop; a.hidden = false; a.disabled = !k || !!G.hop; a.textContent = k ? `Cash out ${d.fmt(Math.floor(G.bet * mult(G.lv, k) * 100) / 100)}` : 'Cash out'; a.classList.add('gxcash'); }
+    if (play) { g.textContent = G.hop ? 'Hopping…' : `Hop · ${fx(mult(G.lv, k + 1))}`; g.className = 'go'; g.disabled = !!G.hop; a.hidden = false; a.disabled = k < 2 || !!G.hop; a.textContent = k > 1 ? `Cash out ${d.fmt(Math.floor(G.bet * mult(G.lv, k) * 100) / 100)}` : 'Cash out'; a.classList.add('gxcash'); }
     else if (G.state === 'hit') { g.textContent = 'Watch out…'; g.disabled = true; a.hidden = true; }
     else { g.textContent = 'Start crossing'; g.className = 'go'; g.disabled = false; a.hidden = true; }
   }
