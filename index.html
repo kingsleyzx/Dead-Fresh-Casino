@@ -1494,6 +1494,12 @@ table.gpt td:first-child{white-space:nowrap}
 @media(max-width:600px){#gxc{aspect-ratio:1/1}}
 .gxseg{display:grid!important;grid-auto-flow:row!important;grid-template-columns:1fr 1fr}
 .gxseg button small{display:block;font-size:11px;font-weight:600;opacity:.75}
+.mhead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px}.mhead .lab{margin:0}
+.mhead b{font:700 22px/1 "Russo One",Rubik,sans-serif;color:#f08e4c;min-width:2ch;text-align:right}
+.mseg button{min-width:0;padding:0 4px}
+#mRange{min-height:34px;margin:2px 0 0}
+.mrisk{font-size:12.5px;color:var(--mut);margin:0 0 12px;line-height:1.45}.mrisk b{color:#e9f5ef}
+body:not(.shopmode) .mhead b{color:var(--g1)}body:not(.shopmode) #mRange{accent-color:var(--g2)}body:not(.shopmode) .mrisk b{color:var(--g1)}
 .kv.gx3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .alt.gxcash{background:linear-gradient(180deg,#ffe680,#ffc62e);color:#2a1d00;border:3px solid var(--o);font:400 19px "Russo One",sans-serif;min-height:54px;box-shadow:0 4px 0 var(--o),0 0 22px rgba(255,216,77,.4)}
 .alt.gxcash:disabled{opacity:.5}
@@ -2458,6 +2464,10 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
       </div>
 
       <div id="o-mines" hidden>
+        <div class="mhead"><span class="lab">Mines</span><b id="mCnt">3</b></div>
+        <div class="seg mseg" id="mSeg"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button><button data-v="15">15</button><button data-v="24">24</button></div>
+        <input type="range" id="mRange" min="1" max="24" step="1" value="3" aria-label="Number of mines">
+        <p class="mrisk" id="mRisk"></p>
         <div class="kv">
           <div><b id="mNow">1.00×</b><span>Current payout</span></div>
           <div><b id="mNext">–</b><span>Next gem pays</span></div>
@@ -3010,7 +3020,7 @@ function xDraw(){
 }
 
 /* ================= MINES ================= */
-const M={state:'idle',mines:3,bet:0,set:new Set(),open:new Set(),boom:-1};
+const M={state:'idle',mines:(()=>{try{const v=+localStorage.getItem('dfc-mines');return v>=1&&v<=24?v:3;}catch(e){return 3;}})(),bet:0,set:new Set(),open:new Set(),boom:-1};
 const mMult=n=>n?.99*Cn(25,n)/Cn(25-M.mines,n):1;
 const GEM='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 15 14 6h12l7 9-13 20z" fill="#c6f42d"/><path d="M7 15h26L20 35z" fill="#a7d219"/><path d="M14 6l-2 9h16l-2-9z" fill="#e2f995"/><path d="M12 15l8 20 8-20z" fill="#c6f42d"/><g fill="none" stroke="#101b16" stroke-width="2.2" stroke-linejoin="round"><path d="M7 15 14 6h12l7 9-13 20z"/><path d="M7 15h26M14 6l-2 9 8 20 8-20-2-9"/></g><path d="M15.5 8.5l-1.2 4" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>';
 const MINE='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3v7M20 30v7M3 20h7M30 20h7M8 8l5 5M27 27l5 5M8 32l5-5M27 13l5-5" stroke="#101b16" stroke-width="5.5" stroke-linecap="round"/><path d="M20 3v7M20 30v7M3 20h7M30 20h7M8 8l5 5M27 27l5 5M8 32l5-5M27 13l5-5" stroke="#f08e4c" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="11" fill="#f08e4c" stroke="#101b16" stroke-width="2.4"/><circle cx="16" cy="16" r="3.4" fill="#fadbc7"/></svg>';
@@ -3019,7 +3029,7 @@ $('mg').innerHTML=Array.from({length:25},(_,i)=>`<button data-i="${i}" aria-labe
 const tiles=[...$('mg').children];
 function mStart(){
   wake();const b=readBet();if(!b)return;take(b);
-  M.mines=3;M.bet=b;M.state='play';M.open=new Set();M.boom=-1;M.set=new Set();
+  M.bet=b;M.state='play';M.open=new Set();M.boom=-1;M.set=new Set();
   while(M.set.size<M.mines)M.set.add(Math.floor(Math.random()*25));
   tiles.forEach(t=>{t.innerHTML='';t.className='';});say('Pick a tile.');mUI();
 }
@@ -3028,7 +3038,7 @@ function mPick(i){
   if(A.lucky&&M.set.has(i)){const f=tiles.map((_,j)=>j).filter(j=>j!==i&&!M.set.has(j)&&!M.open.has(j));if(f.length){M.set.delete(i);M.set.add(f[Math.floor(Math.random()*f.length)]);}}
   M.open.add(i);
   if(M.set.has(i)){M.boom=i;M.state='end';pay(M.bet,0,'mines');loseSound();fxTile(i,['#f08e4c','#ffd84d','#ffffff'],70,360);$('mg').classList.remove('shake');void $('mg').offsetWidth;$('mg').classList.add('shake');say(`Boom. You lost ${fmt(M.bet)} chips.`,'l');addRecent('mines','−'+fmt(M.bet),'l');}
-  else{tone(700+M.open.size*60,.08,'triangle',.05);if(M.open.size>=10)window.SHOP&&SHOP.title&&SHOP.title('mines');fxTile(i,['#c6f42d','#edfbbc','#ffffff'],18,190);if(M.open.size===25-M.mines){mCash();return;}}
+  else{tone(700+M.open.size*60,.08,'triangle',.05);if(M.open.size>=10&&M.mines>=3)window.SHOP&&SHOP.title&&SHOP.title('mines');fxTile(i,['#c6f42d','#edfbbc','#ffffff'],18,190);if(M.open.size===25-M.mines){mCash();return;}}
   mUI(i);
 }
 function mCash(){
@@ -3050,7 +3060,21 @@ function mUI(popped){
     if(play){g.textContent=n?`Cash out ${fmt(M.bet*mMult(n))}`:'Pick a tile first';g.className=n?'go cash':'go';g.disabled=!n;}
     else{g.textContent='Start game';g.className='go';g.disabled=false;}
     $('alt').disabled=!play;}
+  mPicker();
 }
+// mine count picker: more mines = a bigger jump on every gem (the payout is always the true odds minus 1%)
+function mPicker(){
+  const play=M.state==='play',k=M.mines,safe=25-k;
+  $('mCnt').textContent=k;$('mRange').value=k;$('mRange').disabled=play;
+  $('mSeg').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.v===k));b.disabled=play;});
+  const one=.99*25/safe,all=mMult(safe);
+  $('mRisk').innerHTML=`First gem <b>${fx(one)}</b> · ${Math.round(k/25*100)}% risk on the first tile · ${safe>1?`clear all ${safe} gems`:'find the only gem'} for <b>${all>=1e6?(all/1e6).toFixed(1)+'M×':all>=1000?Math.round(all).toLocaleString()+'×':fx(all)}</b>`;
+}
+function mSetMines(v){if(M.state==='play')return;M.mines=Math.max(1,Math.min(24,Math.round(+v)||3));try{localStorage.setItem('dfc-mines',M.mines);}catch(e){}
+  if(M.state==='end'){M.state='idle';M.open=new Set();M.set=new Set();M.boom=-1;tiles.forEach(t=>{t.innerHTML='';t.className='';});}
+  mUI();}
+$('mSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)mSetMines(b.dataset.v);});
+$('mRange').addEventListener('input',e=>mSetMines(e.target.value));
 function mSkin(){const ms=SHOP.sk('mines'),g=$('mg');g.style.setProperty('--mbg',(ms.pat?ms.pat+',':'')+`linear-gradient(${ms.t1},${ms.t2})`);g.style.setProperty('--msh',ms.sh);g.classList.toggle('glow',!!ms.glow);g.classList.toggle('fire',!!ms.fire);g.style.setProperty('--mglow',ms.glow||'transparent');
   tiles.forEach(t=>{if(t.innerHTML)t.innerHTML='';});mUI();}
 window.SHOPHOOK={mines:mSkin};
@@ -3829,7 +3853,7 @@ const V={
   plinko:{t:'Plinko',s:'Drop a ball through the pegs. Every bounce is a coin flip, and the bucket it lands in multiplies your bet. Drop as many balls as you like at once.'},
   crash:{t:'Crash',s:'Place a bet and watch the CHIP index climb. Your payout is the multiplier when you cash out, but if the line crashes first, the bet is gone.'},
   chicken:{t:'Chicken Dash',s:'Hop the chicken across lane after lane of golf carts. Every lane it survives raises your payout. Cash out any time, but if a cart gets it, the bet is gone.'},
-  mines:{t:'Mines',s:'Three mines are hidden on the board. Flip tiles and every gem raises your payout. Cash out any time, but hit a mine and you lose the bet.'},
+  mines:{t:'Mines',s:'Pick how many mines hide on the board: more mines, bigger payouts. Flip tiles and every gem raises your payout. Cash out any time, but hit a mine and you lose the bet.'},
   pool:{t:'Pool',s:'Pool is players only. Challenge someone online below, both of you bet, and the winner takes both. Or open a Pool party for up to 8 players.'},
   dice:{t:'Dice',s:'Set a target, pick over or under, and roll a number from 0 to 100. The narrower your odds, the bigger the payout.'},
   wheel:{t:'Wheel',s:'Spin the prize wheel. Pick a risk level: low pays small and often, high pays almost never but big.'},
