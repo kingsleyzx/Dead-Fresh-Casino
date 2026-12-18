@@ -2518,7 +2518,7 @@ function pay(b,m,g,pvp){open=Math.max(0,open-1);{const k=openG[g]>0?g:Object.key
 /* Void Katana passive: the loser of a head-to-head or party pot may lose half their stake again */
 function voidTax(bet,wid,who){const t=window.SHOP&&SHOP.taxOf?SHOP.taxOf(wid):0;if(!(t>0)||!(bet>0)||Math.random()>=t)return 0;
   const x=Math.min(S.bal,Math.floor(bet*.5));if(!(x>0))return 0;S.bal-=x;S.lost=(S.lost||0)+x;save();balUI('down');
-  setTimeout(()=>ctoast(`Void tax: ${who||'Your opponent'}'s Void Katana took ${fmt(x)} more chips`,'#c6f42d','🗡️'),900);return x;}
+  setTimeout(()=>ctoast(`Void tax: ${who||'Your opponent'}'s Nullblade took ${fmt(x)} more chips`,'#c6f42d','🗡️'),900);return x;}
 function say(t,k){const m=$('msg');m.textContent=t;m.className='msg '+(k||'');}
 /* Mythic fire skins: shared molten look */
 function molten(c,x,y,r,hot){const g=c.createRadialGradient(x-r*.3,y-r*.35,r*.05,x,y,r);g.addColorStop(0,hot?'#fffbe8':'#fff4c2');g.addColorStop(.28,hot?'#ffe08a':'#ffb020');g.addColorStop(.62,hot?'#ff8a3d':'#ff2e4d');g.addColorStop(1,hot?'#c4280f':'#6a0012');return g;}
@@ -3976,12 +3976,12 @@ function run(raw){
   if(c==='ban'||c==='unban'||c==='kick'){moderate(arg,c);return;}
   if(c==='code'||c==='codes'){codesCmd(parts.slice(1),c);return;}
   if(c==='spawn'){const q=line.slice(cmd.length).trim(),all=SHOP.WPN.map(w=>w.id);
-    if(!q)return log('Usage: spawn <weapon>, like spawn void katana, or spawn all.\nWeapons: '+SHOP.WPN.map(w=>w.n).join(', '),'er');
+    if(!q)return log('Usage: spawn <weapon>, like spawn nullblade, or spawn all.\nWeapons: '+SHOP.WPN.map(w=>w.n).join(', '),'er');
     const ids=/^all$/i.test(q)?all:(()=>{const w=SHOP.wpFind(q);return w?[w.id]:null;})();
     if(!ids)return log(`No weapon called "${q}". Type spawn to see them all.`,'er');
     const got=SHOP.wpSpawn(ids);log(got.length?`Added to your inventory: ${got.map(id=>SHOP.WPID[id].n).join(', ')}.`:`You already have ${ids.length>1?'every weapon':SHOP.WPID[ids[0]].n}.`,got.length?'ok':'er');return;}
   if(c==='playanimation'||c==='anim'||c==='animation'){const q=line.slice(cmd.length).trim(),w=q?SHOP.wpFind(q):SHOP.WPID[SHOP.myWp()];
-    if(!w)return log(q?`No weapon called "${q}". Type spawn to see them all.`:'Equip a weapon first, or name one: playanimation void katana','er');
+    if(!w)return log(q?`No weapon called "${q}". Type spawn to see them all.`:'Equip a weapon first, or name one: playanimation nullblade','er');
     const big=w.r>=5,el=$('adm');el.style.visibility='hidden';clearTimeout(run.animT);run.animT=setTimeout(()=>{el.style.visibility='';},big?5800:3000);
     SHOP.finisher(w.id,UN||'You',{mine:true});log(`Playing the ${w.n} animation.`,'ok');return;}
   if(c==='leaderboardremove'||c==='lbremove'||c==='leaderboardadd'||c==='lbadd'){lbHide(arg,/remove/.test(c));return;}
