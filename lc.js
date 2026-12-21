@@ -291,6 +291,12 @@
       const { data } = await sb.from('lc_docs').select('path,data').eq('col', 'board').contains('data', { txto: [uid] }).limit(200);
       return (data || []).map(x => ({ ...(x.data || {}), uid: lastSeg(x.path) }));
     },
+    async recentWins(games) { // newest settled bets across every game's table chat
+      await ready;
+      const { data, error } = await sb.from('lc_docs').select('path,data').in('col', games.map(g => 'chat/' + g + '/m')).eq('data->>k', 'bet').order('ts', { ascending: false }).limit(60);
+      if (error) throw error;
+      return (data || []).map(x => ({ ...(x.data || {}), g: x.path.split('/')[1] }));
+    },
     async dmAll() { // my private messages, both ways: the database only lets me read the ones I sent or received
       await ready;
       const { data, error } = await sb.from('lc_docs').select('path,data').like('path', 'dm/%').order('ts', { ascending: false }).limit(500);
