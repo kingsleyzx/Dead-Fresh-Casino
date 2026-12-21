@@ -3007,6 +3007,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const MAXB=1e21; // the most chips one account can hold (1 sextillion)
 const fmt=n=>(Math.round(n*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});
 const fx=m=>(m>=100?Math.round(m):m>=10?m.toFixed(1):m.toFixed(2))+'×';
 const Cn=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r;};
@@ -3092,7 +3093,7 @@ function take(b,g){g=g||view;const l0=lvOf(S.xp).l;S.xp=(Number(S.xp)||0)+XP_PER
 function lvClaim(){if(!synced)return;const L=lvOf(S.xp).l;if(!(S.lvr<L))return;const from=S.lvr;let chips=0;const cr={};
   const v=window.SHOP&&SHOP._inv?SHOP._inv():null;
   while(S.lvr<L){S.lvr++;const r=lvRew(S.lvr);chips+=r.chips;for(const k in r.cr)cr[k]=(cr[k]||0)+r.cr[k];}
-  S.bal=Math.min(1e15,S.bal+chips);if(v)for(const k in cr)v.cr[k]=Math.min(9999,(v.cr[k]||0)+cr[k]);
+  S.bal=Math.min(MAXB,S.bal+chips);if(v)for(const k in cr)v.cr[k]=Math.min(9999,(v.cr[k]||0)+cr[k]);
   save();balUI('up');try{SHOP.refresh&&SHOP.refresh();}catch(e){}
   const el=$('lvCard'),c=LVC[lvTier(L)];el.style.setProperty('--lc',c);$('lvcK').textContent='⭐ Level up';
   $('lvcT').textContent=L>from+1?`Levels ${from+1}–${L}`:`Level ${L}`;
@@ -3972,7 +3973,7 @@ async function txCheck(){
   if(!window.LC||!LC.txIn||!ME||!synced||txBusy||Date.now()-txLast<4000)return;txBusy=true;txLast=Date.now();
   try{const rows=await LC.txIn();S.txc=Array.isArray(S.txc)?S.txc:[];let got=0;
     for(const r of rows){if(!r||r.uid===ME||!Array.isArray(r.tx))continue;
-      for(const t of r.tx){if(!t||t.to!==ME||typeof t.id!=='string'||S.txc.includes(t.id))continue;const n=Math.floor(Number(t.n)||0);if(!(n>0&&n<=1e15))continue;
+      for(const t of r.tx){if(!t||t.to!==ME||typeof t.id!=='string'||S.txc.includes(t.id))continue;const n=Math.floor(Number(t.n)||0);if(!(n>0&&n<=MAXB))continue;
         S.txc.push(t.id);S.bal+=n;got+=n;const who=nm(r.uid,r.un)||'A player';ibAdd('💸',`<b>@${esc(who)}</b> sent you <b>${fmt(n)}</b> chips.`,'#c6f42d');setTimeout(()=>ctoast(`@${who} sent you ${fmt(n)} chips`,'#c6f42d','💸'),200);}}
     if(got){S.txc=S.txc.slice(-500);save();balUI('up');flush();}
   }catch(e){}txBusy=false;}
@@ -4730,7 +4731,7 @@ function applyGrants(){
   for(const o of grantOps.slice().sort((a,b)=>(a.n||0)-(b.n||0))){const n=Number(o&&o.n),v=Number(o&&o.v);if(!(n>last))continue;
     if(o.k==='title'){const t=SHOP.TT.find(x=>x.id===o.t);if(t){SHOP.title(t.id);ibAdd('🏆',`The house gave you the <b>${esc(t.n)}</b> title.`,t.c);}last=n;did=true;continue;}
     if(!Number.isFinite(v))continue;
-    const before=S.bal;if(o.k==='set')S.bal=Math.max(0,Math.min(1e15,v));else S.bal=Math.max(0,Math.min(1e15,S.bal+v));delta+=S.bal-before;last=n;did=true;
+    const before=S.bal;if(o.k==='set')S.bal=Math.max(0,Math.min(MAXB,v));else S.bal=Math.max(0,Math.min(MAXB,S.bal+v));delta+=S.bal-before;last=n;did=true;
     if(o.k==='set')ibAdd('🏦',`The house set your balance to <b>${fmt(S.bal)}</b> chips.`,'#ffd84d');else if(v>0)ibAdd('🎁',`The house sent you <b>${fmt(v)}</b> chips.`,'#c6f42d');else if(v<0)ibAdd('🏦',`The house took <b>${fmt(-v)}</b> chips.`,'#ff6b86');}
   if(!did)return;S.gn=last;save();balUI(delta>=0?'up':'down');
   if(delta>0){rain(Math.min(150,40+Math.log10(delta+1)*14));[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.06),i*80));say(`The house sent you ${fmt(delta)} chips!`,'w');}
@@ -4853,7 +4854,7 @@ $('anf').addEventListener('submit',async e=>{e.preventDefault();const v=$('ani')
 $('anclr').onclick=()=>{if(confirm('Clear all announcements for everyone?'))postAnn('');};
 
 /* ================= leaderboards page + shared rows ================= */
-function abN(n){n=Number(n)||0;const a=Math.abs(n),sg=n<0?'-':'';for(const [d,u] of [[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']])if(a>=d*.9995){const x=a/d;return sg+(x>=100?Math.round(x):+x.toFixed(x>=10?1:2))+u;}return sg+Math.round(a).toLocaleString();}
+function abN(n){n=Number(n)||0;const a=Math.abs(n),sg=n<0?'-':'';for(const [d,u] of [[1e21,'Sx'],[1e18,'Qn'],[1e15,'Qd'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']])if(a>=d*.9995){const x=a/d;return sg+(x>=100?Math.round(x):+x.toFixed(x>=10?1:2))+u;}return sg+Math.round(a).toLocaleString();}
 function lbPf(r){return r.uid===ME&&window.SHOP&&SHOP.pubProf?SHOP.pubProf():r.pf;}
 function lbTT(r){const pf=lbPf(r);return pf&&pf.tt&&window.SHOP&&SHOP.ttBadge?SHOP.ttBadge(pf.tt):'';}
 function lbLv(r){return Number(r.lv)>0?`<span class="lvtag" style="--lc:${LVC[lvTier(Number(r.lv))]}">${Math.min(LV_MAX,Math.floor(Number(r.lv)))}</span>`:'';}
@@ -4989,8 +4990,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ================= admin console ================= */
 const alog=$('alog'),acmd=$('acmd'),ahist=[];let ah=0;
 function log(t,k){const d=document.createElement('div');d.className=k||'';d.textContent=t;alog.append(d);alog.scrollTop=alog.scrollHeight;}
-const amt=v=>{const m=/^(\d+(?:\.\d+)?)([kmbt])?$/i.exec(String(v||'').replace(/,/g,''));return m?Number(m[1])*({k:1e3,m:1e6,b:1e9,t:1e12}[(m[2]||'').toLowerCase()]||1):NaN;};
-const CAP=1e15;
+// amounts: 50k, 2.5m, 3b, 1t, 200qd (quadrillion), 4qn (quintillion), 1sx (sextillion)
+const amt=v=>{const m=/^(\d+(?:\.\d+)?)(k|m|b|t|qd|qa|q|qn|qi|sx)?$/i.exec(String(v||'').replace(/[,_]/g,''));return m?Number(m[1])*({k:1e3,m:1e6,b:1e9,t:1e12,q:1e15,qa:1e15,qd:1e15,qn:1e18,qi:1e18,sx:1e21}[(m[2]||'').toLowerCase()]||1):NaN;};
+const CAP=MAXB;
 async function codesCmd(a,c){
   if(!DB||!ME)return log('Not connected to the server.','er');
   const mine=DB.doc('data/users/'+ME+'/codes'),pub=DB.doc(CODE_DOC);
@@ -5011,7 +5013,7 @@ async function codesCmd(a,c){
     log(`New invite code${n>1?'s':''} (each works once):\n`+fresh.map(prettyCode).join('\n'),'ok');}
   catch(e){log('Could not save the codes. Only admins can make them.','er');}}
 const CMDS=[
-  ['Chips',[['give <amount>','Add chips to you: 500, 25k, 3m, 1b, 2t'],['take <amount>','Remove chips from you'],['set <amount>','Set your balance exactly'],
+  ['Chips',[['give <amount>','Add chips to you: 500, 25k, 3m, 1b, 2t, 200qd (quadrillion), 5qn (quintillion), 1sx (sextillion)'],['take <amount>','Remove chips from you'],['set <amount>','Set your balance exactly'],
     ['give <name> <amount>','Send chips to any player'],['take <name> <amount>','Take chips from a player'],['set <name> <amount>',"Set a player's balance"]]],
   ['Titles and items',[['title <name> <title>','Give a player any title, like title kingsley quintillionaire'],['titles','List every title you can give'],
     ['spawn <weapon>','Add a weapon to your inventory (spawn all for every weapon)'],['playanimation [weapon]',"Play a weapon's win animation (your equipped one if you leave it out)"]]],
@@ -5050,7 +5052,7 @@ function run(raw){
     SHOP.finisher(w.id,UN||'You',{mine:true});log(`Playing the ${w.n} animation.`,'ok');return;}
   if(c==='leaderboardremove'||c==='lbremove'||c==='leaderboardadd'||c==='lbadd'){lbHide(arg,/remove/.test(c));return;}
   if(c==='help'||c==='?')log(HELP);
-  else if(c==='give'||c==='add'){const n=amt(arg);if(!(n>0))return log('Usage: give <amount>, like give 1m','er');S.bal=Math.min(CAP,S.bal+n);save();balUI('up');rain(Math.min(170,30+Math.log10(n)*16));[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.06),i*80));log(`+${fmt(n)} chips. Balance is now ${fmt(S.bal)}.`,'ok');}
+  else if(c==='give'||c==='add'){const n=amt(arg);if(!(n>0))return log('Usage: give <amount>, like give 1m or give 200qd','er');S.bal=Math.min(CAP,S.bal+n);save();balUI('up');rain(Math.min(170,30+Math.log10(n)*16));[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.06),i*80));log(`+${fmt(n)} chips. Balance is now ${fmt(S.bal)}.`,'ok');}
   else if(c==='take'){const n=amt(arg);if(!(n>0))return log('Usage: take <amount>','er');S.bal=Math.max(0,S.bal-n);save();balUI('down');log(`Balance is now ${fmt(S.bal)}.`,'ok');}
   else if(c==='set'){const n=amt(arg);if(!(n>=0))return log('Usage: set <amount>, like set 50k','er');const up=n>S.bal;S.bal=Math.min(CAP,n);save();balUI(up?'up':'down');if(up)rain(80);log(`Balance set to ${fmt(S.bal)}.`,'ok');}
   else if(c==='crash'||c==='rig'){const n=Number(String(arg||'').replace(/x|×/i,''));if(!(n>=1))return log('Usage: crash <multiplier>, like crash 25','er');X.rig=Math.min(1e6,Math.floor(n*100)/100);S.cheat=true;save();log(`Next Crash round stops at ${fx(X.rig)}.`,'ok');}
