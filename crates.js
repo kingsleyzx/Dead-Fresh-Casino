@@ -33,7 +33,7 @@
     { id: 'plinko', n: 'Plinko Prophet', c: '#a46bff', d: 'Land a Plinko ball in an edge slot' },
     { id: 'road', n: 'Road Runner', c: '#ffd84d', d: 'Cross every lane in Chicken Dash on Hard or Daredevil' },
     { id: 'shark', n: 'Pool Shark', c: '#3dffa2', d: 'Win 10 Pool matches against players', need: 10 },
-    { id: 'ice', n: 'Ice Cold', c: '#8fe3ff', d: 'Win 10 Table Hockey matches', need: 10 },
+    { id: 'ice', n: 'Ice Cold', c: '#8fe3ff', d: 'Won 10 Table Hockey matches, back when the casino had a rink', need: 10, old: 1 },
     { id: 'gm', n: 'Grandmaster', c: '#ffd84d', d: 'Beat the Hard chess bot' },
     { id: 'ace', n: 'Hole in One', c: '#c6f42d', d: 'Ace a hole in mini golf' },
     { id: 'party', n: 'Party Animal', c: '#ff5ec4', d: 'Win 25 party games', need: 25 },
@@ -74,7 +74,8 @@
     { id: 'blue', n: 'Cool Blue', cost: 100000, c: '#29d3ff', d: 'Electric blue cover with an icy glow.' },
     { id: 'chrome', n: 'Chrome', cost: 250000, c: '#dfe4ea', d: 'Polished chrome with a moving shine.' },
     { id: 'sweet', n: 'Sweet Pink', cost: 1000000, c: '#f49ac4', d: 'Pastel pink stripes, floating hearts and an anime cover.' },
-    { id: 'gold', n: 'Gold', cost: 500000, c: '#ffd84d', d: 'Solid gold with sparkles. The flex.' }
+    { id: 'gold', n: 'Gold', cost: 500000, c: '#ffd84d', d: 'Solid gold with sparkles. The flex.' },
+    { id: 'bank', n: 'Bankroll', cost: 2500000, c: '#85bb65', d: 'A cash-fan photo cover, jet black with money green and falling bills.' }
   ];
   const PSID = {}; PSTY.forEach(x => { PSID[x.id] = x; });
   /* name styles: bought once, then your name shows in that style on the leaderboards, in chat and on your profile */
@@ -132,7 +133,7 @@
   const BIO_MAX = 160, SHOW_MAX = 6, UN_GAP = 30 * 864e5;
   const STATS = [['net', 'Net profit'], ['wr', 'Win rate'], ['bw', 'Biggest win'], ['bx', 'Best multiplier'], ['w', 'Wins'], ['l', 'Losses'], ['e', 'Total earned'], ['lo', 'Total lost'], ['bets', 'Bets placed'], ['c', 'Crates opened']];
   const okAv = a => typeof a === 'string' && (/^e:\d{1,2}$/.test(a) ? Number(a.slice(2)) < AVE.length : a.length < 24000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(a));
-  const GAMES = ['chess', 'plinko', 'crash', 'mines', 'pool', 'wheel', 'hockey'];
+  const GAMES = ['chess', 'plinko', 'crash', 'mines', 'pool', 'wheel'];
   const CGAMES = GAMES.concat('dice');
   const GNAME = { chess: 'Chess', plinko: 'Plinko', crash: 'Crash', mines: 'Mines', pool: 'Pool', wheel: 'Wheel', hockey: 'Table Hockey', dice: 'Dice' };
 
@@ -146,7 +147,7 @@
     hockey: { m: ['#c6f42d', '#a2cc19', '#e5fa9f'], pk: '#375f4c', pr: '#ffd84d', tr: '255,216,77' },
     chess: { w: { c: '#e2d4b8', r: .34, m: 0, cc: .55, e: .55 }, b: { c: '#0b0806', r: .32, m: 0, cc: .9, e: .35 } }
   };
-  const SK = [
+  const SK_ALL = [
     // chess
     { id: 'chs-box', g: 'chess', r: 0, n: 'Boxwood & Rosewood', p: { w: { c: '#e8c98f', r: .45, cc: .4, e: .5 }, b: { c: '#5a1f12', r: .38, cc: .7, e: .45 } } },
     { id: 'chs-club', g: 'chess', r: 0, n: 'Clubhouse Green', p: { w: { c: '#efe8d6', r: .34, cc: .55, e: .55 }, b: { c: '#0f3a24', r: .3, cc: .9, e: .45 } } },
@@ -222,7 +223,9 @@
     { id: 'hky-xmas', ev: 1, g: 'hockey', r: 7, n: 'Candy Cane', p: { m: ['#ff3b4d', '#a3001b', '#ffffff'], pk: '#0b3d20', pr: '#ffd84d', tr: '255,59,77', glow: '#ff3b4d' } }
   ];
   function DEFPAL() { return { 0: '#222222', 1.2: '#ff5e5e', 1.5: '#ffd84d', 1.7: '#3dffa2', 2: '#4db8ff', 3: '#c77dff', 3.3: '#ffffff', 29.7: '#ff5ec4' }; }
-  const BYID = {}; SK.forEach(s => { BYID[s.id] = s; if (s.g === 'chess') s.p.srgb = 1; });
+  const BYID = {}; SK_ALL.forEach(s => { BYID[s.id] = s; if (s.g === 'chess') s.p.srgb = 1; });
+  // Table Hockey was retired: its skins no longer drop or show in the shop (anyone who owns one keeps it)
+  const SK = SK_ALL.filter(s => s.g !== 'hockey');
 
   /* ================= inventory (kept in the player's wallet) ================= */
   function inv() {
@@ -1094,7 +1097,7 @@
       <div class="shtabs" role="tablist" aria-label="Shop sections">${STABS.map(([k, n, ic]) => `<button role="tab" data-stab="${k}" aria-selected="${stab === k}" class="${stab === k ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${n}</button>`).join('')}</div>
       ${stab !== 'crates' ? '' : `<div class="crates">
         <article class="crate">${LUCKY()}
-          <div><h2>Lucky Crate</h2><p>One random skin for Chess, Plinko, Crash, Mines, Pool, Wheel or Table Hockey. Already own it? You get ${d.fmt(dupeAmt())} chips instead.</p>
+          <div><h2>Lucky Crate</h2><p>One random skin for Chess, Plinko, Crash, Mines, Pool or Wheel. Already own it? You get ${d.fmt(dupeAmt())} chips instead.</p>
           <ul class="odds">${oddsRow(L, 'skin')}</ul>${buyBtn('skin', cp)}<button class="vsb ghost cview-b" data-view="skin">See what's inside</button>${v.cr.skin ? `<p class="own">You have ${v.cr.skin} unopened</p>` : ''}</div>
         </article>
         <article class="crate ch">${CHARMC()}
@@ -1183,7 +1186,7 @@
   function ttCheck() { const v = inv(); if (v.wp.some(id => WPID[id] && WPID[id].r === INFERNAL)) title('naughty'); if (v.sk.some(id => BYID[id] && BYID[id].r === SECRET)) title('chosen'); if (v.wp.some(id => WPID[id] && WPID[id].r === SECRET)) title('void'); ttStats(); }
   function ttPay(b, m, g, w) { if (g === 'crash' && w > 0 && m >= 50) title('rocket'); ttStats(); }
   function ttSection(v) {
-    const own = v.tt.length, list = TT.filter(t => !t.ex || v.tt.includes(t.id));
+    const own = v.tt.length, list = TT.filter(t => (!t.ex && !t.old) || v.tt.includes(t.id));
     const cards = list.map(t => { const has = v.tt.includes(t.id), on = v.te === t.id, n = t.need ? Math.min(t.need, v.tc[t.id] || 0) : 0;
       return `<div class="ttc${has ? '' : ' lock'}${on ? ' eq' : ''}" style="--rc:${t.c}"><span class="ttw">${ttBadge(t.id)}${has ? '' : '<span class="ttlk" aria-label="Locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>'}</span><p>${t.d}</p>${!has && t.need ? `<div class="ttpr"><u style="width:${n / t.need * 100}%"></u></div><small class="ttn">${n} / ${t.need}</small>` : ''}${has ? `<button class="vsb ${on ? 'ok' : 'ghost'} sm" data-tteq="${on ? 'none' : t.id}">${on ? 'On your profile · Hide' : 'Show on profile'}</button>` : '<span class="lkd">Locked</span>'}</div>`; }).join('');
     return `<h2 class="shh">Titles <small>${own} of ${list.length}</small></h2><div class="ttgrid">${cards}</div>`;
@@ -1244,7 +1247,7 @@
   function xmasBuy(what, id, tk) {
     const d = D(), v = inv(), cost = xPrice(tk);
     if (tk < cost) return { err: `You need ${d.fmt(cost)} Frenzy tokens.` };
-    if (what === 'skin') { const x = BYID[id]; if (!x || !x.ev) return { err: 'That skin is not in the event shop.' }; if (v.sk.includes(id)) return { err: 'You already own it.' };
+    if (what === 'skin') { const x = BYID[id]; if (!x || !x.ev || x.g === 'hockey') return { err: 'That skin is not in the event shop.' }; if (v.sk.includes(id)) return { err: 'You already own it.' };
       v.sk.push(id); v.eq[x.g] = id; afterEquip(x.g); d.save(); return { cost, msg: `<b>${x.n}</b> is yours and equipped on ${GNAME[x.g]}.` }; }
     if (v.cr.xmas >= 9999) return { err: 'Your inventory is full of Christmas Crates.' };
     v.cr.xmas++; d.save(); refresh(); return { cost, msg: 'A <b>Christmas Crate</b> went to your inventory.' };
