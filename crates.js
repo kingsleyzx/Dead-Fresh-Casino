@@ -77,7 +77,7 @@
     { id: 'gold', n: 'Gold', cost: 500000, c: '#ffd84d', d: 'Solid gold with sparkles. The flex.' },
     { id: 'bank', n: 'Ballhog', cost: 2500000, c: '#85bb65', d: 'A cash-fan photo cover, jet black with money green and falling bills.' },
     { id: 'quin', n: 'Quintiplets', cost: 2500000, c: '#ff7eb6', d: 'A rainbow photo cover with five colours of floating hearts.' },
-    { id: 'tooth', n: 'Toothless', cost: 2500000, c: '#da291c', d: 'A stadium photo cover in navy and red, with teeth floating loose.' }
+    { id: 'tooth', n: 'Toothless', cost: 2500000, c: '#da291c', d: 'A stadium photo cover in navy and red.' }
   ];
   const PSID = {}; PSTY.forEach(x => { PSID[x.id] = x; });
   /* name styles: bought once, then your name shows in that style on the leaderboards, in chat and on your profile */
