@@ -439,6 +439,31 @@ input:focus,select:focus{border-color:var(--cyan)}
 .mgrid svg{width:100%;height:100%;overflow:visible}
 .mgrid button.pop svg{animation:pop .25s ease-out}
 @keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+/* name styles (bought in the shop): the colour sits on the name text itself */
+.ns{-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ns-lime{color:#d8ff5c!important;text-shadow:0 0 6px rgba(198,244,45,.75),0 0 16px rgba(198,244,45,.4)}
+.ns-ice,.ns-sunset,.ns-gold,.ns-ember,.ns-prism,.ns-galaxy,.ns-holo{-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none}
+.ns-ice{background-image:linear-gradient(90deg,#f2fdff,#8fe3ff 35%,#4aa8ff 60%,#f2fdff);background-size:200% 100%;animation:nsRoll 5s linear infinite;filter:drop-shadow(0 0 5px rgba(143,227,255,.55))}
+.ns-sunset{background-image:linear-gradient(90deg,#ffc23d,#ff7a3d 45%,#ff4d8d);filter:drop-shadow(0 0 5px rgba(255,110,80,.45))}
+.ns-gold{background-image:linear-gradient(100deg,#c08a12,#ffd84d 25%,#fff7cf 40%,#ffd84d 55%,#c08a12 80%,#ffd84d 100%,#c08a12);background-size:200% 100%;animation:nsRoll 3s linear infinite;filter:drop-shadow(0 0 4px rgba(255,216,77,.5))}
+.ns-ember{background-image:linear-gradient(0deg,#ff2d1a,#ff7a3d 35%,#ffd84d 70%,#ff7a3d);background-size:100% 220%;animation:nsFlick 1.1s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px rgba(255,90,40,.7))}
+.ns-toxic{color:#4dff86!important;text-shadow:0 0 4px #3dff7a,0 0 12px rgba(61,255,122,.65);animation:nsPulse 1.6s ease-in-out infinite}
+.ns-glitch{color:#f4fbff!important;text-shadow:0 0 6px rgba(41,211,255,.5);animation:nsGlitch 2.6s steps(1) infinite}
+.ns-prism{background-image:linear-gradient(90deg,#ff4d4d,#ffd84d,#3dff7a,#29d3ff,#b46dff,#ff4dd8,#ff4d4d);background-size:200% 100%;animation:nsRoll 3.5s linear infinite;filter:drop-shadow(0 0 4px rgba(255,255,255,.3))}
+.ns-galaxy{background-image:radial-gradient(circle at 30% 40%,#fff 0 .7px,transparent 1.3px),radial-gradient(circle at 70% 70%,#fff 0 .6px,transparent 1.2px),linear-gradient(90deg,#5a4dff,#b46dff 35%,#ff4dd8 60%,#5a4dff);background-size:11px 9px,15px 12px,200% 100%;animation:nsGal 6s linear infinite;filter:drop-shadow(0 0 6px rgba(180,109,255,.7))}
+.ns-holo{background-image:linear-gradient(110deg,#dfe9ff,#ffffff 15%,#a8f0ff 30%,#ffc8f2 45%,#fff3b8 60%,#c8ffe6 75%,#ffffff 88%,#dfe9ff);background-size:200% 100%;animation:nsRoll 2.6s linear infinite;filter:drop-shadow(0 0 6px rgba(223,233,255,.8)) drop-shadow(0 0 14px rgba(168,240,255,.35))}
+@keyframes nsRoll{from{background-position:0 0}to{background-position:200% 0}}
+@keyframes nsFlick{from{background-position:0 0}to{background-position:0 100%}}
+@keyframes nsPulse{50%{filter:brightness(1.35)}}
+@keyframes nsGlitch{0%,84%,100%{text-shadow:0 0 6px rgba(41,211,255,.5)}86%{text-shadow:-2px 0 #ff2d55,2px 0 #29d3ff}90%{text-shadow:2px 1px #ff2d55,-2px -1px #29d3ff}94%{text-shadow:-1px 0 #ff2d55,1px 0 #29d3ff}}
+@keyframes nsGal{from{background-position:0 0,0 0,0 0}to{background-position:22px 9px,-30px 12px,200% 0}}
+@media(prefers-reduced-motion:reduce){.ns{animation:none!important}}
+.nstys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:12px}
+.nsty{flex-direction:column;align-items:stretch;gap:12px}
+.nsprev{display:grid;place-items:center;min-height:74px;padding:10px;border-radius:14px;background:radial-gradient(120% 120% at 50% 0%,color-mix(in srgb,var(--rc) 16%,transparent),transparent 70%),#0a1510;border:1px solid rgba(255,255,255,.07);font:800 24px/1.2 Rubik,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nsty.pr{background:linear-gradient(160deg,#1f2a3a,#131b26) padding-box,linear-gradient(120deg,#dfe9ff,#a8f0ff,#ffc8f2,#fff3b8) border-box;border:2px solid transparent}
+.nsty h3 small.prt{background:linear-gradient(90deg,#dfe9ff,#ffc8f2);color:#101b16}
+.nspick button span{font:800 15px Rubik,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
 #qc{touch-action:none;cursor:crosshair}
@@ -3826,7 +3851,7 @@ async function loadWallet(){
       if(!open){if(okUN(d.un)&&!UN){setUN(d.un,true);$('unm').hidden=true;}Object.assign(S,{bal:num(d.bal),wag:num(d.wag),won:num(d.won),rounds:num(d.rounds),best:num(d.best),cheat:!!d.cheat,gn:num(d.gn),g:(d.g&&typeof d.g==='object')?d.g:{},inv:(d.inv&&typeof d.inv==='object')?d.inv:(S.inv||{}),spent:num(d.spent)||num(S.spent),wins:num(d.wins),losses:num(d.losses),earned:num(d.earned),lost:num(d.lost),bigw:num(d.bigw),xp:d.xp!==undefined?num(d.xp):XP_PER*num(d.wag),xm:d.xm&&typeof d.xm==='object'?d.xm:(S.xm||{}),hb:Array.isArray(d.hb)?d.hb.slice(0,20):(Array.isArray(S.hb)?S.hb:[]),tx:Array.isArray(d.tx)?d.tx.slice(0,20):[],txc:Array.isArray(d.txc)?d.txc.slice(-500):[],ib:ibMerge(d.ib)});ibUI();xmN();S.lvr=d.lvr!==undefined?Math.max(1,num(d.lvr)):lvOf(S.xp).l;lvUI();
         S.acc=typeof d.acc==='string'&&d.acc?d.acc:(num(d.rounds)>0||okUN(d.un)&&!/^Player\d{4}$/.test(d.un)?'legacy':'');if(S.acc&&!d.acc)dirty=true;
         try{localStorage.setItem('lucky-chips',JSON.stringify(S));}catch(e){}shownBal=S.bal;$('bal').textContent=fmt(S.bal);balUI();}
-      synced=true;dirty=dirty||!!open||S.rounds>0;applyGrants();lvClaim();try{SHOP.ttCheck&&SHOP.ttCheck();}catch(e){}setAcc(S.acc||open?'ok':'need');}
+      synced=true;dirty=dirty||!!open||S.rounds>0;applyGrants();lvClaim();whoUI();try{SHOP.ttCheck&&SHOP.ttCheck();}catch(e){}setAcc(S.acc||open?'ok':'need');}
     else if(!(snap.metadata&&snap.metadata.fromCache)){synced=true;dirty=true;applyGrants();flush();setAcc(S.acc?'ok':'need');}
   }catch(e){}
 }
@@ -4021,7 +4046,7 @@ function subChat(g){
 }
 function renderChat(ms){
   const el=$('clog'),stick=el.scrollHeight-el.scrollTop-el.clientHeight<60;
-  el.innerHTML=ms.length?ms.map(m=>{const who=esc(m.uid&&m.uid===ME?(UN||'You'):nm(m.uid,m.un));
+  el.innerHTML=ms.length?ms.map(m=>{const mine=m.uid&&m.uid===ME,nc=window.SHOP&&SHOP.ns?SHOP.ns(mine?SHOP.myNs():m.ns):'',who=`<span class="${nc}">${esc(mine?(UN||'You'):nm(m.uid,m.un))}</span>`;
     if(m.k==='bet'){const bet=Number(m.bet)||0,net=(Number(m.win)||0)-bet,n=Number(m.n)||1;
       const tail=n>1?`${n} bets, ${esc(fmt(bet))} in total`:`bet ${esc(fmt(bet))} · ${esc(fx(Number(m.mult)||0))}`;
       return `<div class="cm ${net>0?'w':net<0?'l':''}"><b>${who}</b> ${net>0?'won '+esc(fmt(net)):net<0?'lost '+esc(fmt(-net)):'broke even'} <span>${tail}</span></div>`;}
@@ -4030,7 +4055,7 @@ function renderChat(ms){
 }
 async function post(g,data){
   if(!DB||!ME||canPost===false)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-  try{await DB.doc(`chat/${g}/m/${id}`).set({uid:ME,un:UN||'',ts:Date.now(),...data});}catch(e){canPost=false;chatRO();}
+  try{await DB.doc(`chat/${g}/m/${id}`).set({uid:ME,un:UN||'',ts:Date.now(),...(window.SHOP&&SHOP.myNs&&SHOP.myNs()?{ns:SHOP.myNs()}:{}),...data});}catch(e){canPost=false;chatRO();}
 }
 const AQ={};
 function announce(g,b,w,m){
@@ -4220,10 +4245,11 @@ $('gtf').addEventListener('submit',e=>{e.preventDefault();redeem($('gti').value)
 $('gate').addEventListener('click',e=>{if(e.target.closest('[data-gtx]')){$('gate').hidden=true;gateWant=null;}});
 $('lvP').addEventListener('click',lvRoad);$('lvR').addEventListener('click',e=>{if(e.target.id==='lvR'||e.target.closest('[data-lvx]'))$('lvR').hidden=true;});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lvR').hidden)$('lvR').hidden=true;});
-function whoUI(){const w=$('who');if(UN){w.innerHTML='<i>@</i>'+esc(UN)+' <span aria-hidden="true">✎</span>';w.hidden=false;}else w.hidden=true;$('lvP').hidden=w.hidden;lvUI();if(typeof ibUI==='function')ibUI();if(typeof dmUI==='function')dmUI();}
+function whoUI(){const w=$('who');if(UN){w.innerHTML='<i>@</i><span class="'+(window.SHOP&&SHOP.myNs?SHOP.ns(SHOP.myNs()):'')+'">'+esc(UN)+'</span> <span aria-hidden="true">✎</span>';w.hidden=false;}else w.hidden=true;$('lvP').hidden=w.hidden;lvUI();if(typeof ibUI==='function')ibUI();if(typeof dmUI==='function')dmUI();}
 function setUN(v,quiet){UN=v;try{localStorage.setItem('lucky-chips-name',v);}catch(e){}whoUI();dirty=true;if(typeof lobbyPresence==='function')lobbyPresence();
   if(!quiet)renderBoardAgain();}
 function renderBoardAgain(){if(boardRows.length)renderBoard(boardRows);}
+addEventListener('dfc-ns',()=>{whoUI();renderBoardAgain();if(view==='leaderboards')lbRender();});
 function unTaken(v){const l=v.toLowerCase();
   if(boardRows.some(r=>r.uid!==ME&&typeof r.un==='string'&&r.un.toLowerCase()===l))return true;
   if(R&&R.peers().some(p=>!p.isMe&&p.presence&&typeof p.presence.un==='string'&&p.presence.un.toLowerCase()===l))return true;
@@ -4860,11 +4886,12 @@ $('anclr').onclick=()=>{if(confirm('Clear all announcements for everyone?'))post
 /* ================= leaderboards page + shared rows ================= */
 function abN(n){n=Number(n)||0;const a=Math.abs(n),sg=n<0?'-':'';for(const [d,u] of BIGU)if(a>=d*.9995){const x=a/d;return sg+(x>=100?Math.round(x):+x.toFixed(x>=10?1:2))+u;}return sg+Math.round(a).toLocaleString();}
 function lbPf(r){return r.uid===ME&&window.SHOP&&SHOP.pubProf?SHOP.pubProf():r.pf;}
+function nsOf(r){if(!window.SHOP||!SHOP.ns)return '';const pf=lbPf(r);return SHOP.ns(pf&&pf.ns);}
 function lbTT(r){const pf=lbPf(r);return pf&&pf.tt&&window.SHOP&&SHOP.ttBadge?SHOP.ttBadge(pf.tt):'';}
 function lbLv(r){return Number(r.lv)>0?`<span class="lvtag" style="--lc:${LVC[lvTier(Number(r.lv))]}">${Math.min(LV_MAX,Math.floor(Number(r.lv)))}</span>`:'';}
 function lbAmt(n){return `<b class="${n>0?'pos':n<0?'neg':''}" title="${esc(fmt(n))} chips">${n>0?'+':''}${esc(abN(n))}</b>`;}
 function lbRow(r,i){const n=Number(r.net)||0,tt=lbTT(r);
-  return `<div class="lrow${r.uid===ME?' me':''}"><span class="rk">${i+1}</span><span class="nm"><button type="button" class="pfl" data-prof="${esc(r.uid)}" title="View profile">${lbAv(r)}<span class="lnm">${esc(nm(r.uid,r.un))}</span>${lbLv(r)}</button>${tt?`<span class="ltt">${tt}</span>`:''}</span>${lbAmt(n)}<span class="sm">Best hit ${r.best?esc(fx(Number(r.best))):'–'} · ${esc(fmt(Number(r.rounds)||0))} bets</span></div>`;}
+  return `<div class="lrow${r.uid===ME?' me':''}"><span class="rk">${i+1}</span><span class="nm"><button type="button" class="pfl" data-prof="${esc(r.uid)}" title="View profile">${lbAv(r)}<span class="lnm ${nsOf(r)}">${esc(nm(r.uid,r.un))}</span>${lbLv(r)}</button>${tt?`<span class="ltt">${tt}</span>`:''}</span>${lbAmt(n)}<span class="sm">Best hit ${r.best?esc(fx(Number(r.best))):'–'} · ${esc(fmt(Number(r.rounds)||0))} bets</span></div>`;}
 let LBALL=null,LBT=0,lbBusy=false;
 const lbOk=r=>!BANNED.has(r.uid)&&!LBHIDE.has(r.uid);
 async function lbLoad(){if(!DB||lbBusy||(LBALL&&Date.now()-LBT<30000))return;lbBusy=true;
@@ -4876,10 +4903,10 @@ function lbRender(){const root=$('lbRoot');if(!root)return;
   const live=boardRows.length?boardRows:(LBALL||[]),pool=(LBALL||live).filter(lbOk);
   const top=live.filter(lbOk).slice().sort((a,b)=>(Number(b.net)||0)-(Number(a.net)||0)).slice(0,10);
   const pod=(r,k)=>{if(!r)return '<div class="pod empty"><span class="pstep"></span></div>';const n=[14,8,5][k];let px='';for(let i=0;i<n;i++)px+=`<i style="--x:${(i*37+k*13)%100}%;--d:${(k===2?3.6:k===1?3:2.4)+((i*7)%10)/5}s;--t:${-((i*.71)%4).toFixed(2)}s;--s:${(k===0?5:k===1?4:3)+(i*5)%(k===0?5:3)}px;--w:${((i%5)-2)*9}px"></i>`;
-    return `<div class="pod p${k+1}${r.uid===ME?' me':''}">${k===0?'<span class="prays"></span><span class="pspot"></span>':''}<span class="pfx">${px}</span><span class="pmd">${k===0?CROWN:''}<i>${k+1}</i></span><button type="button" class="pfl pava" data-prof="${esc(r.uid)}" title="View profile"><span class="paura"></span><span class="pring"></span>${lbAv(r)}${lbLv(r)}</button><button type="button" class="pfl pnm2" data-prof="${esc(r.uid)}">${esc(nm(r.uid,r.un))}</button>${lbTT(r)?`<span class="ltt">${lbTT(r)}</span>`:''}${lbAmt(Number(r.net)||0)}<small>Best hit ${r.best?esc(fx(Number(r.best))):'–'} · ${esc(abN(Number(r.rounds)||0))} bets</small><span class="pstep"><em>${k+1}</em></span></div>`;};
+    return `<div class="pod p${k+1}${r.uid===ME?' me':''}">${k===0?'<span class="prays"></span><span class="pspot"></span>':''}<span class="pfx">${px}</span><span class="pmd">${k===0?CROWN:''}<i>${k+1}</i></span><button type="button" class="pfl pava" data-prof="${esc(r.uid)}" title="View profile"><span class="paura"></span><span class="pring"></span>${lbAv(r)}${lbLv(r)}</button><button type="button" class="pfl pnm2" data-prof="${esc(r.uid)}"><span class="${nsOf(r)}">${esc(nm(r.uid,r.un))}</span></button>${lbTT(r)?`<span class="ltt">${lbTT(r)}</span>`:''}${lbAmt(Number(r.net)||0)}<small>Best hit ${r.best?esc(fx(Number(r.best))):'–'} · ${esc(abN(Number(r.rounds)||0))} bets</small><span class="pstep"><em>${k+1}</em></span></div>`;};
   const mine=top.findIndex(r=>r.uid===ME);
   const games=Object.keys(GN).map(k=>{const rows=pool.filter(r=>r.gs&&typeof r.gs[k]==='number').sort((a,b)=>b.gs[k]-a.gs[k]).slice(0,3);
-    return `<article class="glc"><h3><span class="gi">${SMI[k]||''}</span>${GN[k]}</h3>${rows.length?`<ol>${rows.map((r,i)=>`<li class="${r.uid===ME?'me':''}"><span class="gm m${i+1}">${i+1}</span><button type="button" class="pfl" data-prof="${esc(r.uid)}" title="View profile">${lbAv(r)}<span class="lnm">${esc(nm(r.uid,r.un))}</span></button>${lbAmt(Number(r.gs[k])||0)}</li>`).join('')}</ol>`:'<p class="note">Nobody has played this yet. Be the first.</p>'}</article>`;}).join('');
+    return `<article class="glc"><h3><span class="gi">${SMI[k]||''}</span>${GN[k]}</h3>${rows.length?`<ol>${rows.map((r,i)=>`<li class="${r.uid===ME?'me':''}"><span class="gm m${i+1}">${i+1}</span><button type="button" class="pfl" data-prof="${esc(r.uid)}" title="View profile">${lbAv(r)}<span class="lnm ${nsOf(r)}">${esc(nm(r.uid,r.un))}</span></button>${lbAmt(Number(r.gs[k])||0)}</li>`).join('')}</ol>`:'<p class="note">Nobody has played this yet. Be the first.</p>'}</article>`;}).join('');
   root.innerHTML=`<div class="lbhero"><div class="lbbg"><i></i><i></i><i></i><i></i><i></i></div><div class="lbstars">${LBSTARS}</div><div class="lbhh"><span class="lbcr">${CROWN}</span><div><small>All-time</small><h1>Top 10</h1></div><p>The ten biggest winners in Dead Fresh history, ranked by net chips won across every game.${mine>=0?` <b>You're #${mine+1}.</b>`:''}</p></div>
     ${top.length?`<div class="podium">${pod(top[1],1)}${pod(top[0],0)}${pod(top[2],2)}</div><div class="lbrest">${top.slice(3).map((r,i)=>lbRow(r,i+3)).join('')}</div>`:'<p class="note">Nobody is on the board yet. Place a bet to take the top spot.</p>'}</div>
     <h2 class="shh glh">Game leaders <small>Top 3 in every game</small></h2>${LBALL?'':'<p class="note">Loading every player…</p>'}<div class="glb">${games}</div>`;}
