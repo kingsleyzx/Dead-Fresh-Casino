@@ -10,11 +10,11 @@
 
   // CPU skill: speed, reaction time (s), how keen it is to charge and to dodge, aim error, how far out it lets itself go
   const LV = {
-    easy: { m: 1.5, t: 'Easy', sp: .8, kg: .92, re: .45, ch: .25, dg: .2, aim: .45, edge: .6, cb: 0 },
-    mid: { m: 2.2, t: 'Medium', sp: .95, kg: 1.05, re: .26, ch: .5, dg: .5, aim: .2, edge: .68, cb: .6 },
-    hard: { m: 4, t: 'Hard', sp: 1, kg: 1.05, re: .23, ch: .55, dg: .52, aim: .16, edge: .7, cb: .7 }
+    easy: { m: 1.25, t: 'Easy', sp: .8, kg: .92, re: .45, ch: .25, dg: .2, aim: .45, edge: .6, cb: 0 },
+    mid: { m: 1.75, t: 'Medium', sp: .95, kg: 1.05, re: .26, ch: .5, dg: .5, aim: .2, edge: .68, cb: .6 },
+    hard: { m: 3.5, t: 'Hard', sp: 1, kg: 1.05, re: .23, ch: .55, dg: .52, aim: .16, edge: .7, cb: .7 }
   };
-  const RR0 = 210, WR = 30, YS = .6, VMAX = 215, CH_V = 650, CH_T = .26, CH_CD = 1.15, DG_V = 560, DG_T = .2, DG_CD = .95, HIT = 400, WINS = 2;
+  const RR0 = 210, WR = 30, YS = .6, VMAX = 215, CH_V = 650, CH_T = .26, CH_CD = 1.15, DG_V = 560, DG_T = .2, DG_CD = .95, HIT = 400, WINS = 4;
   const SHRINK_AT = 16, SHRINK_TO = 92, SHRINK_T = 22, STEP = 1 / 120;
   const COL = [
     { belt: '#c6f42d', dark: '#5f7d0c', skin: '#f2c6a0', sh: '#c98f66', hi: '#ffe3c9' },
@@ -223,11 +223,12 @@
   addEventListener('keyup', e => { if (KEY[e.key]) KS[KEY[e.key]] = 0; });
   addEventListener('blur', () => { for (const k in KS) KS[k] = 0; joy = null; });
 
+  const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement || ($('smWrap') && $('smWrap').classList.contains('gfull')));
   const loc = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
   function btnAt(x, y) { if (!L.btn) return ''; for (const b of L.btn) if (Math.hypot(x - b.x, y - b.y) < b.r * 1.15) return b.k; return ''; }
   cv.addEventListener('pointerdown', e => {
     if (e.pointerType === 'touch' && !touch) touch = true;
-    if (G.state !== 'play') { if (e.pointerType === 'touch' && !(D().MP.on && D().MP.g === 'sumo')) { e.preventDefault(); go(); } return; }
+    if (G.state !== 'play') { if ((e.pointerType === 'touch' || isFull()) && !(D().MP.on && D().MP.g === 'sumo')) { e.preventDefault(); go(); } return; }
     e.preventDefault();
     const [x, y] = loc(e), b = btnAt(x, y);
     if (b) { press(b); L.flash[b] = .18; return; }
@@ -402,7 +403,7 @@
     }
   }
   function pips(x, y, n, col, alignR) {
-    const S = L.S, r = 7 * S, gap = 20 * S;
+    const S = L.S, r = 6.5 * S, gap = 18 * S;
     for (let k = 0; k < WINS; k++) { const px = alignR ? x - k * gap : x + k * gap; ctx.beginPath(); ctx.arc(px, y, r, 0, Math.PI * 2); ctx.fillStyle = k < n ? col : 'rgba(255,255,255,.1)'; ctx.fill(); ctx.lineWidth = 2 * S; ctx.strokeStyle = k < n ? '#0b0f0b' : 'rgba(255,255,255,.35)'; ctx.stroke(); }
   }
   function drawHud(t) {
@@ -432,8 +433,8 @@
     const { W, S } = L, cy = L.CY + 88 * S;
     let t1, t2, col = '#fff4d6';
     if (G.state === 'done' && G.end) { t1 = G.end.t1; t2 = G.end.t2; col = G.end.r > 0 ? '#c6f42d' : G.end.r < 0 ? '#ff7a6a' : '#fff4d6'; }
-    else { t1 = 'Sumo'; t2 = `Push them out of the ring. Best of 3 rounds pays ${LV[G.lv].m}× on ${LV[G.lv].t}.`; }
-    if (touch && !(D().MP.on && D().MP.g === 'sumo')) t2 += G.state === 'done' ? ' Tap the ring to play again.' : ' Tap the ring to start.';
+    else { t1 = 'Sumo'; t2 = `Push them out of the ring. First to ${WINS} rounds pays ${LV[G.lv].m}× on ${LV[G.lv].t}.`; }
+    if ((touch || isFull()) && !(D().MP.on && D().MP.g === 'sumo')) t2 += (touch ? ' Tap' : ' Click') + (G.state === 'done' ? ' the ring to play again.' : ' the ring to start.');
     ctx.fillStyle = 'rgba(6,5,4,.55)'; ctx.fillRect(0, cy - 56 * S, W, 116 * S);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const f = Math.min(40 * S, W / (t1.length * .62 + 1));
@@ -491,7 +492,7 @@
     G.host = !!host; G.opp = String(nm || 'Friend').slice(0, 16); G.bet = D().MP.bet;
     Object.assign(NET, { mx: 0, my: 0, c: 0, d: 0, pc: 0, pd: 0, got: 0 }); IN.c = IN.d = 0;
     begin('mp');
-    D().say(`Match on vs ${G.opp}! First to win 2 rounds takes ${D().fmt(G.bet * 2)} chips.`, 'w');
+    D().say(`Match on vs ${G.opp}! First to win ${WINS} rounds takes ${D().fmt(G.bet * 2)} chips.`, 'w');
   }
   function mpTick(o) {
     const d = D(), MP = d.MP; if (G.vs !== 'mp' || !MP.room) return;
@@ -553,7 +554,7 @@
     d.wake(); const b = d.readBet(); if (!b) return; d.take(b, 'sumo');
     G.bet = b; G.opp = 'CPU'; G.host = true; begin('bot');
     d.tone(440, .12, 'square', .04); setTimeout(() => d.tone(660, .18, 'square', .04), 180);
-    d.say(`Push the CPU out of the ring! Win 2 rounds and your bet pays ${LV[G.lv].m}×.`, 'w');
+    d.say(`Push the CPU out of the ring! Win ${WINS} rounds and your bet pays ${LV[G.lv].m}×.`, 'w');
   }
   function forfeit() {
     if (G.state !== 'play') return;
@@ -587,6 +588,42 @@
   });
   $('smQuit').addEventListener('click', forfeit);
 
+  /* ---------- screen size: drag the corner grip, or go full screen ---------- */
+  const SZ = { w: 0, h: 0 }, wrap = $('smWrap');
+  try { const z = JSON.parse(localStorage.getItem('dfc-sumo-size') || 'null'); if (z && z.w > 0 && z.h > 0) Object.assign(SZ, z); } catch (_) {}
+  const heroOf = () => wrap.closest('.hero');
+  function colLimit(hero) { const cs = getComputedStyle(hero), cols = cs.gridTemplateColumns.split(' ').length, gap = parseFloat(cs.columnGap) || 0; return cols > 1 ? (hero.clientWidth - gap) * 1.65 / 2.65 : hero.clientWidth; }
+  function applySize(v) {
+    const board = $('board'), hero = heroOf(); if (!board || !hero) return;
+    if (!v || !SZ.w) { cv.style.height = ''; cv.style.aspectRatio = ''; cv.style.maxHeight = ''; if (board.dataset.sz === 'sm' || v) { board.style.width = ''; hero.classList.remove('gwide'); delete board.dataset.sz; } return; }
+    board.dataset.sz = 'sm'; // the board is shared with other games: only undo a size set here
+    hero.classList.remove('gwide'); const lim = colLimit(hero), wide = SZ.w > lim + 4;
+    hero.classList.toggle('gwide', wide);
+    const w = Math.max(Math.min(360, hero.clientWidth), Math.min(SZ.w, wide ? hero.clientWidth : lim)), h = Math.max(260, Math.min(SZ.h, innerHeight * .92));
+    board.style.width = w + 'px'; cv.style.height = h + 'px'; cv.style.aspectRatio = 'auto'; cv.style.maxHeight = 'none';
+  }
+  (function grip() {
+    const g = $('smGrip'); if (!g) return; let st = null;
+    g.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); st = { x: e.clientX, y: e.clientY, w: $('board').offsetWidth, h: cv.offsetHeight, id: e.pointerId }; try { g.setPointerCapture(e.pointerId); } catch (_) {} });
+    g.addEventListener('pointermove', e => { if (!st || e.pointerId !== st.id) return; SZ.w = st.w + (e.clientX - st.x); SZ.h = st.h + (e.clientY - st.y); applySize(true); });
+    const end = e => { if (!st || e.pointerId !== st.id) return; st = null; try { localStorage.setItem('dfc-sumo-size', JSON.stringify(SZ)); } catch (_) {} };
+    g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+    g.addEventListener('dblclick', () => { SZ.w = SZ.h = 0; try { localStorage.removeItem('dfc-sumo-size'); } catch (_) {} applySize(true); });
+    g.addEventListener('keydown', e => {
+      const d = { ArrowRight: [40, 0], ArrowLeft: [-40, 0], ArrowDown: [0, 30], ArrowUp: [0, -30] }[e.key]; if (!d) return;
+      e.preventDefault(); e.stopPropagation(); SZ.w = (SZ.w || $('board').offsetWidth) + d[0]; SZ.h = (SZ.h || cv.offsetHeight) + d[1]; applySize(true);
+      try { localStorage.setItem('dfc-sumo-size', JSON.stringify(SZ)); } catch (_) {}
+    });
+  })();
+  function fullscreen() {
+    const fe = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fe || wrap.classList.contains('gfull')) { if (fe) (document.exitFullscreen || document.webkitExitFullscreen).call(document); wrap.classList.remove('gfull'); return; }
+    const rq = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
+    if (rq) Promise.resolve(rq.call(wrap)).catch(() => wrap.classList.add('gfull')); else wrap.classList.add('gfull');
+  }
+  $('smFull').addEventListener('click', e => { e.stopPropagation(); fullscreen(); });
+  addEventListener('resize', () => { if (on && SZ.w) applySize(true); });
+
   /* ---------- loop ---------- */
   let raf = 0, last = 0, acc = 0;
   function frame(tm) {
@@ -600,7 +637,7 @@
     if (on || G.state === 'play') raf = requestAnimationFrame(frame);
   }
   function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
-  function show(v) { on = v; if (v) { ui(); kick(); } else { joy = null; for (const k in KS) KS[k] = 0; } }
+  function show(v) { on = v; applySize(v); if (v) { ui(); kick(); } else { joy = null; for (const k in KS) KS[k] = 0; wrap.classList.remove('gfull'); } }
   addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 
   window.SM = {

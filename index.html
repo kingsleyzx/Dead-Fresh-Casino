@@ -468,7 +468,15 @@ input:focus,select:focus{border-color:var(--cyan)}
 @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
 #qc{touch-action:none;cursor:crosshair}
 #hc{touch-action:none;cursor:pointer}
-#smc{aspect-ratio:16/10;touch-action:none;border-radius:12px;background:#0f0b09;cursor:pointer;user-select:none;-webkit-user-select:none}
+#smWrap{position:relative;width:100%}
+#smWrap .smview{top:52px;bottom:auto;right:auto;left:50%;transform:translateX(-50%);padding:3px}
+#smWrap .smview button{width:34px;height:34px}
+@media(pointer:coarse){#smGrip{display:none}}
+#smWrap:fullscreen{width:100vw;height:100vh;background:#0f0b09}
+#smWrap:fullscreen #smc,#smWrap.gfull #smc{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0}
+#smWrap.gfull{position:fixed!important;inset:0;width:100vw;height:100dvh;z-index:1000;background:#0f0b09}
+#smWrap:fullscreen .ggrip,#smWrap.gfull .ggrip{display:none}
+#smc{display:block;width:100%;max-height:82vh;aspect-ratio:16/10;touch-action:none;border-radius:12px;background:#0f0b09;cursor:pointer;user-select:none;-webkit-user-select:none}
 @media(max-width:600px){#smc{aspect-ratio:4/5}}
 .vs{margin-top:16px;border:2px solid var(--line);border-radius:14px;background:var(--p2);padding:12px 14px;box-shadow:0 0 18px rgba(240,142,76,.12)}
 .vshead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
@@ -2908,7 +2916,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
         <div class="mgrid" id="mg" hidden></div>
         <div id="tw" hidden></div>
         <canvas id="gxc" aria-label="Chicken Dash road. Tap the road or press the right arrow to hop to the next lane." hidden></canvas>
-        <canvas id="smc" aria-label="Sumo ring. Move with WASD, the arrow keys or the on-screen stick; Space or the Charge button charges, Shift or the Dodge button dodges." hidden></canvas>
+        <div id="smWrap" hidden><canvas id="smc" aria-label="Sumo ring. Move with WASD, the arrow keys or the on-screen stick; Space or the Charge button charges, Shift or the Dodge button dodges." tabindex="0"></canvas><div class="gview smview"><button id="smFull" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button class="ggrip" id="smGrip" aria-label="Resize the ring. Drag the corner, or use the arrow keys. Double-click to reset." title="Drag to resize · double-click to reset"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M18 8L8 18M18 13l-5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
         <canvas id="qc" aria-label="Pool table" hidden></canvas>
         <canvas id="wc" aria-label="Prize wheel" hidden></canvas>
         <canvas id="hc" aria-label="Table hockey rink. Move your mouse or drag on it, or use the arrow keys, to move your mallet." tabindex="0" hidden></canvas>
@@ -3009,10 +3017,10 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
       </div>
       <div id="o-sumo" hidden>
         <span class="lab">Opponent</span>
-        <div class="seg" id="smDiff"><button data-v="easy">Easy 1.5×</button><button data-v="mid">Medium 2.2×</button><button data-v="hard">Hard 4×</button></div>
+        <div class="seg" id="smDiff"><button data-v="easy">Easy 1.25×</button><button data-v="mid">Medium 1.75×</button><button data-v="hard">Hard 3.5×</button></div>
         <div class="kv" style="margin-top:12px"><div><b id="smYou">0</b><span>Your rounds</span></div><div><b id="smOpp">0</b><span id="smOppL">CPU rounds</span></div></div>
         <div class="cbtns"><button id="smQuit" disabled>Forfeit</button></div>
-        <p class="note" style="margin-top:10px">Shove the other wrestler out of the ring. First to win 2 rounds takes the match: beat the CPU and your bet is multiplied, lose and it's gone. <b>Charge</b> dashes forward and slams whoever it hits; <b>Dodge</b> sidesteps, and a charge goes straight through you, so a good dodge can send them flying past. If nobody gives, the ring starts shrinking. Keys: WASD or arrows to move, Space to charge, Shift to dodge. On a phone, drag anywhere on the ring to move and use the two buttons. Against a friend, winner takes both bets.</p>
+        <p class="note" style="margin-top:10px">Shove the other wrestler out of the ring. First to win 4 rounds takes the match: beat the CPU and your bet is multiplied, lose and it's gone. <b>Charge</b> dashes forward and slams whoever it hits; <b>Dodge</b> sidesteps, and a charge goes straight through you, so a good dodge can send them flying past. If nobody gives, the ring starts shrinking. Keys: WASD or arrows to move, Space to charge, Shift to dodge. On a phone, drag anywhere on the ring to move and use the two buttons. Drag the corner grip to make the ring bigger (double-click it to reset), or use the full-screen button. Against a friend, winner takes both bets.</p>
       </div>
       <div id="o-chess" hidden>
         <span class="lab">Opponent</span>
@@ -4559,7 +4567,7 @@ const V={
   dice:{t:'Dice',s:'Set a target, pick over or under, and roll a number from 0 to 100. The narrower your odds, the bigger the payout.'},
   wheel:{t:'Wheel',s:'Spin the prize wheel. Pick a risk level: low pays small and often, high pays almost never but big.'},
   chess:{t:'Chess',s:'A hand-turned 3D set on a walnut and maple board. Bet, then beat the bot or challenge a friend: win and your chips are multiplied.'},
-  sumo:{t:'Sumo',s:'Shove the other wrestler out of the ring. Charge to slam them, dodge to make them miss, and if nobody gives, the ring starts shrinking. Best of three rounds against the CPU or a friend.'},
+  sumo:{t:'Sumo',s:'Shove the other wrestler out of the ring. Charge to slam them, dodge to make them miss, and if nobody gives, the ring starts shrinking. First to win 4 rounds takes it, against the CPU or a friend.'},
   golf:{t:'Mini Golf',s:'Five hand-built 3D holes, from the clubhouse green to a neon night course. Take fewer strokes than the bot or a friend and your bet is multiplied.'}
 };
 let view='plinko';
@@ -4600,7 +4608,7 @@ function show(v){
   $('gfs').hidden=v!=='golf';$('o-golf').hidden=v!=='golf';GF.show(v==='golf');
   $('gxc').hidden=v!=='chicken';$('o-chicken').hidden=v!=='chicken';$('alt').classList.remove('gxcash');GX.show(v==='chicken');
   $('tw').hidden=v!=='towers';$('o-towers').hidden=v!=='towers';TW.show(v==='towers');
-  $('smc').hidden=v!=='sumo';$('o-sumo').hidden=v!=='sumo';SM.show(v==='sumo');
+  $('smWrap').hidden=v!=='sumo';$('o-sumo').hidden=v!=='sumo';SM.show(v==='sumo');
   $('chatTitle').textContent=V[v].t+' chat';subChat(v);
   drawRecent();vsUI();
 }

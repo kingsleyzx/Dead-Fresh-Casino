@@ -1458,7 +1458,8 @@
   function colLimit(hero) { const cs = getComputedStyle(hero), cols = cs.gridTemplateColumns.split(' ').length, gap = parseFloat(cs.columnGap) || 0; return cols > 1 ? (hero.clientWidth - gap) * 1.65 / 2.65 : hero.clientWidth; }
   function applySize(on) {
     const s = $('gfs'), board = $('board'), hero = heroOf(); if (!s || !board || !hero) return;
-    if (!on || !SZ.w) { board.style.width = ''; s.style.height = ''; s.style.aspectRatio = ''; s.style.maxHeight = ''; hero.classList.remove('gwide'); return; }
+    if (!on || !SZ.w) { s.style.height = ''; s.style.aspectRatio = ''; s.style.maxHeight = ''; if (board.dataset.sz === 'gf' || on) { board.style.width = ''; hero.classList.remove('gwide'); delete board.dataset.sz; } return; }
+    board.dataset.sz = 'gf'; // Sumo shares the board, so only undo a size Golf set
     hero.classList.remove('gwide'); const lim = colLimit(hero), wide = SZ.w > lim + 4;
     hero.classList.toggle('gwide', wide);
     const w = Math.max(Math.min(420, hero.clientWidth), Math.min(SZ.w, wide ? hero.clientWidth : lim)), h = Math.max(260, Math.min(SZ.h, innerHeight * .92));
