@@ -3007,8 +3007,12 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const MAXB=1e21; // the most chips one account can hold (1 sextillion)
-const fmt=n=>(Math.round(n*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});
+const MAXB=1e33; // the most chips one account can hold (1 decillion)
+// short names for big numbers, biggest first: used to read amounts like 200qd and to show them on the leaderboards
+const BIGU=[[1e33,'DC'],[1e30,'NO'],[1e27,'OC'],[1e24,'SP'],[1e21,'SX'],[1e18,'QN'],[1e15,'QD'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];
+const BIGIN={k:1e3,m:1e6,b:1e9,t:1e12,q:1e15,qa:1e15,qd:1e15,qn:1e18,qi:1e18,sx:1e21,sp:1e24,oc:1e27,no:1e30,dc:1e33};
+const bigAmt=v=>{const m=/^(\d+(?:\.\d+)?)([a-z]{1,2})?$/i.exec(String(v||'').trim().replace(/[,_ ]/g,''));if(!m)return NaN;const u=(m[2]||'').toLowerCase();if(u&&!BIGIN[u])return NaN;return Number(m[1])*(u?BIGIN[u]:1);};
+const fmt=n=>Math.abs(n)>=1e15?Number(n).toLocaleString(undefined,{maximumSignificantDigits:15}):(Math.round(n*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});
 const fx=m=>(m>=100?Math.round(m):m>=10?m.toFixed(1):m.toFixed(2))+'×';
 const Cn=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r;};
 
@@ -3954,7 +3958,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){dmLoad();
 const TX_MAX=.25,TX_KEEP=14*864e5;
 function txOut(){const now=Date.now();S.tx=(Array.isArray(S.tx)?S.tx:[]).filter(t=>t&&typeof t.id==='string'&&typeof t.to==='string'&&t.n>0&&now-t.ts<TX_KEEP).slice(0,20);return S.tx;}
 function txCap(){return Math.floor(Math.max(0,S.bal)*TX_MAX);}
-function txAmt(v){const m=String(v||'').trim().toLowerCase().replace(/[, ]/g,'').match(/^(\d+(?:\.\d+)?)([kmbt]?)$/);if(!m)return NaN;return Math.floor(Number(m[1])*({'':1,k:1e3,m:1e6,b:1e9,t:1e12})[m[2]]);}
+function txAmt(v){return Math.floor(bigAmt(v));}
 let txTo=null;
 function sendOpen(uid,un){if(!uid||uid===ME)return;if(!DB||!ME||canPost===false)return say('Sending chips needs an online account.','l');txTo={uid,un:un||'Player'};
   $('sdh').textContent=`Send chips to @${txTo.un}`;$('sdi').value='';$('sderr').textContent='';sdUI();$('sdm').hidden=false;setTimeout(()=>$('sdi').focus(),30);}
@@ -4002,7 +4006,7 @@ $('lbRows').addEventListener('click',e=>{const b=e.target.closest('[data-prof]')
 function lbAv(r){const pf=r.uid===ME&&window.SHOP&&SHOP.pubProf?SHOP.pubProf():r.pf,av=pf&&typeof pf.av==='string'?pf.av:'',n=nm(r.uid,r.un)||'?';
   return `<span class="lav">${(av&&SHOP.av(av,n))||`<span>${esc((n.replace(/^@/,'')[0]||'?').toUpperCase())}</span>`}</span>`;}
 function renderBoard(rows){
-  rows=rows.filter(r=>!BANNED.has(r.uid)&&!LBHIDE.has(r.uid)).slice(0,10);
+  rows=rows.filter(r=>!BANNED.has(r.uid)&&!LBHIDE.has(r.uid)).sort((a,b)=>(Number(b.net)||0)-(Number(a.net)||0)).slice(0,10);
   if(!rows.length){$('lbRows').innerHTML='<p class="note">Nobody is on the board yet. Place a bet to take the top spot.</p>';return;}
   const top=Math.max(1,...rows.map(r=>Math.abs(Number(r.net)||0)));
   $('lbRows').innerHTML=rows.map((r,i)=>lbRow(r,i)).join('');
@@ -4854,7 +4858,7 @@ $('anf').addEventListener('submit',async e=>{e.preventDefault();const v=$('ani')
 $('anclr').onclick=()=>{if(confirm('Clear all announcements for everyone?'))postAnn('');};
 
 /* ================= leaderboards page + shared rows ================= */
-function abN(n){n=Number(n)||0;const a=Math.abs(n),sg=n<0?'-':'';for(const [d,u] of [[1e21,'Sx'],[1e18,'Qn'],[1e15,'Qd'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']])if(a>=d*.9995){const x=a/d;return sg+(x>=100?Math.round(x):+x.toFixed(x>=10?1:2))+u;}return sg+Math.round(a).toLocaleString();}
+function abN(n){n=Number(n)||0;const a=Math.abs(n),sg=n<0?'-':'';for(const [d,u] of BIGU)if(a>=d*.9995){const x=a/d;return sg+(x>=100?Math.round(x):+x.toFixed(x>=10?1:2))+u;}return sg+Math.round(a).toLocaleString();}
 function lbPf(r){return r.uid===ME&&window.SHOP&&SHOP.pubProf?SHOP.pubProf():r.pf;}
 function lbTT(r){const pf=lbPf(r);return pf&&pf.tt&&window.SHOP&&SHOP.ttBadge?SHOP.ttBadge(pf.tt):'';}
 function lbLv(r){return Number(r.lv)>0?`<span class="lvtag" style="--lc:${LVC[lvTier(Number(r.lv))]}">${Math.min(LV_MAX,Math.floor(Number(r.lv)))}</span>`:'';}
@@ -4990,8 +4994,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ================= admin console ================= */
 const alog=$('alog'),acmd=$('acmd'),ahist=[];let ah=0;
 function log(t,k){const d=document.createElement('div');d.className=k||'';d.textContent=t;alog.append(d);alog.scrollTop=alog.scrollHeight;}
-// amounts: 50k, 2.5m, 3b, 1t, 200qd (quadrillion), 4qn (quintillion), 1sx (sextillion)
-const amt=v=>{const m=/^(\d+(?:\.\d+)?)(k|m|b|t|qd|qa|q|qn|qi|sx)?$/i.exec(String(v||'').replace(/[,_]/g,''));return m?Number(m[1])*({k:1e3,m:1e6,b:1e9,t:1e12,q:1e15,qa:1e15,qd:1e15,qn:1e18,qi:1e18,sx:1e21}[(m[2]||'').toLowerCase()]||1):NaN;};
+// amounts: 50k, 2.5m, 3b, 1t, 200qd, 4qn, 1sx, 2sp, 5oc, 1no, 1dc
+const amt=bigAmt;
 const CAP=MAXB;
 async function codesCmd(a,c){
   if(!DB||!ME)return log('Not connected to the server.','er');
@@ -5013,7 +5017,7 @@ async function codesCmd(a,c){
     log(`New invite code${n>1?'s':''} (each works once):\n`+fresh.map(prettyCode).join('\n'),'ok');}
   catch(e){log('Could not save the codes. Only admins can make them.','er');}}
 const CMDS=[
-  ['Chips',[['give <amount>','Add chips to you: 500, 25k, 3m, 1b, 2t, 200qd (quadrillion), 5qn (quintillion), 1sx (sextillion)'],['take <amount>','Remove chips from you'],['set <amount>','Set your balance exactly'],
+  ['Chips',[['give <amount>','Add chips to you: 500, 25k, 3m, 1b, 2t, 200qd, 5qn, 1sx, 2sp, 3oc, 4no, 1dc (quadrillion up to decillion)'],['take <amount>','Remove chips from you'],['set <amount>','Set your balance exactly'],
     ['give <name> <amount>','Send chips to any player'],['take <name> <amount>','Take chips from a player'],['set <name> <amount>',"Set a player's balance"]]],
   ['Titles and items',[['title <name> <title>','Give a player any title, like title kingsley quintillionaire'],['titles','List every title you can give'],
     ['spawn <weapon>','Add a weapon to your inventory (spawn all for every weapon)'],['playanimation [weapon]',"Play a weapon's win animation (your equipped one if you leave it out)"]]],
@@ -5052,7 +5056,7 @@ function run(raw){
     SHOP.finisher(w.id,UN||'You',{mine:true});log(`Playing the ${w.n} animation.`,'ok');return;}
   if(c==='leaderboardremove'||c==='lbremove'||c==='leaderboardadd'||c==='lbadd'){lbHide(arg,/remove/.test(c));return;}
   if(c==='help'||c==='?')log(HELP);
-  else if(c==='give'||c==='add'){const n=amt(arg);if(!(n>0))return log('Usage: give <amount>, like give 1m or give 200qd','er');S.bal=Math.min(CAP,S.bal+n);save();balUI('up');rain(Math.min(170,30+Math.log10(n)*16));[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.06),i*80));log(`+${fmt(n)} chips. Balance is now ${fmt(S.bal)}.`,'ok');}
+  else if(c==='give'||c==='add'){const n=amt(arg);if(!(n>0))return log('Usage: give <amount>, like give 1m or give 200qd','er');const b0=S.bal;S.bal=Math.min(CAP,S.bal+n);save();balUI('up');rain(Math.min(170,30+Math.log10(n)*16));[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.06),i*80));log(`+${fmt(S.bal-b0)} chips${S.bal>=CAP&&n>S.bal-b0?` (that's the most anyone can hold, ${abN(CAP)})`:''}. Balance is now ${fmt(S.bal)}.`,'ok');}
   else if(c==='take'){const n=amt(arg);if(!(n>0))return log('Usage: take <amount>','er');S.bal=Math.max(0,S.bal-n);save();balUI('down');log(`Balance is now ${fmt(S.bal)}.`,'ok');}
   else if(c==='set'){const n=amt(arg);if(!(n>=0))return log('Usage: set <amount>, like set 50k','er');const up=n>S.bal;S.bal=Math.min(CAP,n);save();balUI(up?'up':'down');if(up)rain(80);log(`Balance set to ${fmt(S.bal)}.`,'ok');}
   else if(c==='crash'||c==='rig'){const n=Number(String(arg||'').replace(/x|×/i,''));if(!(n>=1))return log('Usage: crash <multiplier>, like crash 25','er');X.rig=Math.min(1e6,Math.floor(n*100)/100);S.cheat=true;save();log(`Next Crash round stops at ${fx(X.rig)}.`,'ok');}
