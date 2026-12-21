@@ -2584,6 +2584,11 @@ body:not(.shopmode) .big .num,body:not(.shopmode) .cols .num{background:linear-g
 body:not(.shopmode){--g1:#f6e3a8;--g2:#e3c27a;--g3:#a87a2e;--gl:rgba(227,194,122,.3);--gx:linear-gradient(120deg,#f6e3a8,#e3c27a 50%,#a87a2e)}
 body:not(.shopmode)::before{inset:0;animation:none;transform:none;background:radial-gradient(70vmax 46vmax at 72% -12%,rgba(61,255,162,.12),transparent 62%),radial-gradient(60vmax 44vmax at 0% 108%,rgba(227,194,122,.1),transparent 60%),radial-gradient(40vmax 30vmax at 100% 72%,rgba(198,244,45,.05),transparent 70%),radial-gradient(130vmax 90vmax at 50% 30%,#0d241a,#06110c 55%,#030806)}
 body:not(.shopmode)::after{opacity:1;-webkit-mask:none;mask:none;background:radial-gradient(ellipse 95% 75% at 50% 28%,transparent 48%,rgba(0,0,0,.6)),repeating-linear-gradient(45deg,rgba(227,194,122,.05) 0 1px,transparent 1px 42px),repeating-linear-gradient(-45deg,rgba(227,194,122,.05) 0 1px,transparent 1px 42px)}
+#marble{position:fixed;inset:0;width:100vw;height:100vh;z-index:-2;pointer-events:none;transition:opacity .5s}
+body.shopmode #marble,body:not(.marble) #marble{display:none}
+body.mdim #marble{opacity:.42}
+body.marble:not(.shopmode)::before{display:none}
+body.marble:not(.shopmode)::after{background:radial-gradient(560px 230px at 420px 200px,rgba(2,18,12,.62),transparent 75%),linear-gradient(180deg,transparent 55%,rgba(2,14,10,.35))}
 /* sidebar */
 body:not(.shopmode) .side{background:linear-gradient(180deg,rgba(5,14,10,.94),rgba(2,7,5,.96));border-image:linear-gradient(180deg,rgba(246,227,168,.55),rgba(227,194,122,.08) 50%,rgba(227,194,122,.35)) 1}
 body:not(.shopmode) #tabs a[aria-current=page]{background:linear-gradient(100deg,rgba(227,194,122,.16),rgba(227,194,122,.02) 75%);box-shadow:inset 0 0 0 1px rgba(227,194,122,.45),inset 3px 0 0 var(--g2),0 12px 30px -16px rgba(227,194,122,.6);color:var(--g1)}
@@ -3131,6 +3136,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 <script src="chicken.js"></script>
 <script src="towers.js"></script>
 <script src="sumo.js"></script>
+<script src="marble.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
