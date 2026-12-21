@@ -5230,7 +5230,7 @@ async function adminLogin(){if(!window.LC)return;const pw=prompt('Admin password
 let last=performance.now();
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;pUpdate(dt);xUpdate(dt);qUpdate(dt);wUpdate(dt);hUpdate(dt);mpTick();tweenBal(dt);fxTick(dt);if(view==='plinko')pDraw();if(view==='crash')xDraw();if(view==='pool')qDraw();if(view==='wheel')wDraw();if(view==='hockey')hDraw();requestAnimationFrame(frame);}
 
-window.DFC={sendOpen,dmOpen,GN,hr,hrk,popCard,get ADMIN(){return ADMIN;},lvOf,lvTier,LVC,LV_MAX,Q,qRack,qDraw,qPk,get R(){return R;},myPeer,others,pname,lobbyPresence,openCasino,A,fx,voidTax,ctoast,get S(){return S;},save,balUI,readBet,take,pay,say,addRecent,winSound,loseSound,tone,wake,burst,fmt,esc,mpResult,MP,get view(){return view;},get UN(){return UN;}};
+window.DFC={sendOpen,dmOpen,GN,hr,hrk,popCard,get ADMIN(){return ADMIN;},lvOf,lvTier,LVC,LV_MAX,Q,qRack,qDraw,qPk,get R(){return R;},myPeer,others,pname,lobbyPresence,openCasino,A,fx,voidTax,ctoast,get S(){return S;},save,balUI,readBet,take,pay,say,addRecent,winSound,loseSound,tone,wake,burst,get AC(){return ac;},fmt,esc,mpResult,MP,get view(){return view;},get UN(){return UN;}};
 function start(){
   wBuild();dUI();mSkin();show(location.hash.slice(1)||'home');balUI();initShared();initRoom();unInit();shownBal=S.bal;$('bal').textContent=fmt(S.bal);
   window.claude?.hot?.snapshot?.(()=>({view}));
