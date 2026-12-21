@@ -18,7 +18,7 @@
 
   const MODES = {
     streak: { n: 'Hot Streak', pot: 1, g: 'streak', d: 'Flip cards as a table. Ride the streak to stack points or bank them before an ice card freezes everyone still in. Most points after 5 rounds takes the pot.' },
-    spill: { n: 'Spill', pot: 1, g: 'spill', d: 'A card game for the whole table. Match the color or the symbol, slow the next player down with Block, Flip, +2 and Wild +4 cards, and call Last card! when you play down to one, or draw 2. First to empty their hand takes the pot. Each AI seat adds 0.75× to the pot.' },
+    spill: { n: 'Spill', pot: 1, g: 'spill', d: 'A card game for the whole table. Match the color or the symbol, slow the next player down with Block, Flip, +2 and Wild +4 cards, and when someone plays down to one card, everyone races: they tap Last card! to stay safe, anyone else taps Catch! to make them draw 2. First to empty their hand takes the pot. Each AI seat adds 0.75× to the pot.' },
     golf: { n: 'Mini Golf', pot: 1, g: 'golf', d: 'Five 3D holes, one putt at a time in turn. Fewest strokes takes the pot. With AI in the game, a win pays 1.5× on Easy, 1.75× on Medium and 3× on Hard.' },
     pool: { n: 'Pool', pot: 1, g: 'pool', noai: 1, d: 'Players only, no AI. One shot each, in turn, on the same table. Most balls potted takes the pot. Needs at least 2 players.' },
     crash: { n: 'Crash', pot: 0, g: 'crash', d: 'One rocket for the whole party. Everyone picks their own moment to cash out, and the graph shows where each player jumped.' },
@@ -151,7 +151,7 @@
   function bump() {
     H.rev++;
     const t = now();
-    if (H.g) { H.g.rm = HP.dl ? Math.max(0, Math.round(HP.dl - t)) : 0; if (HP.t0 && H.g.ph === 'fly') H.g.el = Math.round(t - HP.t0); }
+    if (H.g) { H.g.rm = HP.dl ? Math.max(0, Math.round(HP.dl - t)) : 0; if (H.g.ct && !H.g.ct.r && HP.ctEnd) H.g.ct.left = Math.max(0, Math.round(HP.ctEnd - t)); if (HP.t0 && H.g.ph === 'fly') H.g.el = Math.round(t - HP.t0); }
     pub();
     const lk = JSON.stringify(window.PARTY.lobby()); if (lk !== P.lobK) { P.lobK = lk; D().lobbyPresence && D().lobbyPresence(); }
     P.s = H; P.rev = H.rev; P.recv = t; P.dl = HP.dl || 0;
@@ -561,7 +561,8 @@
   /* ---- Spill: a shedding card game. Match the color or the symbol; first to empty their hand takes the pot ----
      Hands stay private: the host seals each player's hand with a key only that player can open
      (ECDH P-256 key agreement, then AES-GCM), so the shared table only ever shows how many cards people hold. */
-  const SPC = { l: ['Lime', '#c6f42d'], s: ['Sky', '#29d3ff'], f: ['Flame', '#ff7a3d'], v: ['Violet', '#b46dff'] };
+  const SPC = { l: ['Lime', '#c6f42d', '#5a8a00'], s: ['Sky', '#29d3ff', '#0b86c2'], f: ['Flame', '#ff7a3d', '#e0441a'], v: ['Violet', '#b46dff', '#7d36d8'] };
+  const SPCT = 4500; // how long the Last card / Catch race stays open
   const SPK = 'lsfv', SPT = 25000, SPMAX = 600;
   const spCard = c => typeof c === 'string' && /^([lsfv][0-9SRD]|x[WF])$/.test(c);
   const spOk = (c, top, col) => c[0] === 'x' || c[0] === col || (top[0] !== 'x' && c[1] === top[1]);
@@ -623,13 +624,14 @@
       const g = H.g; if (g.ph === 'end') return false;
       for (const m of H.mem) if (!m.bot && m.id !== P.me && IN[m.id] && typeof IN[m.id].ek === 'string' && IN[m.id].ek !== HP.ek[m.id]) { HP.ek[m.id] = IN[m.id].ek; Promise.resolve().then(spSeal); }
       if (g.ph === 'deal') { if (t < HP.dl) return false; g.ph = 'play'; SP.at(H, g, t); return true; }
+      const cc = SP.ctTick(H, g, IN, t);
       const cur = memOf(H, g.turn); if (!cur) return SP.adv(H, g, 1, t);
-      if (cur.bot) return t >= HP.bt ? SP.bot(H, g, cur.id, t) : false;
+      if (cur.bot) return (t >= HP.bt ? SP.bot(H, g, cur.id, t) : false) || cc;
       if (cur.gone && HP.dl - t > 3000) HP.dl = t + 3000;
       const pr = IN[cur.id], a = pr && pr.it && pr.it.sp;
       if (a && a.k === SP.key(H) && SP.act(H, g, cur.id, a, t)) return true;
       if (t >= HP.dl) { if (g.dr) SP.keep(H, g, cur.id, t, 1); else SP.draw(H, g, cur.id, t, 1); return true; }
-      return false;
+      return cc;
     },
     act(H, g, id, a, t) {
       if (a.a === 'd') { if (g.dr) return false; SP.draw(H, g, id, t, 0); return true; }
@@ -638,7 +640,7 @@
       const h = HP.hands[id], c = a.c;
       if (!h.includes(c) || !spOk(c, g.top, g.col) || (g.dr && c !== HP.drawn)) return false;
       if (c[0] === 'x' && !(typeof a.col === 'string' && a.col.length === 1 && SPK.includes(a.col))) return false;
-      SP.play(H, g, id, c, a.col, !!a.lc, t); return true;
+      SP.play(H, g, id, c, a.col, t); return true;
     },
     pull(g) {
       if (!HP.deck.length) { const top = HP.disc.pop(); HP.deck = shuffle(HP.disc); HP.disc = [top]; }
@@ -653,14 +655,14 @@
       return SP.adv(H, g, 1, t);
     },
     keep(H, g, id, t, auto) { g.ev = { id, a: 'k', auto: auto ? 1 : 0 }; return SP.adv(H, g, 1, t); },
-    play(H, g, id, c, col, lc, t) {
+    play(H, g, id, c, col, t) {
       const h = HP.hands[id]; h.splice(h.indexOf(c), 1); HP.hv[id]++; g.n[id] = h.length;
       HP.disc.push(c); g.top = c; g.col = c[0] === 'x' ? col : c[0]; g.dr = 0; HP.drawn = null; g.k++;
       g.pile = g.pile.concat([[c, g.col, Math.round(Math.random() * 30 - 15)]]).slice(-4);
       const ev = g.ev = { id, a: 'p', c, col: g.col };
       Promise.resolve().then(spSeal);
       if (!h.length) return potFinish(H, g, x => g.n[x], true);
-      if (h.length === 1) { if (lc) g.lc[id] = 1; else { ev.pen = SP.give(g, id, 2); } }
+      if (h.length === 1) SP.ctOpen(H, g, id, t);
       if (g.k >= SPMAX) return potFinish(H, g, x => g.n[x], true);
       const v = c[1], two = g.ord.length === 2;
       if (v === 'S') { ev.hit = SP.nx(g, 1); return SP.adv(H, g, 2, t); }
@@ -668,16 +670,40 @@
       if (v === 'D' || v === 'F') { const nx = SP.nx(g, 1); ev.hit = nx; ev.x = SP.give(g, nx, v === 'D' ? 2 : 4); return SP.adv(H, g, 2, t); }
       return SP.adv(H, g, 1, t);
     },
+    // someone is down to one card: they race to tap Last card!, everyone else races to tap Catch!
+    ctOpen(H, g, id, t) {
+      HP.ctn = (HP.ctn || 0) + 1; g.lc[id] = 0;
+      g.ct = { id, n: HP.ctn, k: `${H.gid}:${HP.ctn}` }; HP.ctEnd = t + SPCT; HP.ctClear = 0;
+      const me = memOf(H, id); HP.ctBots = [];
+      if (me && me.bot && Math.random() < .88) HP.ctBots.push({ id, at: t + 650 + Math.random() * 1200, safe: 1 });
+      for (const m of H.mem) if (m.bot && m.id !== id && Math.random() < .5) HP.ctBots.push({ id: m.id, at: t + 1500 + Math.random() * 2200, safe: 0 });
+      HP.ctBots.sort((a, b) => a.at - b.at);
+    },
+    ctTick(H, g, IN, t) {
+      const ct = g.ct; if (!ct) return false;
+      if (ct.r) { if (t >= HP.ctClear) { g.ct = null; return true; } return false; }
+      const hit = id => { const pr = IN[id]; return !!(pr && pr.it && pr.it.ct === ct.k); };
+      let r = null, by = '';
+      if (num(g.n[ct.id], 0) !== 1) { g.ct = null; return true; }
+      const own = memOf(H, ct.id);
+      if (own && !own.bot && !own.gone && hit(ct.id)) r = 'safe';
+      if (!r) { const c = H.mem.find(m => !m.bot && !m.gone && m.id !== ct.id && hit(m.id)); if (c) { r = 'caught'; by = c.id; } }
+      if (!r && HP.ctBots.length && t >= HP.ctBots[0].at) { const b = HP.ctBots[0]; r = b.safe ? 'safe' : 'caught'; by = b.safe ? '' : b.id; }
+      if (!r && t >= HP.ctEnd) r = 'none';
+      if (!r) return false;
+      if (r === 'caught') { ct.x = SP.give(g, ct.id, 2); Promise.resolve().then(spSeal); } else g.lc[ct.id] = 1;
+      ct.r = r; ct.by = by; HP.ctClear = t + 2400; return true;
+    },
     nx(g, k) { const o = g.ord, i = Math.max(0, o.indexOf(g.turn)); return o[(((i + g.dir * k) % o.length) + o.length) % o.length]; },
     adv(H, g, k, t) { g.turn = SP.nx(g, k); g.tk++; g.dr = 0; HP.drawn = null; SP.at(H, g, t); return true; },
     at(H, g, t) { const m = memOf(H, g.turn); HP.dl = !m || m.bot ? 0 : t + (m.gone ? 3000 : SPT); HP.bt = t + 800 + Math.random() * 900; },
     bot(H, g, id, t) {
       const h = HP.hands[id];
-      if (g.dr) { const c = HP.drawn; if (c && spOk(c, g.top, g.col) && (c[0] !== 'x' || h.length <= 3 || Math.random() < .7)) SP.play(H, g, id, c, SP.bcol(h, c), h.length === 2 && Math.random() < .9, t); else SP.keep(H, g, id, t, 0); return true; }
+      if (g.dr) { const c = HP.drawn; if (c && spOk(c, g.top, g.col) && (c[0] !== 'x' || h.length <= 3 || Math.random() < .7)) SP.play(H, g, id, c, SP.bcol(h, c), t); else SP.keep(H, g, id, t, 0); return true; }
       const ok = h.filter(c => spOk(c, g.top, g.col));
       if (!ok.length) return SP.draw(H, g, id, t, 0);
       const c = SP.pick(g, id, h, ok);
-      SP.play(H, g, id, c, SP.bcol(h, c), h.length === 2 && Math.random() < .9, t); return true;
+      SP.play(H, g, id, c, SP.bcol(h, c), t); return true;
     },
     pick(g, id, h, ok) {
       const nn = g.n[SP.nx(g, 1)], cnt = {}; for (const c of h) if (c[0] !== 'x') cnt[c[0]] = (cnt[c[0]] || 0) + 1;
@@ -759,7 +785,7 @@
   let lastSnd = '';
   function sounds(s) {
     const d = D(), g = s.g; if (!g || s.ph !== 'play') { lastSnd = ''; return; }
-    const k = s.mode + s.gid + ':' + (g.r || g.rd) + ':' + g.ph + ':' + (g.fl ? g.fl.length : 0) + ':' + (g.tk || 0);
+    const k = s.mode + s.gid + ':' + (g.r || g.rd) + ':' + g.ph + ':' + (g.fl ? g.fl.length : 0) + ':' + (g.tk || 0) + ':' + (g.ct ? g.ct.n + (g.ct.r || '') : '');
     if (k === lastSnd) return; const was = lastSnd; lastSnd = k; if (!was) return;
     if (s.mode === 'streak') {
       const c = g.fl && g.fl[g.fl.length - 1];
@@ -771,6 +797,9 @@
       else if (e.a === 'd') d.tone(330, .07, 'sine', .05);
       if (g.ph === 'play' && g.turn === P.me && g.turn !== P.spTurnSnd) { setTimeout(() => { d.tone(880, .08, 'triangle', .05); setTimeout(() => d.tone(1180, .1, 'triangle', .05), 90); }, 160); }
       P.spTurnSnd = g.ph === 'play' ? g.turn : '';
+      const ct = g.ct, ck = ct ? ct.n + (ct.r || '') : '';
+      if (ct && ck !== P.ctSnd) { if (!ct.r) { d.tone(1320, .07, 'square', .04); setTimeout(() => d.tone(1320, .07, 'square', .04), 120); } else if (ct.r === 'caught') { d.tone(200, .25, 'sawtooth', .05); if (ct.id === P.me) shake(); } else if (ct.r === 'safe') { d.tone(990, .1, 'triangle', .05); setTimeout(() => d.tone(1320, .12, 'triangle', .05), 90); } }
+      P.ctSnd = ck;
     } else if (s.mode === 'crash') {
       if (g.ph === 'fly') d.tone(330, .14, 'sawtooth', .03);
       if (g.ph === 'crash') { d.tone(140, .35, 'sawtooth', .05); shake(); }
@@ -889,11 +918,12 @@
     R: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.4A7.6 7.6 0 0 1 17.6 6.6"/><path d="M14.4 3.8l3.4 2.8-3 3.2"/><path d="M19.4 13.6A7.6 7.6 0 0 1 6.4 17.4"/><path d="M9.6 20.2 6.2 17.4l3-3.2"/></svg>',
     W: `<svg viewBox="0 0 48 48" aria-hidden="true">${['l', 's', 'f', 'v'].map((k, i) => `<path d="${SPDROP}" transform="rotate(${i * 90 + 45} 24 24) translate(12 -1) scale(1)" fill="${SPC[k][1]}" stroke="#101b16" stroke-width="1.6"/>`).join('')}<circle cx="24" cy="24" r="4.4" fill="#faf7ee" stroke="#101b16" stroke-width="1.6"/></svg>`,
   };
-  const SPBACK = `<svg class="sp-bk" viewBox="0 0 60 88" aria-hidden="true"><rect x="5" y="5" width="50" height="78" rx="8" fill="none" stroke="#c6f42d" stroke-width="1.6" stroke-opacity=".55"/><path d="M30 24c-6 9.6-12 16.4-12 24a12 12 0 0 0 24 0c0-7.6-6-14.4-12-24z" fill="#c6f42d" stroke="#101b16" stroke-width="2"/><path d="M24.6 49.6a6 6 0 0 0 4.4 5.6" fill="none" stroke="#f4ffd0" stroke-width="2.2" stroke-linecap="round"/><text x="30" y="76" text-anchor="middle" font-family="Russo One,sans-serif" font-size="8.5" letter-spacing="1.6" fill="#c6f42d" fill-opacity=".8">SPILL</text></svg>`;
+  const SPBACK = `<svg class="sp-bk" viewBox="0 0 60 88" aria-hidden="true"><defs><pattern id="spLat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 4h8M4 0v8" stroke="#e3c27a" stroke-width=".7" stroke-opacity=".35"/></pattern></defs><rect x="3.5" y="3.5" width="53" height="81" rx="6" fill="#7a0f1f"/><rect x="3.5" y="3.5" width="53" height="81" rx="6" fill="url(#spLat)"/><rect x="7" y="7" width="46" height="74" rx="4" fill="none" stroke="#e3c27a" stroke-width="1.3"/><circle cx="30" cy="44" r="13" fill="#5a0a16" stroke="#e3c27a" stroke-width="1.4"/><path d="M30 35.5c-3.4 5.4-6.6 9.2-6.6 13.4a6.6 6.6 0 0 0 13.2 0c0-4.2-3.2-8-6.6-13.4z" fill="#e3c27a"/><path d="M27 49.2a3.4 3.4 0 0 0 2.4 3.1" fill="none" stroke="#fff6dc" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+  const SPCHIP = '<svg class="sp-chips" viewBox="0 0 44 34" aria-hidden="true"><g stroke="#101b16" stroke-width="1.4"><ellipse cx="16" cy="26" rx="13" ry="5" fill="#7a0f1f"/><ellipse cx="16" cy="22" rx="13" ry="5" fill="#b01c30"/><ellipse cx="16" cy="18" rx="13" ry="5" fill="#e3c27a"/><ellipse cx="30" cy="25" rx="12" ry="4.6" fill="#1b1b1b"/><ellipse cx="30" cy="21" rx="12" ry="4.6" fill="#f4efe3"/></g><ellipse cx="16" cy="18" rx="8" ry="2.8" fill="none" stroke="#fff6dc" stroke-width="1.2" stroke-dasharray="3 2.4"/><ellipse cx="30" cy="21" rx="7.4" ry="2.6" fill="none" stroke="#b01c30" stroke-width="1.2" stroke-dasharray="3 2.4"/></svg>';
   const SPDIR = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M18 2.6v4.2h-4.2"/></svg>';
   function spFace(c, o) {
     o = o || {};
-    const w = c[0] === 'x', v = c[1], k = w ? (o.col ? SPC[o.col][1] : '') : SPC[c[0]][1];
+    const w = c[0] === 'x', v = c[1], k = w ? (o.col ? SPC[o.col][2] : '') : SPC[c[0]][2];
     const g = /\d/.test(v) ? `<b>${v}</b>` : v === 'D' ? '<b class="pl">+2</b>' : v === 'S' ? SPG.S : v === 'R' ? SPG.R : v === 'W' ? SPG.W : `${SPG.W}<b class="pl f4">+4</b>`;
     const sm = /\d/.test(v) ? v : v === 'D' ? '+2' : v === 'F' ? '+4' : v === 'S' ? SPG.S : v === 'R' ? SPG.R : '★';
     const tag = o.tag || 'i', cls = `sp-c${w ? ' wild' : ''}${o.can ? ' can' : ''}${o.dim ? ' dim' : ''}${o.wild ? ' pick' : ''}${o.cls ? ' ' + o.cls : ''}`;
@@ -903,11 +933,11 @@
   function spClick(a, c) {
     const s = P.s, g = s && s.g, d = D(); if (!g || g.ph !== 'play') return;
     if (a === 'x') { P.spWild = null; update(); return; }
+    if (a === 'ct') { const ct = g.ct; if (!ct || ct.r || P.ctSent === ct.k || !memOf(s, P.me)) return; P.ctSent = ct.k; intent('ct', ct.k); d.tone(ct.id === P.me ? 1040 : 760, .09, 'square', .05); update(); return; }
     if (g.turn !== P.me) { d.tone(240, .06, 'square', .03); return; }
     const key = `${s.gid}:${g.tk}`; if (P.spSent === key) return;
     const h = spHand(s); if (!h) return;
-    const send = o => { P.spSent = key; P.spWild = null; intent('sp', Object.assign({ k: key, lc: P.spLc === key ? 1 : 0 }, o)); update(); };
-    if (a === 'lc') { P.spLc = P.spLc === key ? '' : key; d.tone(P.spLc ? 990 : 500, .09, 'triangle', .05); update(); return; }
+    const send = o => { P.spSent = key; P.spWild = null; intent('sp', Object.assign({ k: key }, o)); update(); };
     if (a === 'd') { if (g.dr) return; d.tone(380, .06, 'triangle', .05); send({ a: 'd' }); return; }
     if (a === 'k') { if (!g.dr) return; send({ a: 'k' }); return; }
     if (a === 'p') {
@@ -921,8 +951,9 @@
     spill: {
       html: () => `<div class="hs-head"><span class="hs-rd" id="spInfo"></span><span class="sp-colp" id="spCol"></span><span class="sp-colp sp-dirp" id="spDir"></span><span class="hs-clk" id="spClk"></span></div>
         <div class="sp-felt"><div class="sp-ops" id="spOps"></div>
+          <div class="sp-pot" id="spPot"></div>
           <div class="sp-mid"><button class="sp-deck" data-sp="d" id="spDeck" aria-label="Draw a card"></button><div class="sp-disc" id="spDisc"></div></div>
-          <p class="sp-ev" id="spEv" aria-live="polite"></p></div>
+          <p class="sp-ev" id="spEv" aria-live="polite"></p><div class="sp-catch" id="spCatch" aria-live="assertive"></div></div>
         <div class="sp-bar" id="spBar"></div>
         <div class="sp-hand" id="spHand"></div>
         <div id="spEnd"></div>`,
@@ -937,9 +968,24 @@
         setH('spCol', g.col ? `<i style="--k:${SPC[g.col][1]}"></i>${SPC[g.col][0]}` : '');
         const ops = g.ord.map(id => memOf(s, id)).filter(Boolean);
         setH('spOps', ops.map(m => { const n = num(g.n[m.id], 0), on = g.ph === 'play' && g.turn === m.id; return `<div class="sp-op${on ? ' on' : ''}${m.id === P.me ? ' you' : ''}${m.gone ? ' gone' : ''}" style="--pc:${colOf(m)}"><i class="pt-av">${m.bot ? '🤖' : esc(String(m.n || '?').slice(0, 1).toUpperCase())}</i><span><b>${m.id === P.me ? 'You' : esc(m.n)}</b><span class="sp-fan">${Array.from({ length: Math.min(n, 8) }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</span></span><em class="sp-n">${n}</em>${g.lc[m.id] && n === 1 ? '<em class="sp-lc">Last card!</em>' : ''}${g.ph === 'end' && (g.win || []).includes(m.id) ? '<em class="pt-crown">👑</em>' : ''}</div>`; }).join(''));
+        setH('spPot', `${SPCHIP}<span><small>Pot</small><b>${fmt(potOf(s))}</b></span>`);
+        const ct = g.ph === 'play' ? g.ct : null, cw = ct && memOf(s, ct.id), cn = cw ? (cw.id === P.me ? 'You' : esc(cw.n)) : '';
+        let ch = '';
+        if (ct && cw && !ct.r) {
+          const mineC = ct.id === P.me, sentC = P.ctSent === ct.k, left = Math.max(0, num(ct.left, SPCT)), inG = !!memOf(s, P.me);
+          ch = `<div class="sp-cbox${mineC ? ' me' : ''}" style="--ms:${left}ms"><i class="sp-ctm"></i>${mineC ? `<b>You're down to one card!</b>${sentC ? '<button class="sp-cb safe" disabled>Calling…</button>' : '<button class="sp-cb safe" data-sp="ct">Last card!</button>'}<small>Tap it before someone catches you.</small>` : `<b>${cn} is down to one card!</b>${!inG ? '' : sentC ? '<button class="sp-cb catch" disabled>Catching…</button>' : `<button class="sp-cb catch" data-sp="ct">Catch ${cn}!</button>`}<small>Catch them before they call Last card and they draw 2.</small>`}</div>`;
+        } else if (ct && cw && ct.r) {
+          const bn = ct.by ? (ct.by === P.me ? 'You' : esc((memOf(s, ct.by) || {}).n || '?')) : '';
+          ch = ct.r === 'caught' ? `<div class="sp-cres caught"><b>Caught!</b><span>${bn} caught ${cn === 'You' ? 'you' : cn}. ${cn} ${cn === 'You' ? 'draw' : 'draws'} ${ct.x || 2}.</span></div>`
+            : ct.r === 'safe' ? `<div class="sp-cres safe"><b>Safe!</b><span>${cn} called Last card in time.</span></div>`
+            : `<div class="sp-cres safe"><b>Safe</b><span>Nobody caught ${cn === 'You' ? 'you' : cn}.</span></div>`;
+        }
+        // keep the countdown bar running smoothly: only rebuild when the race changes
+        const ckey = ct ? `${ct.k}:${ct.r || ''}:${P.ctSent === ct.k ? 1 : 0}` : '';
+        const cel = $('spCatch'); if (cel && cel.dataset.k !== ckey) { cel.dataset.k = ckey; cel.innerHTML = ch; }
         setH('spDeck', `${SPBACK}<b>${num(g.dk, 0)}</b>`);
         const dk = $('spDeck'); if (dk) dk.classList.toggle('can', mine && !g.dr && !sent);
-        setH('spDisc', (g.pile || []).map((p, i, a) => spFace(p[0], { col: p[1], rot: p[2], cls: i === a.length - 1 ? 'top' : '' })).join(''));
+        setH('spDisc', (g.pile || []).map((p, i, a) => spFace(p[0], { col: p[1], rot: p[2], cls: i === a.length - 1 ? 'sp-top' : '' })).join(''));
         setH('spDir', g.ph === 'play' && g.ord.length > 2 ? `<i class="${g.dir < 0 ? 'ccw' : ''}">${SPDIR}</i>${g.dir < 0 ? 'Flipped' : 'In order'}` : '');
         const e = g.ev || {}, who = nm(e.id);
         let ev = '';
@@ -951,17 +997,14 @@
           if (e.hit && e.x) ev += ` ${nm(e.hit)} ${e.hit === P.me ? 'draw' : 'draws'} ${e.x} and ${e.hit === P.me ? 'lose' : 'loses'} a turn.`;
           else if (e.hit) ev += ` ${nm(e.hit)} ${e.hit === P.me ? 'are' : 'is'} skipped.`;
           else if (e.c[1] === 'R') ev += ' Play flips direction.';
-          if (e.pen) ev += ` ${e.id === P.me ? 'You' : who} forgot to call Last card and ${e.id === P.me ? 'draw' : 'draws'} ${e.pen}.`;
         }
         setH('spEv', ev);
         // the action bar
         let bar = '';
         if (g.ph === 'play' && mine && hs) {
           const ok = hs.filter(c => spOk(c, g.top, g.col) && (!g.dr || c === h[h.length - 1]));
-          const lcOn = P.spLc === key;
           if (g.dr) bar = `<span>You drew a card you can play.</span><button class="vsb ok" data-sp="k">Keep it</button>`;
           else bar = ok.length ? `<span>Play a card that matches the <b style="color:${SPC[g.col][1]}">${SPC[g.col][0]}</b> color or the symbol, or draw.</span><button class="vsb ghost" data-sp="d">Draw</button>` : `<span>Nothing matches. Draw a card.</span><button class="vsb ok" data-sp="d">Draw</button>`;
-          if (h.length === 2 && ok.length) bar = `<button class="sp-lcb${lcOn ? ' on' : ''}" data-sp="lc" aria-pressed="${lcOn}">${lcOn ? 'Last card called!' : 'Call Last card!'}</button>` + bar;
         } else if (g.ph === 'play' && !hs) bar = '<span>Opening your hand…</span>';
         else if (g.ph === 'play') bar = `<span>Waiting for ${cur ? esc(cur.n) : 'the next player'}…</span>`;
         setH('spBar', bar);
