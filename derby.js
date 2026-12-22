@@ -10,8 +10,8 @@
   // CPU skill: speed, decision time (s), how keen to ram, aim error, how far out it lets itself go, how much it hunts you
   const LV = {
     easy: { m: 1.25, t: 'Easy', sp: .74, re: .5, ch: .22, aim: .5, edge: .74, hunt: 0, kg: .8 },
-    mid: { m: 2, t: 'Medium', sp: .88, re: .32, ch: .42, aim: .27, edge: .68, hunt: 0, kg: .92 },
-    hard: { m: 3.5, t: 'Hard', sp: .95, re: .22, ch: .56, aim: .17, edge: .67, hunt: 0, kg: 1 }
+    mid: { m: 1.75, t: 'Medium', sp: .88, re: .32, ch: .42, aim: .27, edge: .68, hunt: 0, kg: .92 },
+    hard: { m: 3, t: 'Hard', sp: .95, re: .22, ch: .56, aim: .17, edge: .67, hunt: 0, kg: 1 }
   };
   const KO_X = .1, WINS = 3, STEP = 1 / 120, R = 27, YS = .62, ZS = .78, VMAX = 235, RAM_V = 470, RAM_T = .28, RAM_CD = 1.5;
   const RING = [300, 242, 188, 138], CRACK = [15, 28, 41], WARN = 3, SEG = 24;
