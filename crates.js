@@ -131,16 +131,16 @@
     { id: 'nstar', ev: 1, s: '+30% luck · crates 15% off · ×1.04 chips · tokens ×1.25 · Shooting Stars', r: 5, n: 'Northern Star', t: 'nstar', f: 'star', c: '#ffd84d', b: { luck: .3, cheap: .15, boost: .04, xtk: .25, shoot: .05, wish: 1 / 300 }, d: '+30% crate luck, every crate 15% cheaper, every win pays ×1.04, and 25% more Frenzy tokens from wins. Shooting Stars: 5% of your wins catch a shooting star and pay +60% profit. Make a Wish: any bet of at least 1% of your chips has a 1 in 300 chance to drop a free Weapon Crate' },
     { id: 'krampus', ev: 1, s: '+60% luck · crates 30% off · ×1.08 wins · Coal Sack', r: 8, n: 'Krampus Reaver', t: 'krampus', f: 'krampus', c: '#ff2e4d', b: { luck: .6, cheap: .3, boost: .08, pvp: .15, xtk: .5, sack: .15 }, d: '+60% crate luck, every crate 30% cheaper, every win pays ×1.08, win 15% more in head-to-head and party pots, and 50% more Frenzy tokens from wins. Coal Sack: 15% of every lost bet goes into Krampus\'s sack, and your next win of 3× or more empties the whole sack into your payout' },
     // Way of the Blade: only from the samurai gacha machine (ev 2). Their special passives live in blade()
-    { id: 'naginata', ev: 2, s: '+6% luck · Tenth Strike', r: 2, n: 'Bamboo Naginata', t: 'naginata', f: 'slash', c: '#5fc46e', b: { luck: .06, bl: 'tenth' }, d: '+6% crate luck. Tenth Strike: every 10th bet you place, a win pays 15% more profit, based on your average bet over the ten' },
-    { id: 'shuriken', ev: 2, s: 'Weapon Crates 5% off · Triple Throw', r: 2, n: 'Iron Shuriken', t: 'shuriken', f: 'shot', c: '#b9c4cc', b: { wcheap: .05, bl: 'triple' }, d: 'Weapon Crates cost 5% less. Triple Throw: win 3 bets in a row and the third pays 12% more profit, based on your average bet in the streak' },
-    { id: 'warfan', ev: 2, s: 'Lucky Crates 6% off · Tailwind', r: 2, n: 'War Fan', t: 'fan', f: 'slash', c: '#ef4450', b: { skin: .06, bl: 'gust' }, d: 'Lucky Crates cost 6% less. Tailwind: 8% of your lost bets blow back and return half the chips' },
-    { id: 'kusari', ev: 2, s: '+9% luck · Chain Pull', r: 3, n: 'Chain Sickle', t: 'kusari', f: 'slash', c: '#b8a6ff', b: { luck: .09, bl: 'chain' }, d: '+9% crate luck. Chain Pull: each win in a row adds 1% to your winnings, up to 6%. A loss breaks the chain' },
-    { id: 'kanabo', ev: 2, s: 'Charms +4 plays · Iron Will', r: 3, n: 'Iron Kanabo', t: 'kanabo', f: 'smash', c: '#ff8a3d', b: { chp: 4, bl: 'will' }, d: 'Charms last 4 extra plays. Iron Will: lose 5 bets in a row and your next loss is refunded, up to your average bet in the streak. Works once per streak' },
-    { id: 'sakura', ev: 2, s: '+18% luck · crates 10% off · Full Bloom', r: 4, n: 'Cherry Blossom Katana', t: 'sakura', f: 'slash', c: '#ff8cbc', b: { luck: .18, cheap: .1, bl: 'bloom' }, d: '+18% crate luck and every crate 10% cheaper. Full Bloom: every win grows a petal worth 7% of its profit. At ten petals they bloom and pay out all at once' },
-    { id: 'ryubow', ev: 2, s: '+16% luck · potions +20 openings · Long Shot', r: 4, n: 'Dragon Longbow', t: 'ryubow', f: 'shot', c: '#3ecf8e', b: { luck: .16, pot: 20, bl: 'long' }, d: '+16% crate luck and luck potions last 20 more openings. Long Shot: the bigger the multiplier, the more it adds. Wins pay 1% more profit for every 2×, up to 8% at 16×' },
-    { id: 'onimask', ev: 2, s: '+32% luck · crates 18% off · Rampage', r: 5, n: 'Oni Mask Cleaver', t: 'onimask', f: 'smash', c: '#ff2e3d', b: { luck: .32, cheap: .18, bl: 'rage' }, d: '+32% crate luck and every crate 18% cheaper. Rampage: 5% of your wins wake the oni. Your next 5 wins pay 25% more profit, on bets up to the size of the one that woke it' },
-    { id: 'tide', ev: 2, s: '+30% luck · crates 16% off · High Tide', r: 5, n: 'Stormtide Twins', t: 'tide', f: 'slash', c: '#4fd8b8', b: { luck: .3, cheap: .16, bl: 'tide' }, d: '+30% crate luck and every crate 16% cheaper. High Tide: 9% of every lost bet flows into the tide. Every 20 bets the tide comes in and gives it all back' },
-    { id: 'shadow', ev: 2, s: '+55% luck · crates 28% off · ×1.05 chips · Body Double', r: 6, n: 'Shadow Shogun', t: 'shadow', f: 'slash', c: '#ff3b4d', b: { luck: .55, cheap: .28, boost: .05, bl: 'double' }, d: '+55% crate luck, every crate 28% cheaper, and every win pays ×1.05. Body Double: 6% of your lost bets hit your shadow instead, so you get the whole bet back. Then the shadow strikes, and your next win pays that amount again' },
+    { id: 'naginata', ev: 2, s: 'Wanderer · switch games to win more', r: 2, n: 'Bamboo Naginata', t: 'naginata', f: 'slash', c: '#5fc46e', b: { bl: 'wander' }, d: 'Wanderer: win in a different game than your last win and it pays 6% more profit. Keep moving between tables' },
+    { id: 'shuriken', ev: 2, s: 'Bullseye · hit the marked multiplier', r: 2, n: 'Iron Shuriken', t: 'shuriken', f: 'shot', c: '#b9c4cc', b: { bl: 'mark' }, d: 'Bullseye: the shuriken marks a target, like 2× to 3×. Win inside it for 10% more profit, then it marks a new one' },
+    { id: 'warfan', ev: 2, s: 'Let It Ride · double up after a win', r: 2, n: 'War Fan', t: 'fan', f: 'slash', c: '#ef4450', b: { bl: 'ride' }, d: 'Let It Ride: after a win, bet at least double. If that one wins too, it pays 8% more profit' },
+    { id: 'kusari', ev: 2, s: 'Hook · win right after a loss', r: 3, n: 'Chain Sickle', t: 'kusari', f: 'slash', c: '#b8a6ff', b: { bl: 'hook' }, d: 'Hook: when you lose, the chain catches the bet. Win the very next one and it drags back 16% of what you lost, up to the size of the new bet. Lose again and it slips away' },
+    { id: 'kanabo', ev: 2, s: 'Heavy Swing · bet big', r: 3, n: 'Iron Kanabo', t: 'kanabo', f: 'smash', c: '#ff8a3d', b: { bl: 'heavy' }, d: 'Heavy Swing: bets worth 10% or more of your chips pay 8% more profit. Small bets do nothing' },
+    { id: 'sakura', ev: 2, s: 'Full Bloom · 1 minute in every 5', r: 4, n: 'Cherry Blossom Katana', t: 'sakura', f: 'slash', c: '#ff8cbc', b: { bl: 'bloom' }, d: 'Full Bloom: the blossoms open for 1 minute in every 5. Every win while they are open pays 14% more profit' },
+    { id: 'ryubow', ev: 2, s: 'Long Shot · big multipliers only', r: 4, n: 'Dragon Longbow', t: 'ryubow', f: 'shot', c: '#3ecf8e', b: { bl: 'long' }, d: 'Long Shot: only counts wins at 10× or higher. They pay 8% more profit, 10% at 50× and 12% at 100×' },
+    { id: 'onimask', ev: 2, s: 'Grudge · get even with a game', r: 5, n: 'Demon Cleaver', t: 'onimask', f: 'smash', c: '#ff2e3d', b: { bl: 'grudge' }, d: 'Grudge: it remembers which game has taken the most chips from you. Wins there pay 12% more profit until you are even, then it picks a new enemy' },
+    { id: 'tide', ev: 2, s: 'High Tide, Low Tide · turns every 5 bets', r: 5, n: 'Stormtide Twins', t: 'tide', f: 'slash', c: '#4fd8b8', b: { bl: 'tide' }, d: 'Two blades that take turns every 5 bets. High Tide: wins pay 11% more profit. Low Tide: losses give 11% back' },
+    { id: 'shadow', ev: 2, s: 'The Oni Plays · every 20th bet', r: 6, n: 'Oni Mask', t: 'oni', f: 'smash', c: '#ff3b4d', b: { bl: 'oni' }, d: 'The Oni Plays: on every 20th bet the oni takes your seat. Lose and you get the bet back. Win and it pays triple profit. Counts up to your average bet from the 19 before' },
     { id: 'katana', s: '+50% luck · crates 25% off · Void Echo · Null · void tax', r: 6, n: 'Nullblade', t: 'katana', f: 'void', c: '#c6f42d', b: { luck: .5, cheap: .25, tax: .2, echo: .08, sing: .01, nul: .04 }, d: '+50% crate luck, every crate 25% cheaper, and when you beat someone there is a 20% chance they lose 50% more. Void Echo: 8% of your wins echo and pay their profit a second time, and 1 echo in 100 tears open a Singularity that pays 10× the profit (up to 250× your bet). Null: 4% of your losses are erased from existence' }
   ];
   const WPID = {}; WPN.forEach(w => { WPID[w.id] = w; });
@@ -323,7 +323,7 @@
   const potRolls = () => POT_ROLLS + wb('pot');
   const charmPlays = () => CHARM_PLAYS + wb('chp');
   /* applied to every settled bet after charms: returns the new payout and a short note for the toast */
-  function wpay(b, w, m, pvp) {
+  function wpay(b, w, m, pvp, gm) {
     const W = myWp(); if (!W || !(b > 0)) return null; const B = W.b; let nw = w, why = '', t = '';
     const X = inv().wx, d = D(), moon = !pvp && B.moon && Math.random() < B.moon, hot = !pvp && B.hell && X.ls >= 3;
     if (w > b) {
@@ -341,7 +341,7 @@
       else if (B.refund && Math.random() < B.refund) { nw = b; why = 'refund'; }
       else if (B.back) { nw = w + (b - w) * B.back; why = 'back'; }
     }
-    if (B.bl && !pvp) { const q = blade(B.bl, b, w, m); if (q.up > 0 || q.back > 0) { nw += q.up + q.back; why = why || 'blade'; if (q.t) t = q.t; if (!t && q.up > 0) why = 'bonus'; } }
+    if (B.bl && !pvp) { const q = blade(B.bl, b, w, m, gm); if (q.up > 0 || q.back > 0) { nw += q.up + q.back; why = why || 'blade'; if (q.t) t = q.t; if (!t && q.up > 0) why = 'bonus'; } }
     nw = Math.floor(nw * 100) / 100; const extra = Math.round((nw - w) * 100) / 100;
     if (!pvp) {
       if (B.frz && nw < b && Math.random() < B.frz) { const f = Math.round((b - nw) * 100) / 100; X.ice = Math.min(1e13, Math.round((X.ice + f) * 100) / 100); setTimeout(() => { d.ctoast && d.ctoast(`Deep Freeze: your ${d.fmt(f)} chip loss froze. Your next win thaws it`, W.c, '❄️'); d.burst && d.burst(innerWidth / 2, innerHeight * .35, 30, ['#7fe3ff', '#ffffff', '#bfefff'], 'spark', 240); }, 1200); }
@@ -357,28 +357,62 @@
     if (!t && why === 'sing') t = `SINGULARITY! The Nullblade pays 10× profit: +${d.fmt(extra)} chips`;
     return extra > 0 ? { w: nw, extra, why, n: W.n, c: W.c, t } : null;
   }
-  /* the samurai weapons (Way of the Blade). Y is kept in the wallet at inv.wy. Bonuses that build up over several bets
-     are sized by the average bet of that run, so small bets can't set up one huge one.
-     Returns { up } extra profit in chips or { back } chips returned on a loss, plus a toast line. */
-  const wyN = v => { const o = v.wy && typeof v.wy === 'object' ? v.wy : {}, n = (x, m) => Math.min(m, Math.max(0, Number(x) || 0)); v.wy = {}; for (const [k, m] of [['tn', 9], ['ts', 1e40], ['wn', 2], ['ws', 1e40], ['ch', 999], ['ln', 99], ['ls', 1e40], ['pn', 9], ['pv', 1e40], ['rn', 5], ['rb', 1e40], ['hn', 19], ['hv', 1e40], ['sd', 1e40]]) { const q = n(o[k], m); if (q) v.wy[k] = q; } return v.wy; };
-  function blade(k, b, w, m) {
-    const Y = wyN(inv()), d = D(), win = w > b, lose = w < b, pf = w - b, g = q => Y[q] || 0; let up = 0, back = 0, t = '';
-    if (k === 'tenth') { const n = g('tn') + 1, s = g('ts') + b; if (n >= 10) { if (win) { up = pf * .15 * Math.min(1, s / 10 / b); t = `Tenth Strike! +${d.fmt(up)} chips`; } Y.tn = 0; Y.ts = 0; } else { Y.tn = n; Y.ts = s; } }
-    else if (k === 'triple') { if (win) { const n = g('wn') + 1, s = g('ws') + b; if (n >= 3) { up = pf * .12 * Math.min(1, s / 3 / b); t = `Triple Throw! +${d.fmt(up)} chips`; Y.wn = 0; Y.ws = 0; } else { Y.wn = n; Y.ws = s; } } else if (lose) { Y.wn = 0; Y.ws = 0; } }
-    else if (k === 'gust') { if (lose && Math.random() < .08) { back = (b - w) * .5; t = `Tailwind! ${d.fmt(back)} chips blew back`; } }
-    else if (k === 'chain') { if (win) { const n = Math.min(6, g('ch') + 1); up = pf * .01 * n; Y.ch = n; } else if (lose) Y.ch = 0; }
-    else if (k === 'will') { if (lose) { if (g('ln') === 5) { back = Math.min(b - w, g('ls') / 5); t = `Iron Will! ${d.fmt(back)} chips back`; Y.ln = 99; Y.ls = 0; } else if (g('ln') < 5) { Y.ln = g('ln') + 1; Y.ls = g('ls') + b; } } else if (win) { Y.ln = 0; Y.ls = 0; } }
-    else if (k === 'bloom') { if (win) { const n = g('pn') + 1, s = g('pv') + pf * .07; if (n >= 10) { up = s; t = `Full Bloom! Ten petals pay +${d.fmt(up)} chips`; Y.pn = 0; Y.pv = 0; } else { Y.pn = n; Y.pv = s; } } }
-    else if (k === 'long') { if (win) up = pf * Math.min(.08, m * .005); }
-    else if (k === 'rage') { if (win) { if (g('rn') > 0) { up = pf * .25 * Math.min(1, g('rb') / b); Y.rn = g('rn') - 1; t = `Rampage! +${d.fmt(up)} chips · ${Y.rn ? Y.rn + ' left' : 'the oni sleeps'}`; if (!Y.rn) Y.rb = 0; } else if (Math.random() < .05) { Y.rn = 5; Y.rb = b; setTimeout(() => d.ctoast && d.ctoast('The oni wakes! Your next 5 wins pay 25% more', '#ff2e3d', '👹'), 1200); } } }
-    else if (k === 'tide') { const n = g('hn') + 1; if (lose) Y.hv = g('hv') + (b - w) * .09; if (n >= 20) { const s = g('hv'); if (s > 0) { if (win) up = s; else back = s; t = `High Tide! ${d.fmt(s)} chips wash back in`; } Y.hn = 0; Y.hv = 0; } else Y.hn = n; }
-    else if (k === 'double') { if (lose) { if (Math.random() < .06) { back = b - w; Y.sd = g('sd') + back; t = `Body Double! Your shadow took the hit: ${d.fmt(back)} chips back`; } } else if (win && g('sd') > 0) { up = g('sd'); Y.sd = 0; t = `The shadow strikes! +${d.fmt(up)} chips`; } }
+  /* the samurai weapons (Way of the Blade). Each one rewards a different way of playing and none of them touch crates.
+     What they remember is kept in the wallet at inv.wy. Returns { up } extra profit or { back } chips returned on a loss, plus a toast. */
+  const MARK = [[1.5, 2], [2, 3], [3, 5], [5, 10]], BLOOM = 300, OPEN = 60; // seconds
+  const wyN = v => {
+    const o = v.wy && typeof v.wy === 'object' ? v.wy : {}, n = (x, m) => Math.min(m, Math.max(0, Number(x) || 0)), G = (D() || {}).GN || {}, y = v.wy = {};
+    for (const [k, m] of [['mk', 3], ['pb', 1e40], ['hk', 1e40], ['td', 9], ['on', 19], ['os', 1e40]]) { const q = n(o[k], m); if (q) y[k] = q; }
+    if (typeof o.lg === 'string' && G[o.lg]) y.lg = o.lg;
+    if (o.gr && typeof o.gr === 'object') { y.gr = {}; for (const k in o.gr) if (G[k] && Number(o.gr[k]) > 0) y.gr[k] = n(o.gr[k], 1e40); } // chips each game is up on you
+    return y;
+  };
+  const bloomLeft = () => { const s = Math.floor(Date.now() / 1000) % BLOOM; return s < OPEN ? { on: true, s: OPEN - s } : { on: false, s: BLOOM - s }; };
+  const grudge = Y => Object.keys(Y.gr || {}).sort((a, b) => Y.gr[b] - Y.gr[a])[0] || '';
+  function blade(k, b, w, m, gm) {
+    const Y = wyN(inv()), d = D(), win = w > b, lose = w < b, pf = w - b, g = q => Y[q] || 0, N = (d.GN || {})[gm] || 'this game'; let up = 0, back = 0, t = '';
+    if (!win && !lose) return { up, back, t }; // a push changes nothing
+    if (k === 'wander') { if (win && gm) { if (Y.lg && Y.lg !== gm) { up = pf * .06; t = `Wanderer! New table, +${d.fmt(up)} chips`; } Y.lg = gm; } }
+    else if (k === 'mark') { const [a, z] = MARK[g('mk')]; if (win && m >= a && m <= z) { up = pf * .1; Y.mk = (g('mk') + 1 + Math.floor(Math.random() * 3)) % 4; const q = MARK[Y.mk]; t = `Bullseye! +${d.fmt(up)} chips. Next target: ${q[0]}× to ${q[1]}×`; } }
+    else if (k === 'ride') { if (win) { if (g('pb') && b >= g('pb') * 2) { up = pf * .08; t = `Let It Ride! +${d.fmt(up)} chips`; } Y.pb = b; } else Y.pb = 0; }
+    else if (k === 'hook') { if (win) { if (g('hk')) { up = Math.min(g('hk'), b) * .16; t = `Hooked! The chain drags ${d.fmt(up)} chips back`; } Y.hk = 0; } else Y.hk = b - w; }
+    else if (k === 'heavy') { if (win && b >= (d.S.bal + b) * .0999) { up = pf * .08; t = `Heavy Swing! +${d.fmt(up)} chips`; } }
+    else if (k === 'bloom') { if (win && bloomLeft().on) { up = pf * .14; t = `Full Bloom! +${d.fmt(up)} chips`; } }
+    else if (k === 'long') { if (win && m >= 10) { up = pf * (m >= 100 ? .12 : m >= 50 ? .1 : .08); t = `Long Shot! +${d.fmt(up)} chips`; } }
+    else if (k === 'grudge') {
+      if (gm) { const G = Y.gr || (Y.gr = {}), foe = grudge(Y); if (lose) { G[gm] = (G[gm] || 0) + b - w; const f2 = grudge(Y); if (f2 !== foe) t = ''; }
+        else { if (foe === gm) { up = Math.min(pf * .12, G[gm]); t = `Grudge! ${N} pays you +${d.fmt(up)} chips`; } if (G[gm]) { G[gm] -= pf + up; if (G[gm] <= 0) { delete G[gm]; if (foe === gm) t += '. You are even!'; } } } }
+    }
+    else if (k === 'tide') { const n = g('td'); if (n < 5) { if (win) { up = pf * .11; t = `High Tide! +${d.fmt(up)} chips`; } } else if (lose) { back = (b - w) * .11; t = `Low Tide returns ${d.fmt(back)} chips`; } Y.td = (n + 1) % 10; }
+    else if (k === 'oni') {
+      const n = g('on'); if (n < 19) { Y.on = n + 1; Y.os = g('os') + b; if (n === 18) setTimeout(() => d.ctoast && d.ctoast('The oni sits down. Your next bet is his', '#ff3b4d', '👹'), 1300); }
+      else { const c = Math.min(1, g('os') / 19 / b); if (win) { up = pf * 2 * c; t = `The oni wins! Triple profit: +${d.fmt(up)} chips`; } else { back = (b - w) * c; t = `The oni takes your bet back: ${d.fmt(back)} chips`; } Y.on = 0; Y.os = 0; setTimeout(() => oniFx(win), 150); }
+    }
     return { up, back, t };
   }
   function bladeStat(k) {
-    const Y = wyN(inv()), d = D(), g = q => Y[q] || 0;
-    return { tenth: `Tenth Strike: ${g('tn')}/10 bets`, triple: `Triple Throw: ${g('wn')}/3 wins`, chain: g('ch') ? `Chain: ${g('ch')} in a row · next win +${Math.min(6, g('ch') + 1)}%` : 'No chain yet', will: g('ln') > 5 ? 'Iron Will used: win a bet to reset it' : g('ln') === 5 ? 'Iron Will ready: your next loss is refunded' : `Iron Will: ${g('ln')}/5 losses`, bloom: `${g('pn')}/10 petals · ${d.fmt(g('pv'))} chips saved`, rage: g('rn') ? `Rampage: ${g('rn')} wins left at +25%` : 'The oni is asleep', tide: `Tide: ${g('hn')}/20 bets · ${d.fmt(g('hv'))} chips`, double: g('sd') ? `Shadow ready to strike for ${d.fmt(g('sd'))} chips` : 'The shadow is waiting' }[k] || '';
+    const Y = wyN(inv()), d = D(), g = q => Y[q] || 0, G = d.GN || {};
+    if (k === 'wander') return Y.lg ? `Last win: ${G[Y.lg]}. Win anywhere else for +6%` : 'Win in any game to start wandering';
+    if (k === 'mark') return `Target: win between ${MARK[g('mk')][0]}× and ${MARK[g('mk')][1]}×`;
+    if (k === 'ride') return g('pb') ? `Bet ${d.fmt(g('pb') * 2)} or more next for +8%` : 'Win a bet to start the ride';
+    if (k === 'hook') return g('hk') ? `${d.fmt(g('hk'))} chips on the hook. Win the next bet` : 'Nothing on the hook';
+    if (k === 'heavy') return `Bet ${d.fmt(Math.ceil(d.S.bal * .1))} or more for +8%`;
+    if (k === 'bloom') { const q = bloomLeft(), T = `${Math.floor(q.s / 60)}:${String(q.s % 60).padStart(2, '0')}`; return q.on ? `In full bloom for ${T}` : `Blooms in ${T}`; }
+    if (k === 'long') return 'Aim for 10× or higher';
+    if (k === 'grudge') { const f = grudge(Y); return f ? `Grudge against ${G[f]}: it owes you ${d.fmt(Y.gr[f])} chips` : 'No enemies yet'; }
+    if (k === 'tide') return g('td') < 5 ? `High Tide for ${5 - g('td')} more ${g('td') === 4 ? 'bet' : 'bets'}` : `Low Tide for ${10 - g('td')} more ${g('td') === 9 ? 'bet' : 'bets'}`;
+    if (k === 'oni') return g('on') === 19 ? 'The oni plays your next bet' : `The oni plays in ${20 - g('on')} bets`;
+    return '';
   }
+  // the mask fills the screen for a moment when the oni plays
+  function oniFx(win) {
+    const d = D(), el = document.createElement('div'); el.className = 'onifx' + (win ? ' w' : ''); el.setAttribute('aria-hidden', 'true'); el.innerHTML = `<div>${wpSvg('shadow')}</div>`; document.body.appendChild(el); setTimeout(() => el.remove(), 1700);
+    if (d.tone) { d.tone(58, .8, 'sawtooth', .06); d.tone(87, .8, 'sine', .1); setTimeout(() => d.tone(win ? 660 : 220, .3, 'triangle', .06), 350); } if (d.burst) d.burst(innerWidth / 2, innerHeight / 2, win ? 90 : 36, ['#ff3b4d', '#ffd977', '#ffffff'], 'spark', win ? 420 : 240);
+  }
+  setInterval(() => { // tell a Cherry Blossom Katana owner when the bloom starts, and keep the countdown on the profile moving
+    const d = D(), W = d && d.S && d.S.inv ? myWp() : null; if (!W || W.b.bl !== 'bloom') return; const q = bloomLeft(); if (q.on && q.s === OPEN && d.ctoast && !document.hidden) d.ctoast('Full Bloom! Wins pay 14% more profit for the next minute', W.c, '🌸');
+    const e = document.querySelector('#profV .pwst[data-bl=bloom]'); if (e) e.textContent = bladeStat('bloom');
+  }, 1000);
   /* Nullblade effects: a void ripple for echoes and erased losses, a full-screen rift for a Singularity */
   function voidFx(big) {
     const d = D(), el = document.createElement('div'); el.className = 'voidfx' + (big ? ' sing' : ''); el.setAttribute('aria-hidden', 'true');
@@ -423,7 +457,7 @@
   const WDEFS = WJ.DEFS;
   function wDefs() { if (!document.getElementById('wgdefs')) { const t = document.createElement('div'); t.innerHTML = WDEFS; document.body.appendChild(t.firstElementChild); } }
   const WART = Object.assign({}, window.BWART); delete WART.flat; Object.keys(WJ).forEach(k => { if (k !== 'DEFS') WART[k] = () => WJ[k]; });
-  function wpSvg(id, cls) { wDefs(); const w = WPID[id]; if (!w) return ''; const body = WART[w.t](), k = { hammer: .9, gun: .96, xbow: .98, knuckles: .96, chakram: .96, halberd: .95, mace: 1, flail: .96, bow: .95, scythe: .95, katana: 1, axe: 1, staff: 1, poleaxe: .95, wreath: .96, glaive: .98, krampus: 1, nstar: 1, naginata: .92, shuriken: 1, fan: .84, kusari: .94, kanabo: .92, sakura: .92, ryubow: .9, onimask: .94, tide: .96, shadow: .9 }[w.t] || 1.04; return `<svg class="wsvg ${cls || ''}" viewBox="0 0 200 200" aria-hidden="true"><g transform="translate(100 100) scale(${k}) translate(-100 -100)">${['gun', 'knuckles', 'chakram', 'katana', 'axe', 'staff', 'wreath', 'krampus', 'nstar'].concat(window.BWART ? BWART.flat : []).includes(w.t) ? body : `<g transform="rotate(45 100 100)">${body}</g>`}</g></svg>`; }
+  function wpSvg(id, cls) { wDefs(); const w = WPID[id]; if (!w) return ''; const body = WART[w.t](), k = { hammer: .9, gun: .96, xbow: .98, knuckles: .96, chakram: .96, halberd: .95, mace: 1, flail: .96, bow: .95, scythe: .95, katana: 1, axe: 1, staff: 1, poleaxe: .95, wreath: .96, glaive: .98, krampus: 1, nstar: 1, naginata: .92, shuriken: 1, fan: .84, kusari: .94, kanabo: .92, sakura: .92, ryubow: .9, onimask: .94, tide: .96, oni: 1 }[w.t] || 1.04; return `<svg class="wsvg ${cls || ''}" viewBox="0 0 200 200" aria-hidden="true"><g transform="translate(100 100) scale(${k}) translate(-100 -100)">${['gun', 'knuckles', 'chakram', 'katana', 'axe', 'staff', 'wreath', 'krampus', 'nstar'].concat(window.BWART ? BWART.flat : []).includes(w.t) ? body : `<g transform="rotate(45 100 100)">${body}</g>`}</g></svg>`; }
   /* ================= previews ================= */
   /* mines tiles: sharp brilliant-cut gem (side view) and a spiked sea mine, both from the skin palette */
   function gemSvg(p) {
@@ -1686,7 +1720,7 @@
     const tile = k => { const [n, val, cls, sub] = ST[k]; return `<div class="pft ${cls || ''}"><small>${n}</small><b>${val}</b>${sub ? `<span>${sub}</span>` : ''}</div>`; };
     return `${head}<div class="pin">${edit}
       <div class="psec tabs"><div class="ptabs" role="tablist"><button role="tab" aria-selected="${profTab !== 'bets'}" class="${profTab !== 'bets' ? 'on' : ''}" data-pftab="show">Showcase</button><button role="tab" aria-selected="${profTab === 'bets'}" class="${profTab === 'bets' ? 'on' : ''}" data-pftab="bets">Recent bets <small>${okHb(p.hb).length}</small></button></div>${profTab !== 'bets' && me && !profPick && owned.length ? '<button class="vsb ghost" data-pfpick>Choose skins</button>' : ''}</div>
-      ${profTab === 'bets' ? betsHTML(d, okHb(p.hb), me) : `${p.wp ? (() => { const w = WPID[p.wp]; return `<div class="pwfeat r${w.r}" style="--rc:${RAR[w.r].c};--wc:${w.c}"><div class="pwart">${wpSvg(w.id)}</div><div class="pwtxt"><small>${me ? 'Your weapon' : 'Weapon'} · <em>${RAR[w.r].n}</em></small><b>${w.n}</b><span>${w.d}</span>${me && wStat(w) ? `<i class="pwst">${wStat(w)}</i>` : ''}${me ? '<a class="note" href="#inventory">Swap weapons in your inventory →</a>' : ''}</div></div>`; })() : ''}
+      ${profTab === 'bets' ? betsHTML(d, okHb(p.hb), me) : `${p.wp ? (() => { const w = WPID[p.wp]; return `<div class="pwfeat r${w.r}" style="--rc:${RAR[w.r].c};--wc:${w.c}"><div class="pwart">${wpSvg(w.id)}</div><div class="pwtxt"><small>${me ? 'Your weapon' : 'Weapon'} · <em>${RAR[w.r].n}</em></small><b>${w.n}</b><span>${w.d}</span>${me && wStat(w) ? `<i class="pwst" data-bl="${w.b.bl || ''}">${wStat(w)}</i>` : ''}${me ? '<a class="note" href="#inventory">Swap weapons in your inventory →</a>' : ''}</div></div>`; })() : ''}
       ${picker || (show.length ? `<div class="pfshow">${show.map(s => itemHTML({ kind: 'skin', id: s.id, r: s.r })).join('')}</div>` : `<p class="note">${me ? 'No skins yet. <a href="#store">Buy a Lucky Crate</a> and your pulls can go here.' : 'No skins to show yet.'}</p>`)}`}
       ${big.length || small.length ? `<h2 class="shh">Stats</h2>` : ''}
       ${!me && p.none ? '<p class="note">This player has not played since profiles were added, so only their leaderboard numbers are shown.</p>' : ''}

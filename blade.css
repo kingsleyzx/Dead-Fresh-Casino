@@ -86,3 +86,7 @@ body #bwRoot .go,body #bwRoot .vsb,body #bwOv .go,body #bwOv .vsb{animation:none
 .psty.psty-emp h3 small{background:#e2b04a;color:#241604}
 .psty.psty-emp .vsb:not(.ghost):not(.ok){background:linear-gradient(180deg,#ffe6a0,#c98f2a);color:#241604}
 @media(max-width:600px){.ps-ink .pcover,.ps-emp .pcover{height:210px}}
+/* the oni plays: the mask lunges out of the dark */
+.onifx{position:fixed;inset:0;z-index:2147480001;pointer-events:none;display:grid;place-items:center;background:radial-gradient(circle,rgba(120,8,22,.35),rgba(10,0,3,.86) 70%);animation:onibg 1.7s ease both}.onifx>div{position:relative;width:min(66vh,60vw);height:min(66vh,60vw);animation:onimv 1.7s cubic-bezier(.2,1.3,.4,1) both}.onifx>div::before{content:"";position:absolute;inset:-28%;background:radial-gradient(circle,rgba(255,46,61,.6),transparent 66%)}.onifx.w>div::before{background:radial-gradient(circle,rgba(255,196,80,.62),transparent 66%)}.onifx svg.wsvg{position:relative;display:block;width:100%;height:100%;overflow:visible;filter:none;animation:none}
+@keyframes onibg{0%{opacity:0}14%,70%{opacity:1}100%{opacity:0}}@keyframes onimv{0%{transform:scale(.3)}22%{transform:scale(1.06)}30%{transform:scale(1) rotate(-1.5deg)}38%{transform:rotate(1.5deg)}46%,70%{transform:none;opacity:1}100%{transform:scale(1.7);opacity:0}}
+@media(prefers-reduced-motion:reduce){.onifx>div{animation:none}}
