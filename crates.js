@@ -89,6 +89,7 @@
     { id: 'ice', n: 'Frostbite', cost: 400000, c: '#8fe3ff', d: 'Icy blue with a cold shimmer.' },
     { id: 'sunset', n: 'Sunset Strip', cost: 750000, c: '#ff7a3d', d: 'Orange melting into hot pink.' },
     { id: 'gold', n: 'Gold Rush', cost: 2000000, c: '#ffd84d', d: 'Solid gold with a shine that sweeps across.' },
+    { id: 'yusuf', n: 'Yusuf', cost: 3500000, c: '#ff5cad', d: 'Hot pink with a soft, rosy shine.' },
     { id: 'ember', n: 'Ember', cost: 5000000, c: '#ff5e3a', d: 'Flames that flicker and never sit still.' },
     { id: 'toxic', n: 'Toxic', cost: 12000000, c: '#3dff7a', d: 'Radioactive green that pulses.' },
     { id: 'glitch', n: 'Glitch', cost: 40000000, c: '#29d3ff', d: 'Splits into red and blue every few seconds.' },
