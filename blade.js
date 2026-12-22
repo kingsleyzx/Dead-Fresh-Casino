@@ -7,7 +7,7 @@
   const PITY = 50, LEG = 4, KILLS = [3, 6, 10, 15, 20]; // each kill in KILLS earns a token
   const $ = id => document.getElementById(id), D = () => window.DFC, H = () => window.SHOP, TAU = Math.PI * 2;
   const on = () => { const n = Date.now(); return n >= START && n < END; };
-  const TIER = [.4998, .255, .155, .065, .02, .005, .0002];
+  const SEC = 1 / 1500, TIER = [.5 - SEC, .255, .155, .065, .02, .005, SEC];
   const BACK = [0, 0, 1, 1, 3, 10, 50]; // tokens back for a repeat
   const CAP = ['#3ecf8e', '#f0b93c', '#4f8fd8', '#a874e8', '#ffd45a', '#ef3b4d', '#17191f'];
   const POOL = [
@@ -30,7 +30,7 @@
   /* ===== the roll: decided and saved before anything moves ===== */
   function roll() {
     const s = st(), v = H()._inv(); let r = 0, x = Math.random(); for (; r < 6 && (x -= TIER[r]) >= 0; r++);
-    s.n++; if (s.p >= PITY - 1 && r < LEG) { x = Math.random() * (TIER[4] + TIER[5] + TIER[6]); r = LEG; while (r < 6 && (x -= TIER[r]) >= 0) r++; }
+    s.n++; if (s.p >= PITY - 1 && r < LEG) { r = Math.random() * (TIER[4] + TIER[5]) < TIER[4] ? 4 : 5; } // the guarantee never gives the Secret, so its odds stay exactly 1 in 1,500
     s.p = r >= LEG ? 0 : s.p + 1;
     let l = pool().filter(p => p.r === r); const fresh = l.filter(p => !owned(p)); let dup = false;
     if (fresh.length) l = fresh; else dup = true; // no repeats until you own everything in the tier
@@ -184,7 +184,7 @@
   const COIN = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2.500c9 0 14 7 14 17.500S29 37.500 20 37.500 6 30.500 6 20 11 2.500 20 2.500z" fill="#f4c652" stroke="#5a3208" stroke-width="2"/><path d="M20 6.500c6.500 0 10 5.500 10 13.500s-3.500 13.500-10 13.500S10 28 10 20 13.500 6.500 20 6.500z" fill="none" stroke="#fff3bf" stroke-width="1.300"/><path d="M20 12l1.900 4.600 5 .3-3.900 3.100 1.300 4.900L20 22.200l-4.300 2.700 1.300-4.900-3.900-3.100 5-.3z" fill="#a81c2a"/></svg>';
   const INFO = { skin: 'Opens a skin for one of your games', charm: 'Opens a game charm', weapon: 'Opens a regular weapon', 1: 'Better crate luck for a while', 2: 'Much better crate luck for a while', 3: 'The best crate luck there is, for a while' };
   function prizes() {
-    const R = H().RAR, l = pool(), d = D(); return R.slice(0, 7).map((r, k) => { const p = l.filter(x => x.r === k), sum = p.reduce((a, x) => a + x.w, 0); if (!p.length) return ''; return `<section class="bwt r${k}" style="--rc:${r.c}"><header><b>${r.n}</b><em>${pct(TIER[k])}</em></header><div>${p.map(x => { const w = x.k === 'wp' ? H().WPID[x.id] : null; return `<article class="bwp${owned(x) ? ' own' : ''}"><div class="bwart k-${x.k}">${art(x)}</div><b>${x.n}</b><span>${w ? d.esc(w.d) : INFO[x.id] || (x.k === 'em' ? 'Emote for friend matches and parties' : kind(x))}</span><small>${owned(x) ? 'Owned' : pct(TIER[k] * x.w / sum)}</small></article>`; }).join('')}</div></section>`; }).reverse().join('');
+    const R = H().RAR, l = pool(), d = D(); return R.slice(0, 7).map((r, k) => { const p = l.filter(x => x.r === k), sum = p.reduce((a, x) => a + x.w, 0); if (!p.length) return ''; return `<section class="bwt r${k}" style="--rc:${r.c}"><header><b>${r.n}</b><em>${k === 6 ? '1 in 1,500' : pct(TIER[k])}</em></header><div>${p.map(x => { const w = x.k === 'wp' ? H().WPID[x.id] : null; return `<article class="bwp${owned(x) ? ' own' : ''}"><div class="bwart k-${x.k}">${art(x)}</div><b>${x.n}</b><span>${w ? d.esc(w.d) : INFO[x.id] || (x.k === 'em' ? 'Emote for friend matches and parties' : kind(x))}</span><small>${owned(x) ? 'Owned' : k === 6 && p.length === 1 ? '1 in 1,500' : pct(TIER[k] * x.w / sum)}</small></article>`; }).join('')}</div></section>`; }).reverse().join('');
   }
   function html() {
     return `<section class="bwhero"><div class="bwpt" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="--x:${(i * 37) % 100};--d:${7 + (i * 7) % 8};--s:${(i * 13) % 12};--z:${.5 + (i % 5) * .17}"></i>`).join('')}</div>
