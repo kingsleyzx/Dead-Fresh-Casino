@@ -3476,8 +3476,12 @@ const MAXB=1e33; // the most chips one account can hold (1 decillion)
 // short names for big numbers, biggest first: used to read amounts like 200qd and to show them on the leaderboards
 const BIGU=[[1e33,'DC'],[1e30,'NO'],[1e27,'OC'],[1e24,'SP'],[1e21,'SX'],[1e18,'QN'],[1e15,'QD'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];
 const BIGIN={k:1e3,m:1e6,b:1e9,t:1e12,q:1e15,qa:1e15,qd:1e15,qn:1e18,qi:1e18,sx:1e21,sp:1e24,oc:1e27,no:1e30,dc:1e33};
-const bigAmt=v=>{const m=/^(\d+(?:\.\d+)?)([a-z]{1,2})?$/i.exec(String(v||'').trim().replace(/[,_ ]/g,''));if(!m)return NaN;const u=(m[2]||'').toLowerCase();if(u&&!BIGIN[u])return NaN;return Number(m[1])*(u?BIGIN[u]:1);};
-const fmt=n=>Math.abs(n)>=1e15?Number(n).toLocaleString(undefined,{maximumSignificantDigits:15}):(Math.round(n*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});
+const bigAmt=v=>{const m=/^(\d+(?:\.\d+)?(?:e\+?\d+)?)([a-z]{1,2})?$/i.exec(String(v||'').trim().replace(/[,_ ]/g,''));if(!m)return NaN;const u=(m[2]||'').toLowerCase();if(u&&!BIGIN[u])return NaN;return Number(m[1])*(u?BIGIN[u]:1);};
+const NF2=new Intl.NumberFormat(undefined,{maximumFractionDigits:2});
+// from 1 quadrillion up, chips are written short: 12.35QD, 4.2QN, 1SX. Rounded down, so it never shows more than you have
+function bigFmt(n){const a=Math.abs(n);for(const [d,u] of BIGU)if(a>=d)return (n<0?'-':'')+NF2.format(Math.floor(a/d*100+1e-7)/100)+u;return NF2.format(n);}
+const fmt=n=>Math.abs(n)>=1e15?bigFmt(Number(n)):NF2.format(Math.round(n*100)/100);
+const fmtFull=n=>Number(n).toLocaleString(undefined,{maximumSignificantDigits:15});
 const fx=m=>(m>=100?Math.round(m):m>=10?m.toFixed(1):m.toFixed(2))+'×';
 const Cn=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r;};
 
@@ -3638,7 +3642,9 @@ function bigWin(m,w){
   if(m>=10)rain(50);
   [523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,.2,'triangle',.07),i*90));
 }
-function tweenBal(dt){if(shownBal===null||shownBal===S.bal)return;const d=S.bal-shownBal;shownBal+=d*Math.min(1,dt*10);const done=Math.abs(S.bal-shownBal)<.5;if(done)shownBal=S.bal;$('bal').textContent=fmt(done?S.bal:Math.round(shownBal));}
+// rolls the chip counter to the new balance. Above about 9QD the browser can't count single chips, so it also stops once it is close enough or no longer moving; without that it never finished
+function tweenBal(dt){if(shownBal===null||shownBal===S.bal)return;const was=shownBal,d=S.bal-was;shownBal+=d*Math.min(1,dt*10);if(!(Math.abs(S.bal-shownBal)>Math.max(.5,Math.abs(S.bal)*1e-6))||shownBal===was)shownBal=S.bal;balText(shownBal===S.bal?S.bal:Math.round(shownBal));}
+function balText(n){const e=$('bal'),t=fmt(n);if(e.textContent!==t)e.textContent=t;if(n===S.bal)$('balBox').title=n>=1e15?fmtFull(n)+' chips':'';}
 
 /* ---------- canvas sizing ---------- */
 function prep(cv,W,H){const w=cv.clientWidth||W,d=Math.min(3,devicePixelRatio||1);const pw=Math.round(w*d),ph=Math.round(w*H/W*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}const c=cv.getContext('2d');c.setTransform(pw/W,0,0,pw/W,0,0);return c;}
@@ -4290,7 +4296,7 @@ async function loadWallet(){
     if(snap.exists){const d=snap.data(),num=v=>Number(v)||0;
       if(!open){if(okUN(d.un)&&!UN){setUN(d.un,true);$('unm').hidden=true;}Object.assign(S,{bal:num(d.bal),wag:num(d.wag),won:num(d.won),rounds:num(d.rounds),best:num(d.best),cheat:!!d.cheat,gn:num(d.gn),g:(d.g&&typeof d.g==='object')?d.g:{},inv:(d.inv&&typeof d.inv==='object')?d.inv:(S.inv||{}),spent:num(d.spent)||num(S.spent),wins:num(d.wins),losses:num(d.losses),earned:num(d.earned),lost:num(d.lost),bigw:num(d.bigw),xp:d.xp!==undefined?num(d.xp):XP_PER*num(d.wag),xm:d.xm&&typeof d.xm==='object'?d.xm:(S.xm||{}),hb:Array.isArray(d.hb)?d.hb.slice(0,20):(Array.isArray(S.hb)?S.hb:[]),tx:Array.isArray(d.tx)?d.tx.slice(0,20):[],txc:Array.isArray(d.txc)?d.txc.slice(-500):[],ib:ibMerge(d.ib)});ibUI();xmN();{const m=d.mk&&typeof d.mk==='object'?d.mk:null;let r=0;if(m)for(const k in m){const c=Number(m[k]&&m[k].cost);if(c>0)r+=c;}if(r>0){S.bal+=r;dirty=true;setTimeout(()=>{ibAdd('📈',`The Stock Market has closed. You got back the <b>${fmt(r)}</b> chips you had in stocks.`,'#c6f42d');ctoast(`Stock Market closed: ${fmt(r)} chips refunded`,'#c6f42d','📈');},1500);}}S.lvr=d.lvr!==undefined?Math.max(1,num(d.lvr)):lvOf(S.xp).l;lvUI();
         S.acc=typeof d.acc==='string'&&d.acc?d.acc:(num(d.rounds)>0||okUN(d.un)&&!/^Player\d{4}$/.test(d.un)?'legacy':'');if(S.acc&&!d.acc)dirty=true;
-        try{localStorage.setItem('lucky-chips',JSON.stringify(S));}catch(e){}shownBal=S.bal;$('bal').textContent=fmt(S.bal);balUI();}
+        try{localStorage.setItem('lucky-chips',JSON.stringify(S));}catch(e){}shownBal=S.bal;balText(S.bal);balUI();}
       synced=true;dirty=dirty||!!open||S.rounds>0;applyGrants();lvClaim();whoUI();try{SHOP.ttCheck&&SHOP.ttCheck();}catch(e){}setAcc(S.acc||open?'ok':'need');}
     else if(!(snap.metadata&&snap.metadata.fromCache)){synced=true;dirty=true;applyGrants();flush();setAcc(S.acc?'ok':'need');}
   }catch(e){}
@@ -5635,7 +5641,7 @@ $('anmore').onclick=()=>{$('annc').classList.toggle('all');annUI();};
 
 window.DFC={sendOpen,dmOpen,GN,hr,hrk,popCard,get ADMIN(){return ADMIN;},lvOf,lvTier,LVC,LV_MAX,Q,qRack,qDraw,qPk,get R(){return R;},myPeer,others,pname,lobbyPresence,openCasino,A,fx,voidTax,ctoast,get S(){return S;},save,balUI,readBet,take,pay,say,addRecent,winSound,loseSound,tone,wake,burst,get AC(){return ac;},fmt,esc,mpResult,MP,get view(){return view;},get UN(){return UN;}};
 function start(){
-  wBuild();dUI();mSkin();show(location.hash.slice(1)||'home');balUI();initShared();initRoom();unInit();shownBal=S.bal;$('bal').textContent=fmt(S.bal);
+  wBuild();dUI();mSkin();show(location.hash.slice(1)||'home');balUI();initShared();initRoom();unInit();shownBal=S.bal;balText(S.bal);
   window.claude?.hot?.snapshot?.(()=>({view}));
   requestAnimationFrame(t=>{last=t;frame(t);});
 }
