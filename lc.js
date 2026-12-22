@@ -96,14 +96,21 @@
     };
   }
   function live(load, col, cb, ecb) {
-    let on = true;
+    let on = true, last = 0, t = 0;
+    const gap = col === 'board' ? 5000 : 0;
     const run = debounce(async () => {
+      if (gap) {
+        if (last && document.hidden) return; // the 20 second check below catches up
+        const wait = last + gap - Date.now();
+        if (wait > 0) { if (!t) t = setTimeout(() => { t = 0; run(); }, wait); return; }
+        last = Date.now();
+      }
       try { const v = await load(); if (on) cb(v); } catch (e) { if (on && ecb) ecb(e); }
     }, 150);
     run();
     const un = watchCol(col, run);
     const iv = setInterval(run, 20000); // safety net if a live update is missed
-    return () => { on = false; un(); clearInterval(iv); };
+    return () => { on = false; un(); clearInterval(iv); clearTimeout(t); };
   }
 
   /* ---------- db ---------- */

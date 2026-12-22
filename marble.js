@@ -33,7 +33,7 @@ function init(){const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s)
  gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
  ut=gl.getUniformLocation(p,'t');ua=gl.getUniformLocation(p,'ar');return true;}
 if(!init())return;ok=true;
-const SC=[.8,.55,.38];let q=0,T=0,last=0,raf=0,slow=0,seen=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SC=[.65,.45,.32];let q=0,T=0,last=0,raf=0,slow=0,seen=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const body=document.body,lobby=document.getElementById('gamesV');
 function size(){const s=SC[q]*Math.min(1,1920/Math.max(innerWidth,1));c.width=Math.max(2,Math.round(innerWidth*s));c.height=Math.max(2,Math.round(innerHeight*s));gl.viewport(0,0,c.width,c.height);}
 function draw(t){if(!ok)return;gl.uniform1f(ut,t);gl.uniform1f(ua,innerWidth/Math.max(innerHeight,1));gl.drawArrays(gl.TRIANGLES,0,3);}
@@ -42,9 +42,12 @@ function tick(now){raf=0;if(!flowing())return;raf=requestAnimationFrame(tick);
  const dt=now-last;if(dt<31)return;last=now;T+=Math.min(dt,60)/1000;draw(T);
  /* step the quality down, then stop, on computers that can't keep up */
  if(++seen>20){slow=slow*.95+(dt>58?.05:0);if(slow>.55){slow=0;seen=0;if(q<SC.length-1){q++;size();draw(T);}else still=true;}}}
-function sync(){body.classList.toggle('mdim',!!lobby&&lobby.hidden);if(flowing()){if(!raf){last=performance.now();seen=0;raf=requestAnimationFrame(tick);}}else if(inCasino()&&!document.hidden)draw(T);}
+let was='';
+function sync(){const dim=!!lobby&&lobby.hidden,k=[dim,inCasino(),document.hidden,ok].join();if(body.classList.contains('mdim')!==dim)body.classList.toggle('mdim',dim);
+ if(k===was&&!flowing())return;was=k; // body classes change all the time; the still picture only needs drawing once
+ if(flowing()){if(!raf){last=performance.now();seen=0;raf=requestAnimationFrame(tick);}}else if(inCasino()&&!document.hidden)draw(T);}
 c.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false;body.classList.remove('marble');});
-c.addEventListener('webglcontextrestored',()=>{gl.getExtension('OES_standard_derivatives');ok=init();if(ok){body.classList.add('marble');size();sync();}});
+c.addEventListener('webglcontextrestored',()=>{gl.getExtension('OES_standard_derivatives');ok=init();if(ok){was='';body.classList.add('marble');size();sync();}});
 body.prepend(c);body.classList.add('marble');size();draw(0);
 addEventListener('resize',()=>{size();draw(T);});document.addEventListener('visibilitychange',sync);
 const mo=new MutationObserver(sync);mo.observe(body,{attributes:true,attributeFilter:['class']});if(lobby)mo.observe(lobby,{attributes:true,attributeFilter:['hidden']});sync();
