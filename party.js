@@ -675,8 +675,9 @@
       HP.ctn = (HP.ctn || 0) + 1; g.lc[id] = 0;
       g.ct = { id, n: HP.ctn, k: `${H.gid}:${HP.ctn}` }; HP.ctEnd = t + SPCT; HP.ctClear = 0;
       const me = memOf(H, id); HP.ctBots = [];
-      if (me && me.bot && Math.random() < .88) HP.ctBots.push({ id, at: t + 650 + Math.random() * 1200, safe: 1 });
-      for (const m of H.mem) if (m.bot && m.id !== id && Math.random() < .5) HP.ctBots.push({ id: m.id, at: t + 1500 + Math.random() * 2200, safe: 0 });
+      // AI calls its own last card quickly; any slower and a fast clicker catches it every time and wins most games
+      if (me && me.bot && Math.random() < .97) HP.ctBots.push({ id, at: t + 300 + Math.random() * 450, safe: 1 });
+      for (const m of H.mem) if (m.bot && m.id !== id && Math.random() < .6) HP.ctBots.push({ id: m.id, at: t + 1500 + Math.random() * 2200, safe: 0 });
       HP.ctBots.sort((a, b) => a.at - b.at);
     },
     ctTick(H, g, IN, t) {
@@ -840,7 +841,7 @@
     <div class="pt-setup"><label>Buy-in <input id="ptBet" type="number" min="1" step="1" value="${bet}"></label>
       <div class="pt-seg" id="ptSeats" role="group" aria-label="Seats">${[4, 5, 6, 7, 8].map(n => `<button data-ps="${n}" aria-pressed="${n === P.seats}">${n}</button>`).join('')}<span>seats</span></div>
       <div class="pt-seg" id="ptLv" role="group" aria-label="Golf course"${P.mode === 'golf' ? '' : ' hidden'}>${Object.keys(LVS).map(k => `<button data-plv="${k}" aria-pressed="${k === (P.lv || 'mid')}">${LVS[k]}</button>`).join('')}<span>course</span></div>
-      <div class="pt-go"><button class="go" data-pa="host">Host a party</button><button class="go ghost" data-pa="solo"${MODES[P.mode].noai ? ' disabled title="Pool is players only"' : ''}>Play vs AI</button></div></div>
+      <div class="pt-go">${P.ai ? '<button class="go" data-pa="solo">Play vs AI</button><button class="go ghost" data-pa="host">Play with friends</button>' : `<button class="go" data-pa="host">Host a party</button><button class="go ghost" data-pa="solo"${MODES[P.mode].noai ? ' disabled title="Pool is players only"' : ''}>Play vs AI</button>`}</div></div>
     <div class="pt-open"><h2>Open parties</h2><div id="ptOpen"></div></div>
     <p class="pt-msg ${P.msgK}" id="ptMsg" aria-live="polite">${esc(P.msg)}</p>`;
   }
@@ -855,7 +856,7 @@
   function topHTML(s) { return `<div class="pt-top" id="ptTop">${topInner(s)}</div>`; }
   function topInner(s) {
     const pot = MODES[s.mode].pot, live = s.ph === 'play';
-    return `<div class="pt-tc"><small>Party code</small><b>${s.solo ? 'Solo' : esc(s.c)}</b></div><div class="pt-tm">${ICON[s.mode]}<span><b>${esc(MODES[s.mode].n)}</b><small>${pot ? `${fmt(s.bet)} chip buy-in${live ? ` · pot ${fmt(potOf(s))}` : ''}` : `${fmt(s.bet)} chips a round`} · ${s.mem.length}${live ? '' : ' of ' + s.seats} players</small></span></div><div class="pt-tb">${P.host && live && !s.solo && (!pot || (s.g && s.g.ph === 'end')) ? `<button class="vsb ghost" data-pa="lobby">Back to lobby</button>` : ''}<button class="vsb ghost" data-pa="leave">${live && pot && s.g && s.g.ph !== 'end' ? 'Forfeit and leave' : 'Leave'}</button></div>`;
+    return `<div class="pt-tc"><small>${s.solo ? 'Table' : 'Party code'}</small><b>${s.solo ? 'vs AI' : esc(s.c)}</b></div><div class="pt-tm">${ICON[s.mode]}<span><b>${esc(MODES[s.mode].n)}</b><small>${pot ? `${fmt(s.bet)} chip buy-in${live ? ` · pot ${fmt(potOf(s))}` : ''}` : `${fmt(s.bet)} chips a round`} · ${s.mem.length}${live ? '' : ' of ' + s.seats} players</small></span></div><div class="pt-tb">${P.host && live && !s.solo && (!pot || (s.g && s.g.ph === 'end')) ? `<button class="vsb ghost" data-pa="lobby">Back to lobby</button>` : ''}<button class="vsb ghost" data-pa="leave">${live && pot && s.g && s.g.ph !== 'end' ? 'Forfeit and leave' : 'Leave'}</button></div>`;
   }
   function seatCard(s, m, extra) {
     const you = m.id === P.me, host = s.mem[0] && s.mem[0].id === m.id && !m.bot;
@@ -1314,7 +1315,8 @@
   }
   window.PARTY = {
     show,
-    pick(k) { if (MODES[k] && !P.on) P.mode = k; },
+    pick(k, ai) { if (MODES[k] && !P.on) { P.mode = k; P.ai = ai ? 1 : 0; P.msg = ''; P.layout = ''; } },
+    get game() { return P.s ? P.s.mode : ''; },
     get busy() { return P.on && P.s && P.s.ph === 'play' ? 1 : 0; },
     get on() { return P.on; },
     get room() { return P.room; },
