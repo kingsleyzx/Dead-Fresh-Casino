@@ -17,8 +17,8 @@
   try { const l = localStorage.getItem('dfc-tw-lv'); if (LV[l]) G.lv = l; } catch (e) {}
 
   const pSafe = lv => (LV[lv].n - LV[lv].b) / LV[lv].n;
-  // payout after clearing k floors = 75% / (chance of clearing k floors), never above 100x; 70% for players holding 1B+ chips
-  const mult = (lv, k) => k < 1 ? 1 : Math.floor((D() ? D().capx : p => Math.min(100, Math.max(.75, .25 + .75 * p) / p))(Math.pow(pSafe(lv), k)) * 100) / 100;
+  // payout after clearing k floors = 60% / (chance of clearing k floors), never above 25x; 55% for players holding 1B+ chips
+  const mult = (lv, k) => k < 1 ? 1 : Math.floor((D() ? D().tough : p => Math.min(25, Math.max(.6, .15 + .85 * p) / p))(Math.pow(pSafe(lv), k)) * 100) / 100;
   const fx = m => (m >= 100 ? Math.round(m).toLocaleString() : m >= 10 ? m.toFixed(1) : m.toFixed(2)) + '×';
 
   const SAFE = '<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="22" rx="14" ry="12" fill="#3dffa2" opacity=".35"/><path d="M8 15l5-7h14l5 7-12 17z" fill="#3dffa2" stroke="#06100c" stroke-width="2" stroke-linejoin="round"/><path d="M13 8l3 7h8l3-7z" fill="#b1ffda"/><path d="M8 15h8l4 17z" fill="#81ffc3"/><path d="M32 15h-8l-4 17z" fill="#1fb874"/></svg>';
@@ -56,7 +56,7 @@
     }
     G.fl++;
     d.tone(520 + G.fl * 40, .08, 'triangle', .06);
-    if (G.fl >= FL || mult(G.lv, G.fl) >= d.CAPX) { cash(true); return; }
+    if (G.fl >= FL || mult(G.lv, G.fl) >= d.MCAP) { cash(true); return; }
     ui(G.fl - 1);
   }
   // the lucky switch: move this floor's traps off the tile that was picked
@@ -69,7 +69,7 @@
     if (G.state !== 'play' || G.fl < 1) return;
     const d = D(), m = mult(G.lv, G.fl), w = d.pay(G.bet, m, 'towers');
     G.state = 'end'; d.winSound();
-    d.say(top ? `Reached the top! ${fx(m)} for ${d.fmt(w)} chips` : `Cashed out on floor ${G.fl} at ${fx(m)} for ${d.fmt(w)} chips`, 'w');
+    d.say(top ? `${G.fl >= FL ? 'Reached the top!' : 'Hit the payout limit!'} ${fx(m)} for ${d.fmt(w)} chips` : `Cashed out on floor ${G.fl} at ${fx(m)} for ${d.fmt(w)} chips`, 'w');
     d.addRecent('towers', fx(m), m >= 10 ? 'b' : 'w');
     ui();
     const r = (box.querySelector('.twrow.last') || box).getBoundingClientRect();
