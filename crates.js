@@ -23,7 +23,7 @@
   const MYTHIC = 5, SECRET = 6, JOLLY = 7, INFERNAL = 8;
   const XW = [0, 0, 0, 72.3, 26.5, 1, 0, 0, .2]; // Christmas Crate odds (Epic, Legendary, Mythic, Infernal)
   const XPCT = .5, XMIN = 1000; // event shop: everything costs half your Frenzy tokens, at least 1,000
-  const CRATE_PCT = .01, CHARM_PCT = .05, WPN_PCT = .03, CRATE_MIN = 10000, WPN_MIN = 25000, DUPE_BACK = .5;
+  const CRATE_PCT = .01, CHARM_PCT = .05, WPN_PCT = .03, CRATE_MIN = 10000, WPN_MIN = 25000, DUPE_BACK = .2;
   const PCT = { skin: CRATE_PCT, charm: CHARM_PCT, weapon: WPN_PCT }, MIN = { skin: CRATE_MIN, charm: CRATE_MIN, weapon: WPN_MIN };
   const CNAME = { skin: 'Lucky Crate', charm: 'Charm Crate', weapon: 'Weapon Crate', xmas: 'Christmas Crate' };
   /* ================= titles: earned in games, shown next to your name ================= */
@@ -56,7 +56,7 @@
   const ttBadge = (id, big) => { const t = TTID[id]; return t ? `<span class="ttl tt-${id}${big ? ' big' : ''}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TTI[id]}</svg></i><b>${t.n}</b></span>` : ''; };
 
   /* charm strength by rarity: up = extra on winnings, cut = share of a loss handed back */
-  const CHARM_N = [{ up: .10, cut: .05 }, { up: .25, cut: .08 }, { up: .45, cut: .12 }, { up: .70, cut: .16 }, { up: 1.00, cut: .20 }, { up: 1.50, cut: .25 }, { up: 2.50, cut: .35 }];
+  const CHARM_N = [{ up: .03, cut: .01 }, { up: .04, cut: .01 }, { up: .06, cut: .02 }, { up: .08, cut: .02 }, { up: .10, cut: .03 }, { up: .13, cut: .03 }, { up: .16, cut: .04 }];
   // high rollers (1B+ chips) get much smaller charms
   const CHARM_HR = [{ up: .02, cut: .01 }, { up: .03, cut: .01 }, { up: .04, cut: .02 }, { up: .06, cut: .02 }, { up: .08, cut: .03 }, { up: .10, cut: .03 }, { up: .12, cut: .04 }];
   const CHARM = new Proxy(CHARM_N, { get: (t, k) => ((window.DFC && DFC.hr && DFC.hr()) ? CHARM_HR : CHARM_N)[k] });
@@ -102,7 +102,7 @@
      (crates, potions, charms, refills; never game odds) and plays a finisher when
      you win a party game. f is the finisher: slash, smash or shot. */
   const WPN = [
-    { id: 'club', s: '1,100 chip refills', r: 0, n: 'Wooden Club', t: 'club', f: 'smash', c: '#c98a4b', b: { refill: 1100 }, d: 'Auto refill and Refill give 1,100 chips instead of 1,000' },
+    { id: 'club', s: '300 chip refills', r: 0, n: 'Wooden Club', t: 'club', f: 'smash', c: '#c98a4b', b: { refill: 300 }, d: 'Auto refill and Refill give 300 chips instead of 250' },
     { id: 'dagger', s: 'Lucky Crates 5% off', r: 0, n: 'Iron Dagger', t: 'dagger', f: 'slash', c: '#b9c4cc', b: { skin: .05 }, d: 'Lucky Crates cost 5% less' },
     { id: 'knuckles', s: '2% of losses back', r: 0, n: 'Brass Knuckles', t: 'knuckles', f: 'smash', c: '#d9a92c', b: { back: .02 }, d: 'Get 2% of every lost bet back' },
     { id: 'kunai', s: 'Weapon Crates 3% off', r: 0, n: 'Shadow Kunai', t: 'kunai', f: 'shot', c: '#9aa3ad', b: { wcheap: .03 }, d: 'Weapon Crates cost 3% less' },
@@ -120,8 +120,8 @@
     { id: 'scythe', s: '+20% luck · crates 15% off · ×1.05 chips', r: 4, n: 'Golden Scythe', t: 'scythe', f: 'slash', c: '#ffd84d', b: { luck: .2, cheap: .15, boost: .05 }, d: '+20% crate luck, every crate 15% cheaper, and every win pays ×1.05' },
     { id: 'bow', s: '+15% luck · 6% refund on losses', r: 4, n: 'Sunfire Longbow', t: 'bow', f: 'shot', c: '#ffb020', b: { luck: .15, refund: .06 }, d: '+15% crate luck and a 6% chance a losing bet is refunded' },
     { id: 'claymore', s: '+8% winnings · charms +4 plays', r: 4, n: 'Crown Claymore', t: 'claymore', f: 'slash', c: '#ffd84d', b: { boost: .08, chp: 4 }, d: 'Every win pays 8% more and charms last 4 extra plays' },
-    { id: 'axe', s: '+30% luck · Hellfire: lose 3 in a row, next win +35%', r: 5, n: 'Hellfire Axe', t: 'axe', f: 'smash', c: '#ff3b2e', b: { luck: .3, refill: 2000, hell: .35 }, d: '+30% crate luck and 2,000 chip refills. Hellfire: lose 3 bets in a row and the axe ignites, so your next win pays 35% more profit, up to what the losing streak cost you' },
-    { id: 'staff', s: '+25% luck · 8% of losses back · 5% Blood Moon bets', r: 5, n: 'Bloodmoon Scepter', t: 'staff', f: 'shot', c: '#ff2e4d', b: { luck: .25, back: .08, refill: 1500, moon: .05 }, d: '+25% crate luck, 8% of every lost bet back and 1,500 chip refills. Blood Moon: each bet has a 5% chance to land under the moon, so a win pays double profit and a loss is refunded in full' },
+    { id: 'axe', s: '+30% luck · Hellfire: lose 3 in a row, next win +15%', r: 5, n: 'Hellfire Axe', t: 'axe', f: 'smash', c: '#ff3b2e', b: { luck: .3, refill: 500, hell: .15 }, d: '+30% crate luck and 500 chip refills. Hellfire: lose 3 bets in a row and the axe ignites, so your next win pays 15% more profit, up to what the losing streak cost you' },
+    { id: 'staff', s: '+25% luck · 4% of losses back · 5% Blood Moon bets', r: 5, n: 'Bloodmoon Scepter', t: 'staff', f: 'shot', c: '#ff2e4d', b: { luck: .25, back: .04, refill: 400, moon: .05 }, d: '+25% crate luck, 4% of every lost bet back and 400 chip refills. Blood Moon: each bet has a 5% chance to land under the moon, so a win pays double profit and a loss is refunded in full' },
     // Christmas Frenzy: only from the Christmas Crate in the event shop
     { id: 'cane', ev: 1, s: '+10% luck · Lucky Crates 8% off', r: 3, n: 'Peppermint Sabre', t: 'cane', f: 'slash', c: '#ff4d5e', b: { luck: .1, skin: .08 }, d: '+10% crate luck and Lucky Crates cost 8% less' },
     { id: 'icicle', ev: 1, s: '5% refund on losses · +3% winnings', r: 3, n: 'Frostbite Dirk', t: 'icicle', f: 'slash', c: '#7fe3ff', b: { refund: .05, boost: .03 }, d: 'A 5% chance a losing bet is refunded, and every win pays 3% more' },
@@ -129,7 +129,7 @@
     { id: 'wreath', ev: 1, s: '+16% luck · 8% of losses back', r: 4, n: 'Holly Chakram', t: 'wreath', f: 'slash', c: '#36b865', b: { luck: .16, back: .08 }, d: '+16% crate luck and 8% of every lost bet back' },
     { id: 'glaive', ev: 1, s: '+32% luck · crates 18% off · tokens ×1.25 · Deep Freeze', r: 5, n: 'Blizzard Glaive', t: 'glaive', f: 'frost', c: '#7fe3ff', b: { luck: .32, cheap: .18, xtk: .25, frz: .1 }, d: '+32% crate luck, every crate 18% cheaper, and 25% more Frenzy tokens from wins. Deep Freeze: 10% of your losses freeze solid instead of vanishing, and your next win thaws the ice and pays it all back' },
     { id: 'nstar', ev: 1, s: '+30% luck · crates 15% off · ×1.04 chips · tokens ×1.25 · Shooting Stars', r: 5, n: 'Northern Star', t: 'nstar', f: 'star', c: '#ffd84d', b: { luck: .3, cheap: .15, boost: .04, xtk: .25, shoot: .05, wish: 1 / 300 }, d: '+30% crate luck, every crate 15% cheaper, every win pays ×1.04, and 25% more Frenzy tokens from wins. Shooting Stars: 5% of your wins catch a shooting star and pay +60% profit. Make a Wish: any bet of at least 1% of your chips has a 1 in 300 chance to drop a free Weapon Crate' },
-    { id: 'krampus', ev: 1, s: '+60% luck · crates 30% off · ×1.08 wins · Coal Sack', r: 8, n: 'Krampus Reaver', t: 'krampus', f: 'krampus', c: '#ff2e4d', b: { luck: .6, cheap: .3, boost: .08, pvp: .15, xtk: .5, sack: .15 }, d: '+60% crate luck, every crate 30% cheaper, every win pays ×1.08, win 15% more in head-to-head and party pots, and 50% more Frenzy tokens from wins. Coal Sack: 15% of every lost bet goes into Krampus\'s sack, and your next win of 3× or more empties the whole sack into your payout' },
+    { id: 'krampus', ev: 1, s: '+60% luck · crates 30% off · ×1.08 wins · Coal Sack', r: 8, n: 'Krampus Reaver', t: 'krampus', f: 'krampus', c: '#ff2e4d', b: { luck: .6, cheap: .3, boost: .08, pvp: .15, xtk: .5, sack: .06 }, d: '+60% crate luck, every crate 30% cheaper, every win pays ×1.08, win 15% more in head-to-head and party pots, and 50% more Frenzy tokens from wins. Coal Sack: 6% of every lost bet goes into Krampus\'s sack, and your next win of 3× or more empties the whole sack into your payout' },
     // Way of the Blade: only from the samurai gacha machine (ev 2). Their special passives live in blade()
     { id: 'naginata', ev: 2, s: 'Wanderer · switch games to win more', r: 2, n: 'Bamboo Naginata', t: 'naginata', f: 'slash', c: '#5fc46e', b: { bl: 'wander' }, d: 'Wanderer: win in a different game than your last win and it pays 6% more profit. Keep moving between tables' },
     { id: 'shuriken', ev: 2, s: 'Bullseye · hit the marked multiplier', r: 2, n: 'Iron Shuriken', t: 'shuriken', f: 'shot', c: '#b9c4cc', b: { bl: 'mark' }, d: 'Bullseye: the shuriken marks a target, like 2× to 3×. Win inside it for 10% more profit, then it marks a new one' },
@@ -306,7 +306,7 @@
     return { w: nw, extra: Math.round((nw - w) * 100) / 100, r: c.r };
   }
   function pill() {
-    const el = $('charmPill'); if (!el) return; const d = D(); if (!d) return;
+    const el = $('charmPill'); if (!el) return; const d = D(); if (!d) return; const pn = $('ptNud'); if (pn) pn.textContent = pwText();
     const g = d.view, c = GNAME[g] ? charmOf(g) : null, l = c ? inv().ch[g] : null;
     if (!c) { el.hidden = true; return; }
     const k = CHARM[c.r], more = l.length - 1;
@@ -319,7 +319,7 @@
   const wb = k => { const w = myWp(); return w && w.b[k] || 0; };
   const disc = kind => wb('cheap') + (kind === 'skin' ? wb('skin') : kind === 'charm' ? wb('charmc') : kind === 'weapon' ? wb('wcheap') : 0);
   const dupeAmt = kind => Math.floor((kind === 'weapon' ? WPN_MIN : CRATE_MIN) * DUPE_BACK * (wb('dupe') || 1));
-  const refillAmt = () => wb('refill') || 1000;
+  const refillAmt = () => wb('refill') || 250;
   const potRolls = () => POT_ROLLS + wb('pot');
   const charmPlays = () => CHARM_PLAYS + wb('chp');
   /* applied to every settled bet after charms: returns the new payout and a short note for the toast */
@@ -348,7 +348,7 @@
       if (B.wish && b >= (d.S.bal + b) * .01 && Math.random() < B.wish) { const v = d.S.inv; v.cr.weapon = Math.min(9999, v.cr.weapon + 1); X.wi = (X.wi + 1) % 1e7; setTimeout(() => { d.ctoast && d.ctoast('Make a Wish! The Northern Star dropped a free Weapon Crate in your bag', W.c, '🌟'); refresh(); }, 1800); }
       if (B.sack && nw < b) X.sack = Math.round((X.sack + (b - nw) * B.sack) * 100) / 100;
       if (w > b) { X.ls = 0; X.hl = 0; } else if (nw < b) { X.ls = Math.min(999, X.ls + 1); X.hl = Math.min(1e13, Math.round((X.hl + b - nw) * 100) / 100); }
-      if (B.hell && X.ls === 3) setTimeout(() => d.ctoast && d.ctoast('Hellfire Axe ignites: your next win pays +35% profit', W.c, '⚔️'), 2600);
+      if (B.hell && X.ls === 3) setTimeout(() => d.ctoast && d.ctoast('Hellfire Axe ignites: your next win pays +15% profit', W.c, '⚔️'), 2600);
     }
     if (!t && why === 'hell') t = `Hellfire! +${d.fmt(extra)} chips`;
     if (!t && why === 'moon') t = `Blood Moon! +${d.fmt(extra)} chips`;
@@ -357,6 +357,11 @@
     if (!t && why === 'sing') t = `SINGULARITY! The Nullblade pays 10× profit: +${d.fmt(extra)} chips`;
     return extra > 0 ? { w: nw, extra, why, n: W.n, c: W.c, t } : null;
   }
+  /* the first three wins against real players each day drop a Lucky Crate */
+  const PWN = 3, pwDay = () => new Date().toISOString().slice(0, 10), pwLeft = () => { const p = inv().pw; return p && p.d === pwDay() ? Math.max(0, PWN - (Math.floor(Number(p.n)) || 0)) : PWN; };
+  const pwText = () => { const n = pwLeft(); return n ? `No house cut. ${n} free ${n === 1 ? 'crate' : 'crates'} to win today` : 'No house cut and no bet limit'; };
+  function partyWin() { const v = inv(), d = D(), n = pwLeft(); if (!n) return; v.pw = { d: pwDay(), n: PWN - n + 1 }; v.cr.skin = Math.min(9999, v.cr.skin + 1); d.save(); refresh();
+    setTimeout(() => d.ctoast(n > 1 ? `You beat a real player: free Lucky Crate! ${n - 1} left today` : 'You beat a real player: free Lucky Crate! That was the last one today', '#ffd84d', '🎁'), 2600); }
   /* the samurai weapons (Way of the Blade). Each one rewards a different way of playing and none of them touch crates.
      What they remember is kept in the wallet at inv.wy. Returns { up } extra profit or { back } chips returned on a loss, plus a toast. */
   const MARK = [[1.5, 2], [2, 3], [3, 5], [5, 10]], BLOOM = 300, OPEN = 60; // seconds
@@ -429,7 +434,7 @@
     if (w.b.shoot) return `Shooting Stars: ${X.ss.toLocaleString()} · Wishes: ${X.wi.toLocaleString()}`;
     if (w.b.echo) return `Void Echoes: ${X.ec.toLocaleString()} · Singularities: ${X.sg.toLocaleString()}`;
     if (w.b.sack) return `Coal Sack: ${d.fmt(X.sack)} chips waiting for a 3× win`;
-    if (w.b.hell) return X.ls >= 3 ? `Hellfire lit: next win +35% (up to ${d.fmt(X.hl)})` : `Losses in a row: ${X.ls}/3`;
+    if (w.b.hell) return X.ls >= 3 ? `Hellfire lit: next win +15% (up to ${d.fmt(X.hl)})` : `Losses in a row: ${X.ls}/3`;
     return '';
   }
   /* Void Katana: when its owner beats you, 20% chance you lose half your stake again */
@@ -1809,5 +1814,5 @@
   function show(v) { page = v === 'store' || v === 'inventory' || v === 'profile' ? v : ''; if (!page) closeView(); if (!page && modal && !modal.hidden && !busy) closeModal(); refresh(); }
   function bal() { if (!busy) refresh(); else badge(); pill(); }
 
-  window.SHOP = { NSTY, ns: nsc, myNs: () => inv().pf.ns || '', TT, ttFind, xmasShop, xmasBuy, xmasEquip, xPrice, openCrate, viewCrate, wb, JOLLY, INFERNAL, XCRATE, sk, charm, pill, show, bal, badge, unWait, unMark: () => { inv().pf.unAt = Date.now(); D().save(); refresh(); }, av: (av, un) => okAv(av) ? avHTML(av, un) : '', styleOf: st => PSID[st] ? st : '', gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, setProf, pubProf, _odds: odds, _inv: inv, _item: itemHTML, WPN, WPID, wpSvg, finisher, myWp: () => { const w = myWp(); return w ? w.id : ''; }, refillAmt, wpay, PSTY, styleMini, crateArt: k => ART[k], potArt: POT_SVG, taxOf, refresh, wpFind, wpSpawn, title, tcount, ttCheck, ttPay, TT, ttBadge, rocket, _spend: spend, _note: note, _tab: (w, k) => { if (w === 'inv') itab = k; else stab = k; try { localStorage.setItem(w === 'inv' ? 'dfc-itab' : 'dfc-stab', k); } catch (e) {} refresh(); } };
+  window.SHOP = { partyWin, pwText, NSTY, ns: nsc, myNs: () => inv().pf.ns || '', TT, ttFind, xmasShop, xmasBuy, xmasEquip, xPrice, openCrate, viewCrate, wb, JOLLY, INFERNAL, XCRATE, sk, charm, pill, show, bal, badge, unWait, unMark: () => { inv().pf.unAt = Date.now(); D().save(); refresh(); }, av: (av, un) => okAv(av) ? avHTML(av, un) : '', styleOf: st => PSID[st] ? st : '', gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, setProf, pubProf, _odds: odds, _inv: inv, _item: itemHTML, WPN, WPID, wpSvg, finisher, myWp: () => { const w = myWp(); return w ? w.id : ''; }, refillAmt, wpay, PSTY, styleMini, crateArt: k => ART[k], potArt: POT_SVG, taxOf, refresh, wpFind, wpSpawn, title, tcount, ttCheck, ttPay, TT, ttBadge, rocket, _spend: spend, _note: note, _tab: (w, k) => { if (w === 'inv') itab = k; else stab = k; try { localStorage.setItem(w === 'inv' ? 'dfc-itab' : 'dfc-stab', k); } catch (e) {} refresh(); } };
 })();

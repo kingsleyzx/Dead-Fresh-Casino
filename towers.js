@@ -17,8 +17,8 @@
   try { const l = localStorage.getItem('dfc-tw-lv'); if (LV[l]) G.lv = l; } catch (e) {}
 
   const pSafe = lv => (LV[lv].n - LV[lv].b) / LV[lv].n;
-  // payout after clearing k floors = 99% / (chance of clearing k floors), 85% for players holding 1B+ chips
-  const mult = (lv, k) => k < 1 ? 1 : Math.floor((D() && D().hrk ? D().hrk() : .99) / Math.pow(pSafe(lv), k) * 100) / 100;
+  // payout after clearing k floors = 85% / (chance of clearing k floors), 80% for players holding 1B+ chips
+  const mult = (lv, k) => k < 1 ? 1 : Math.floor((D() && D().edge ? D().edge(Math.pow(pSafe(lv), k)) : .85) / Math.pow(pSafe(lv), k) * 100) / 100;
   const fx = m => (m >= 100 ? Math.round(m).toLocaleString() : m >= 10 ? m.toFixed(1) : m.toFixed(2)) + '×';
 
   const SAFE = '<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="22" rx="14" ry="12" fill="#3dffa2" opacity=".35"/><path d="M8 15l5-7h14l5 7-12 17z" fill="#3dffa2" stroke="#06100c" stroke-width="2" stroke-linejoin="round"/><path d="M13 8l3 7h8l3-7z" fill="#b1ffda"/><path d="M8 15h8l4 17z" fill="#81ffc3"/><path d="M32 15h-8l-4 17z" fill="#1fb874"/></svg>';

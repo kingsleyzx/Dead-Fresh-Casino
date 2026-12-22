@@ -3017,6 +3017,8 @@ body #sdm .sdbox .go{border:0;border-radius:15px;font:800 17px Rubik,sans-serif;
 #rnWrap:fullscreen .ggrip,#rnWrap.gfull .ggrip{display:none}
 #rnc{display:block;width:100%;max-height:82vh;aspect-ratio:16/9;touch-action:none;border-radius:12px;background:#02120e;cursor:pointer;user-select:none;-webkit-user-select:none}
 .rnpay{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0;padding:0}.rnpay li{display:grid;gap:1px;text-align:center;padding:9px 2px;border-radius:12px;background:linear-gradient(180deg,#020d08,#072117);box-shadow:inset 0 0 0 1px rgba(246,227,168,.18)}.rnpay small{font:600 12px Rubik,sans-serif;color:#a9d3bf}.rnpay b{font:800 16px Rubik,sans-serif;color:#ffe9b8;font-variant-numeric:tabular-nums}.rnpay .bs{background:linear-gradient(180deg,#5a0f1c,#2a060d)}.rnpay .got{opacity:.55}.rnpay .on{background:linear-gradient(180deg,#fff0b8,#eebf55 50%,#c08a2c);opacity:1}.rnpay .on b,.rnpay .on small{color:#231602}
+.ptnud{display:flex;align-items:center;gap:11px;margin-top:12px;padding:10px 13px;border-radius:14px;text-decoration:none;color:#eafff4;background:radial-gradient(120% 160% at 0 0,rgba(61,226,152,.24),transparent 60%),linear-gradient(180deg,#0d4a33,#08301f);border:1px solid rgba(244,201,90,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 0 #03170e;transition:transform .15s,filter .15s}.ptnud:hover{transform:translateY(-1px);filter:brightness(1.12)}.ptnud:active{transform:translateY(2px)}
+.ptnud svg{width:30px;height:30px;flex:none;fill:#f4c95a}.ptnud span{display:grid;gap:1px;min-width:0}.ptnud b{font:800 14px Rubik,sans-serif;color:#ffe9ac}.ptnud small{font:500 12.5px Rubik,sans-serif;color:#bfe6d2}
 </style>
 </head>
 <body>
@@ -3191,7 +3193,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
       <a class="hsl on" href="#ronin" style="--hb:linear-gradient(100deg,#5a0f1c,#0c4a31 45%,#06180f)"><div><small>Event game</small><b>Last Ronin</b><p>Read the blade, block the strike and cut them down. Cash out before one gets you.</p><em>Draw your sword</em></div></a>
       <a class="hsl" href="#derby" style="--hb:linear-gradient(100deg,#0c5a3b,#0a3a28 50%,#06180f)"><div><small>New game</small><b>Golf Cart Derby</b><p>Bumper carts on a rooftop. Ram everyone off the edge and be the last cart standing.</p><em>Play the derby</em></div></a>
       <a class="hsl" href="#sumo" style="--hb:linear-gradient(100deg,#0c5a3b,#0a3a28 50%,#06180f)"><div><small>First to 4 rounds</small><b>Sumo</b><p>Shove the other wrestler out of the ring and win up to 4×.</p><em>Play Sumo</em></div></a>
-      <a class="hsl" href="#party" style="--hb:radial-gradient(70% 120% at 80% 50%,#1fa56b,transparent 70%),linear-gradient(100deg,#0c5a3b,#0a3a28)"><div><small>4 to 8 players</small><b>Party</b><p>Get your friends together for Spill, Hot Streak, Mini Golf and more.</p><em>Start a party</em></div><svg class="hart" viewBox="0 0 150 90" aria-hidden="true"><defs><linearGradient id="hpr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8aa4"/><stop offset="1" stop-color="#c4204c"/></linearGradient><linearGradient id="hpl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecff8a"/><stop offset="1" stop-color="#86b010"/></linearGradient><linearGradient id="hpb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fe9ff"/><stop offset="1" stop-color="#1487c4"/></linearGradient><radialGradient id="hpg"><stop offset="0" stop-color="#c6f42d" stop-opacity=".75"/><stop offset="1" stop-color="#3dffa2" stop-opacity="0"/></radialGradient></defs><ellipse class="sbgl" cx="84" cy="46" rx="66" ry="44" fill="url(#hpg)"/><g stroke="#06140d" stroke-width="2" stroke-linejoin="round"><g class="sbf1"><g transform="rotate(-20 66 84)"><rect x="49" y="24" width="34" height="50" rx="5" fill="url(#hpb)"/><path d="M66 38l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff" stroke-width="1.200"/></g></g><rect x="66" y="13" width="34" height="50" rx="5" fill="url(#hpl)"/><path d="M83 24l12 14-12 14-12-14z" fill="#fff" stroke-width="1.200"/><path d="M83 31l6 7-6 7-6-7z" fill="#3a7a1c" stroke-width="1"/><g class="sbf2"><g transform="rotate(20 100 84)"><rect x="83" y="24" width="34" height="50" rx="5" fill="url(#hpr)"/><circle cx="100" cy="49" r="10" fill="#fff" stroke-width="1.200"/><circle cx="100" cy="49" r="5" fill="#c4204c" stroke-width="1"/></g></g><path d="M70 60l16-7 16 7-16 8z" fill="#fffdf2"/><path d="M70 60v17l16 9V68zM102 60v17l-16 9V68z" fill="#e4dfc8"/></g><g fill="#0d5a3a"><ellipse cx="86" cy="60.500" rx="3" ry="1.700"/><circle cx="75" cy="68" r="1.900"/><circle cx="81" cy="77" r="1.900"/><circle cx="92" cy="77.500" r="1.800"/><circle cx="97" cy="67" r="1.800"/><circle cx="94.500" cy="72" r="1.800"/></g><g><rect class="sbt" x="34" y="20" width="6" height="3.500" rx="1" fill="#ffd34d" transform="rotate(25 37 22)"/><rect class="sbt" x="128" y="18" width="6" height="3.500" rx="1" fill="#4dffb0" transform="rotate(-30 131 20)"/><rect class="sbt" x="30" y="58" width="6" height="3.500" rx="1" fill="#ff7a9c" transform="rotate(-20 33 60)"/><rect class="sbt" x="134" y="54" width="6" height="3.500" rx="1" fill="#ffd34d" transform="rotate(40 137 56)"/></g></svg></a>
+      <a class="hsl" href="#party" style="--hb:radial-gradient(70% 120% at 80% 50%,#1fa56b,transparent 70%),linear-gradient(100deg,#0c5a3b,#0a3a28)"><div><small>2 to 8 players</small><b>Party</b><p>Get your friends together for Spill, Hot Streak, Mini Golf and more.</p><em>Start a party</em></div><svg class="hart" viewBox="0 0 150 90" aria-hidden="true"><defs><linearGradient id="hpr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8aa4"/><stop offset="1" stop-color="#c4204c"/></linearGradient><linearGradient id="hpl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecff8a"/><stop offset="1" stop-color="#86b010"/></linearGradient><linearGradient id="hpb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fe9ff"/><stop offset="1" stop-color="#1487c4"/></linearGradient><radialGradient id="hpg"><stop offset="0" stop-color="#c6f42d" stop-opacity=".75"/><stop offset="1" stop-color="#3dffa2" stop-opacity="0"/></radialGradient></defs><ellipse class="sbgl" cx="84" cy="46" rx="66" ry="44" fill="url(#hpg)"/><g stroke="#06140d" stroke-width="2" stroke-linejoin="round"><g class="sbf1"><g transform="rotate(-20 66 84)"><rect x="49" y="24" width="34" height="50" rx="5" fill="url(#hpb)"/><path d="M66 38l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff" stroke-width="1.200"/></g></g><rect x="66" y="13" width="34" height="50" rx="5" fill="url(#hpl)"/><path d="M83 24l12 14-12 14-12-14z" fill="#fff" stroke-width="1.200"/><path d="M83 31l6 7-6 7-6-7z" fill="#3a7a1c" stroke-width="1"/><g class="sbf2"><g transform="rotate(20 100 84)"><rect x="83" y="24" width="34" height="50" rx="5" fill="url(#hpr)"/><circle cx="100" cy="49" r="10" fill="#fff" stroke-width="1.200"/><circle cx="100" cy="49" r="5" fill="#c4204c" stroke-width="1"/></g></g><path d="M70 60l16-7 16 7-16 8z" fill="#fffdf2"/><path d="M70 60v17l16 9V68zM102 60v17l-16 9V68z" fill="#e4dfc8"/></g><g fill="#0d5a3a"><ellipse cx="86" cy="60.500" rx="3" ry="1.700"/><circle cx="75" cy="68" r="1.900"/><circle cx="81" cy="77" r="1.900"/><circle cx="92" cy="77.500" r="1.800"/><circle cx="97" cy="67" r="1.800"/><circle cx="94.500" cy="72" r="1.800"/></g><g><rect class="sbt" x="34" y="20" width="6" height="3.500" rx="1" fill="#ffd34d" transform="rotate(25 37 22)"/><rect class="sbt" x="128" y="18" width="6" height="3.500" rx="1" fill="#4dffb0" transform="rotate(-30 131 20)"/><rect class="sbt" x="30" y="58" width="6" height="3.500" rx="1" fill="#ff7a9c" transform="rotate(-20 33 60)"/><rect class="sbt" x="134" y="54" width="6" height="3.500" rx="1" fill="#ffd34d" transform="rotate(40 137 56)"/></g></svg></a>
       <a class="hsl" href="#events" data-xm hidden style="--hb:linear-gradient(100deg,#8a1224,#5a0f1c 45%,#0c4a31)"><div><small>Event over</small><b>Christmas Frenzy</b><p>Team Dead Fresh won! Spend your Frenzy tokens in the event shop until Dec 31.</p><em>See the event</em></div><svg class="hart" viewBox="0 0 220 150" aria-hidden="true"><defs><linearGradient id="hgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b7e"/><stop offset="1" stop-color="#a50f22"/></linearGradient><linearGradient id="hgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fe08a"/><stop offset="1" stop-color="#0d6b3a"/></linearGradient><linearGradient id="hgy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#d9962a"/></linearGradient><radialGradient id="hgl"><stop offset="0" stop-color="#ffd98a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs><ellipse cx="112" cy="80" rx="108" ry="72" fill="url(#hgl)"/><g stroke="#06140d" stroke-width="2.400" stroke-linejoin="round"><path d="M152 18L186 64H172L200 100H176V122H128V100H104L132 64H118Z" fill="url(#hgg)"/><path d="M152 5l4.500 9.500 10.500 1.300-7.700 7.200 2 10.400-9.300-5.100-9.300 5.100 2-10.400-7.700-7.200 10.500-1.300z" fill="url(#hgy)"/><circle cx="140" cy="60" r="5" fill="#ff5e7e"/><circle cx="164" cy="74" r="5" fill="#ffd34d"/><circle cx="142" cy="90" r="5" fill="#7fdcff"/><circle cx="172" cy="100" r="5" fill="#ff5e7e"/><rect x="24" y="78" width="78" height="56" rx="4" fill="url(#hgr)"/><rect x="18" y="64" width="90" height="19" rx="4" fill="url(#hgr)"/><rect x="54" y="64" width="18" height="70" fill="url(#hgy)"/><path d="M63 64C38 66 30 40 46 40 58 40 62 54 63 64ZM63 64C88 66 96 40 80 40 68 40 64 54 63 64Z" fill="url(#hgy)"/><rect x="92" y="102" width="48" height="33" rx="3" fill="#f7f2e2"/><rect x="88" y="93" width="56" height="13" rx="3" fill="#f7f2e2"/><rect x="110" y="93" width="12" height="42" fill="url(#hgg)"/></g><g fill="#fff"><circle cx="22" cy="24" r="3"/><circle cx="60" cy="14" r="2.200"/><circle cx="96" cy="34" r="2.600"/><circle cx="204" cy="30" r="3"/><circle cx="210" cy="78" r="2.200"/><circle cx="14" cy="56" r="2"/></g></svg></a>
       <div class="hdots" id="hdots"></div>
     </div>
@@ -3226,15 +3228,16 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
   <div class="panel"><h2>By game</h2><div id="pgRows"></div></div></div>
   <div class="panel"><h2>The house always keeps a little</h2>
     <div class="cols">
-      <div><div class="num" id="rtpP">98.3%</div><h3>Plinko</h3><p id="rtpPtxt">Each ball bounces left or right at every peg with even odds. Middle buckets catch most balls, so they pay less than 1×. Edge buckets are rare and pay big.</p></div>
-      <div><div class="num">99%</div><h3>Crash</h3><p>The line can crash at any moment. The chance it gets past 2× is about 49.5%, past 10× about 9.9%. About 1 round in 100 crashes at 1.00× straight away.</p></div>
-      <div><div class="num">99%</div><h3>Mines</h3><p>Each payout is the true odds of surviving your picks, minus 1%. More mines means bigger jumps per gem and a higher chance of losing the lot.</p></div>
-      <div><div class="num">Skill</div><h3>Pool</h3><p>Skill game with tight pockets: most players lose over time. Pot 4 balls to win back more than your bet, 6 to double it, clear the table for 8×.</p></div>
-      <div><div class="num">99%</div><h3>Dice</h3><p>The payout is 99 divided by your win chance, so a 50% roll pays 1.98× and a 10% roll pays 9.9×.</p></div>
-      <div><div class="num">99%</div><h3>Wheel</h3><p>Each of the 30 slices is equally likely. On high risk, 29 slices pay nothing and one pays 29.7×.</p></div>
-      <div><div class="num">99%</div><h3>Chicken Dash</h3><p>Each lane pays 99% divided by your odds of making it that far. On Medium the first 4 lanes have a 7% chance of a cart and the rest 16%, so 5 lanes pays 1.57× and all 18 pays 14.9×.</p></div>
-      <div><div class="num">99%</div><h3>Towers</h3><p>Each floor pays 99% divided by your odds of getting there. On Medium one tile in three is a trap, so 3 floors pays 3.34× and the top floor pays 38.0×. Master hides 3 traps in 4 tiles and tops out over 259,000×.</p></div>
-      <div><div class="num">85%</div><h3>High rollers</h3><p>Once you hold 1B chips or more, every luck game above returns 85% instead and charms shrink to +2% to +12% on wins. Drop back under 1B and the normal odds return.</p></div>
+      <div><div class="num" id="rtpP">85%</div><h3>Plinko</h3><p id="rtpPtxt">Each ball bounces left or right at every peg with even odds. Middle buckets catch most balls, so they pay less than 1×. Edge buckets are rare and pay big.</p></div>
+      <div><div class="num">85%</div><h3>Crash</h3><p>The line can crash at any moment. The chance it gets past 2× is about 42.5%, past 10× about 8.5%. Cashing out very early keeps a slimmer house edge.</p></div>
+      <div><div class="num">85%</div><h3>Mines</h3><p>Each payout is the true odds of surviving your picks, minus up to 15% for the house. Safer picks lose less to the house. More mines means bigger jumps per gem and a higher chance of losing the lot.</p></div>
+      <div><div class="num">Skill</div><h3>Pool</h3><p>Played in parties only. Everyone puts in the same buy-in and the most balls potted takes the whole pot.</p></div>
+      <div><div class="num">85%</div><h3>Dice</h3><p>The payout is 85 divided by your win chance, so a 50% roll pays 1.7× and a 10% roll pays 8.5×. Rolls safer than 70% lose less to the house.</p></div>
+      <div><div class="num">85%</div><h3>Wheel</h3><p>Each of the 30 slices is equally likely. On high risk, 29 slices pay nothing and one pays 25.5×.</p></div>
+      <div><div class="num">85%</div><h3>Chicken Dash</h3><p>Each lane pays your true odds of making it that far, minus up to 15% for the house. On Medium, 5 lanes pays 1.35× and all 18 pays 12.8×.</p></div>
+      <div><div class="num">85%</div><h3>Towers</h3><p>Each floor pays your true odds of getting there, minus up to 15% for the house. On Medium one tile in three is a trap, so 3 floors pays 2.86× and the top floor pays 32.7×. Master hides 3 traps in 4 tiles and tops out over 222,000×.</p></div>
+      <div><div class="num">80%</div><h3>High rollers</h3><p>Once you hold 1B chips or more, every luck game above returns 80% instead and charms shrink to +2% to +12% on wins. Drop back under 1B and the normal odds return.</p></div>
+      <div><div class="num">100%</div><h3>Friends and parties</h3><p>No house cut. When only real players are in, everything that goes into the pot comes back out, and there is no bet limit. Your first 3 wins against real players each day also drop a Lucky Crate.</p></div>
     </div>
   </div>
   <button class="reset" id="reset">Start over with 1,000 chips</button>
@@ -3275,7 +3278,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
           <div class="ghud top" id="gfTop"></div><div class="ghud st" id="gfSt"></div>
           <div class="gview" id="gfView"><button data-a="l" aria-label="Turn the camera left" title="Turn left">⟲</button><button data-a="o" aria-label="Show the whole hole" title="Whole hole"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button><button data-a="c" aria-label="Camera back behind the ball" title="Behind the ball">◎</button><button data-a="r" aria-label="Turn the camera right" title="Turn right">⟳</button><button data-a="s" aria-label="Show the scorecard" title="Scorecard" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg></button><button data-a="f" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="gscov" id="gfSc" hidden></div><button class="ggrip" id="gfGrip" aria-label="Resize the course. Drag the corner, or use the arrow keys. Double-click to reset." title="Drag to resize · double-click to reset"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M18 8L8 18M18 13l-5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
           <div class="gpow" id="gfPow" hidden><i></i></div>
-          <p class="ghint" id="gfHint" hidden>Drag back from the ball, then let go to putt</p>
+          <p class="ghint" id="gfHint" hidden>Drag back from the ball and let go when the arrow lines up</p>
           <div class="gtitle" id="gfTitle"></div>
           <div class="cban gban" id="gfBan" hidden></div>
           <p class="cload" id="gfLoad">Building the course…</p></div>
@@ -3289,8 +3292,9 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
       <div>
         <div class="bhd"><label for="bet">Bet amount</label><div class="betrow"><button type="button" id="half" aria-label="Halve bet">½</button><button type="button" id="dbl" aria-label="Double bet">2×</button><button type="button" id="max">Max</button></div></div>
         <div class="betbox"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="21.500" r="17" fill="#063c27"/><circle cx="20" cy="19" r="17" fill="#168a5a" stroke="#04180f" stroke-width="1.500"/><circle cx="20" cy="19" r="14.300" fill="none" stroke="#fff7e0" stroke-width="5" stroke-dasharray="7.500 7.470"/><circle cx="20" cy="19" r="10.500" fill="#0f6b45" stroke="#ffe09a" stroke-width="1.300"/><path d="M20 12.500l1.900 4.200 4.600.5-3.400 3.100 1 4.500-4.100-2.300-4.100 2.300 1-4.500-3.400-3.100 4.600-.5z" fill="#ffe09a"/></svg><input id="bet" type="number" min="1" step="1" value="10" inputmode="numeric"></div>
-        <div class="bchips" id="bchips"><button type="button" class="bchip" data-p="1" aria-label="Bet 1% of your chips">1%</button><button type="button" class="bchip" data-p="5" aria-label="Bet 5% of your chips">5%</button><button type="button" class="bchip" data-p="10" aria-label="Bet 10% of your chips">10%</button><button type="button" class="bchip" data-p="25" aria-label="Bet 25% of your chips">25%</button></div>
-        <p class="bchl" id="betAb">Tap a chip to bet that share of your balance</p>
+        <div class="bchips" id="bchips"><button type="button" class="bchip" data-p="1" aria-label="Bet 1% of your chips">1%</button><button type="button" class="bchip" data-p="5" aria-label="Bet 5% of your chips">5%</button><button type="button" class="bchip" data-p="10" aria-label="Bet 10% of your chips">10%</button><button type="button" class="bchip" data-p="20" aria-label="Bet 20% of your chips, the solo limit">20%</button></div>
+        <p class="bchl" id="betAb">Solo bets go up to 20% of your chips</p>
+        <a class="ptnud" href="#party"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8.500" r="3.500"/><circle cx="16.500" cy="9.500" r="2.800"/><path d="M1.800 20c.3-4 2.800-6 6.200-6s5.900 2 6.200 6zM15.600 20c-.1-2.400-.8-4.200-2-5.500 4.300-1.300 8.200.7 8.600 5.500z"/></svg><span><b>Bigger pots with friends</b><small id="ptNud"></small></span></a>
       </div>
 
       <div class="cpill" id="charmPill" hidden></div>
@@ -3341,7 +3345,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 
       <div id="o-hockey" hidden>
         <span class="lab">Opponent</span>
-        <div class="seg" id="hdiff"><button data-v="easy">Easy<em>1.5×</em></button><button data-v="mid">Medium<em>2.2×</em></button><button data-v="hard">Hard<em>4×</em></button></div>
+        <div class="seg" id="hdiff"><button data-v="easy">Easy<em>1.1×</em></button><button data-v="mid">Medium<em>1.4×</em></button><button data-v="hard">Hard<em>2×</em></button></div>
         <div class="kv" style="margin-top:12px"><div><b id="hYou">0</b><span>Your goals</span></div><div><b id="hCpu">0</b><span>CPU goals</span></div></div>
         <details class="how"><summary>How to play</summary><p class="note">First to 3 goals. Win and your bet is multiplied; lose and it's gone. Move your mallet with the mouse, by dragging on the rink, or with the arrow keys or WASD. You can only play your own half.</p></details>
       </div>
@@ -3360,7 +3364,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
       </div>
       <div id="o-sumo" hidden>
         <span class="lab">Opponent</span>
-        <div class="seg" id="smDiff"><button data-v="easy">Easy<em>1.25×</em></button><button data-v="mid">Medium<em>2.2×</em></button><button data-v="hard">Hard<em>4×</em></button></div>
+        <div class="seg" id="smDiff"><button data-v="easy">Easy<em>1.1×</em></button><button data-v="mid">Medium<em>1.4×</em></button><button data-v="hard">Hard<em>2×</em></button></div>
         <div class="kv" style="margin-top:12px"><div><b id="smYou">0</b><span>Your rounds</span></div><div><b id="smOpp">0</b><span id="smOppL">CPU rounds</span></div></div>
         <div class="cbtns"><button id="smQuit" disabled>Forfeit</button></div>
         <details class="how"><summary>How to play</summary><p class="note">Shove the other wrestler out of the ring. First to win 4 rounds takes the match: beat the CPU and your bet is multiplied, lose and it's gone. <b>Charge</b> dashes forward and slams whoever it hits; <b>Dodge</b> sidesteps, and a charge goes straight through you, so a good dodge can send them flying past. If nobody gives, the ring starts shrinking. Keys: WASD or arrows to move, Space to charge, Shift to dodge. On a phone, drag anywhere on the ring to move and use the two buttons. Drag the corner grip to make the ring bigger (double-click it to reset), or use the full-screen button. Against a friend, winner takes both bets.</p></details>
@@ -3369,18 +3373,18 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
         <p class="rntok" id="rnTok" hidden></p><ul class="rnpay" id="rnPay" aria-label="What the next kills pay"></ul>
         <div class="kv"><div><b id="rnA">0</b><span id="rnAl">Kills</span></div><div><b id="rnB">0</b><span id="rnBl">Your best run</span></div></div>
         <div class="cbtns"><button id="rnQuit" hidden>Forfeit</button></div>
-        <details class="how"><summary>How to play</summary><p class="note">Enemies come at you one at a time. When the blade flashes, block the same line before the white ring closes: <b>↑</b> high, <b>→</b> middle, <b>↓</b> low (W, D and S work too). Every kill raises what you can cash out. Press too early, too late or the wrong way and the bet is gone. Bandits show their stance but may fake you out, ninjas hide it until the flash, and the Oni (kill 10) and Shogun (kill 20) take three blocks each. You get less time as you go, and now and then a strike is so fast almost nobody can block it. Beat the Shogun and the run pays out at 6.5×. Space or the gold button cashes out. In a friend duel you both get the same flash: the faster correct press takes the round, first to 3 wins both bets.</p></details>
+        <details class="how"><summary>How to play</summary><p class="note">Enemies come at you one at a time. When the blade flashes, block the same line before the white ring closes: <b>↑</b> high, <b>→</b> middle, <b>↓</b> low (W, D and S work too). Every kill raises what you can cash out. Press too early, too late or the wrong way and the bet is gone. Bandits show their stance but may fake you out, ninjas hide it until the flash, and the Oni (kill 10) and Shogun (kill 20) take three blocks each. You get less time as you go, and now and then a strike is so fast almost nobody can block it. Beat the Shogun and the run pays out at 4.5×. Space or the gold button cashes out. In a friend duel you both get the same flash: the faster correct press takes the round, first to 3 wins both bets.</p></details>
       </div>
       <div id="o-derby" hidden>
         <span class="lab">CPU carts</span>
-        <div class="seg" id="cdDiff"><button data-v="easy">Easy<em>1.25×</em></button><button data-v="mid">Medium<em>1.75×</em></button><button data-v="hard">Hard<em>3×</em></button></div>
+        <div class="seg" id="cdDiff"><button data-v="easy">Easy<em>1.1×</em></button><button data-v="mid">Medium<em>1.3×</em></button><button data-v="hard">Hard<em>1.8×</em></button></div>
         <div class="kv"><div><b id="cdA">4</b><span id="cdAl">Carts left</span></div><div><b id="cdB">0</b><span id="cdBl">Your knockouts</span></div></div>
         <div class="cbtns"><button id="cdQuit" disabled>Forfeit</button></div>
         <details class="how"><summary>How to play</summary><p class="note">You and three CPU carts on a rooftop. Be the last one up there and your bet is multiplied, plus 0.1× for every cart you knock off yourself. Fall and the bet is gone. Drive with WASD or the arrow keys, Space to <b>ram</b>, Shift to <b>brake</b> and turn on the spot. The outer rings glow orange, then drop away. Grab <b>Turbo</b> (faster, quick rams), <b>Heavy</b> (hard to push) and <b>Horn</b> (blasts everyone near you). Against a friend it's one on one, first to win 3 rounds, winner takes both bets. Drag the corner to resize, or go full screen.</p></details>
       </div>
       <div id="o-chess" hidden>
         <span class="lab">Opponent</span>
-        <div class="seg" id="chDiff"><button data-v="easy">Easy<em>1.5×</em></button><button data-v="mid">Medium<em>2.2×</em></button><button data-v="hard">Hard<em>4×</em></button></div>
+        <div class="seg" id="chDiff"><button data-v="easy">Easy<em>1.1×</em></button><button data-v="mid">Medium<em>1.4×</em></button><button data-v="hard">Hard<em>2×</em></button></div>
         <span class="lab" style="margin-top:12px">Play as</span>
         <div class="seg" id="chSide"><button data-v="w">White</button><button data-v="b">Black</button><button data-v="r">Random</button></div>
         <span class="lab" style="margin-top:12px">Moves</span>
@@ -3391,11 +3395,11 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 
       <div id="o-golf" hidden>
         <span class="lab">Opponent</span>
-        <div class="seg" id="gfDiff"><button data-v="easy">Easy<em>1.5×</em><small>Short course</small></button><button data-v="mid">Medium<em>1.75×</em><small>Classic course</small></button><button data-v="hard">Hard<em>3×</em><small>Long course</small></button></div>
+        <div class="seg" id="gfDiff"><button data-v="easy">Easy<em>1.1×</em><small>Short course</small></button><button data-v="mid">Medium<em>1.3×</em><small>Classic course</small></button><button data-v="hard">Hard<em>1.8×</em><small>Long course</small></button></div>
         <span class="lab" style="margin-top:12px">Scorecard</span>
         <div class="gsc" id="gfCard"></div>
         <div class="cbtns"><button id="gfQuit" disabled>Forfeit round</button></div>
-        <details class="how"><summary>How to play</summary><p class="note">Five holes, fewest strokes wins. Each difficulty has its own course: Easy is short, Medium is the classic five, and Hard is long, with bends, ramps to jump, boost pads and a warp tube. Beat the bot's total and your bet is multiplied; a tie gives it back. Drag back from the ball to aim (further back hits harder) and let go to putt. Water costs a stroke, and 8 strokes is the most a hole can cost. Against a friend you take turns on the same hole, watching each other's putts, and the lower total takes both bets. Drag the corner of the course to resize it, or go full screen.</p></details>
+        <details class="how"><summary>How to play</summary><p class="note">Five holes, fewest strokes wins. Each difficulty has its own course: Easy is short, Medium is the classic five, and Hard is long, with bends, ramps to jump, boost pads and a warp tube. Beat the bot's total and your bet is multiplied; a tie gives it back. Drag back from the ball to aim (further back hits harder). Your aim sways while you hold, wider on harder courses and bigger hits, so let go when the arrow lines up. Hit the hole too fast and the ball lips out. Water costs a stroke, and 8 strokes is the most a hole can cost. Against a friend you take turns on the same hole, watching each other's putts, and the lower total takes both bets. Drag the corner of the course to resize it, or go full screen.</p></details>
       </div>
 
       <button class="go" id="go">Drop ball</button>
@@ -3515,7 +3519,7 @@ const Cn=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r;};
 
 /* ---------- wallet ---------- */
 const START=1000;
-const RFA=()=>window.SHOP&&SHOP.refillAmt?SHOP.refillAmt():START;
+const RFA=()=>window.SHOP&&SHOP.refillAmt?SHOP.refillAmt():250;
 const fresh=()=>({bal:START,wag:0,won:0,rounds:0,best:0,g:{},xp:0,lvr:1});
 let S=fresh();
 try{Object.assign(S,JSON.parse(localStorage.getItem('lucky-chips')||'{}'));}catch(e){}
@@ -3526,9 +3530,9 @@ const lvTier=l=>l>=100?6:l>=80?5:l>=60?4:l>=40?3:l>=25?2:l>=10?1:0;
 const LVC=['#b9d3c6','#3dffa2','#4db8ff','#c77dff','#ffd84d','#ff3b5c','#c6f42d'];
 if(!(Number(S.xp)>=0)||S.xp===undefined)S.xp=XP_PER*(Number(S.wag)||0);
 if(!(Number(S.lvr)>=1))S.lvr=lvOf(S.xp).l; // no back pay for levels reached before rewards existed
-/* level rewards: chips every level (10% of the chips bet to reach it), crates every 5 levels */
+/* level rewards: a small chip bonus every level (1% of the chips bet to reach it), crates every 5 levels */
 const nice=n=>{const m=Math.pow(10,Math.max(0,Math.floor(Math.log10(Math.max(1,n)))-1));return Math.round(n/m)*m;};
-function lvRew(l){const r={chips:Math.max(250,nice(LV_NEED[l-2]*.05)),cr:{}};
+function lvRew(l){const r={chips:Math.max(25,nice(LV_NEED[l-2]*.005)),cr:{}};
   if(l%5===0)r.cr={skin:1,charm:1};
   if(l%10===0)r.cr={skin:2,charm:1,weapon:1};
   if(l%25===0)r.cr={...r.cr,skin:Math.max(2,r.cr.skin||0),weapon:2};
@@ -3570,24 +3574,25 @@ let shownBal=null;
 let dirty=false,synced=false,writing=false;
 function balUI(dir){
   const b=$('balBox');b.classList.remove('up','down');if(dir){b.classList.add(dir);setTimeout(()=>b.classList.remove(dir),600);}
-  $('refill').hidden=!(S.bal<START);$('refill').classList.toggle('wait',open>0);
+  $('refill').hidden=!(S.bal<RFA());$('refill').classList.toggle('wait',open>0);
   autoRefill();
   const net=S.won-S.wag;$('sNet').textContent=(net>0?'+':'')+fmt(net);$('sNet').className='num '+(net>0?'pos':net<0?'neg':'');
   $('sWag').textContent=fmt(S.wag);$('sRounds').textContent=S.rounds.toLocaleString();$('sBest').textContent=S.best?fx(S.best):'–';
   if(view==='games')statsUI();
   SHOP.bal();
 }
-/* out of chips with nothing left in play: top back up to 1,000 on its own */
+/* out of chips with nothing left in play: top back up a little on its own */
 let arT=0;
 function autoRefill(){
   if(arT||!(S.bal<1)||open>0)return;
   arT=setTimeout(()=>{arT=0;if(!(S.bal<1)||open>0)return;const a=RFA();S.bal=a;save();balUI('up');say(`Out of chips, so you were topped back up to ${fmt(a)}.`,'w');ctoast(`Auto refill: back to ${fmt(a)} chips`,'#ffd84d','🪙');},500);
 }
 function ctoast(t,col,ic){const el=$('ctoast');el.textContent=(ic||'🍀')+' '+t;el.style.setProperty('--rc',col||'#3dffa2');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');}
-function readBet(){
+function readBet(vs){
   const v=Math.floor(Number($('bet').value));
   if(!(v>=1)){say('Enter a bet of at least 1 chip.','l');return 0;}
   if(v>S.bal){say(S.bal<1?'Out of chips. Topping you back up…':'Not enough chips for that bet.','l');return 0;}
+  if(!vs&&v>soloMax()){say(`Solo bets go up to 20% of your chips, so ${fmt(soloMax())} right now. Party games and friend matches have no limit.`,'l');return 0;}
   return v;
 }
 function take(b,g){g=g||view;const l0=lvOf(S.xp).l;S.xp=(Number(S.xp)||0)+XP_PER*b;S.bal-=b;S.wag+=b;S.rounds++;open++;openG[g]=(openG[g]||0)+1;S.g=S.g||{};if(GN[g]){const o=S.g[g]||(S.g[g]={bets:0,wag:0,won:0});o.bets++;o.wag+=b;}save();balUI('down');lvUI(l0);lvClaim();}
@@ -3610,9 +3615,11 @@ function lvUI(l0){const el=$('lvP');if(!el)return;const v=lvOf(S.xp),c=LVC[lvTie
   el.title=v.l>=LV_MAX?`Level ${LV_MAX} · max level · ${fmt(S.xp)} XP`:`Level ${v.l} · ${fmt(v.cur)} / ${fmt(v.need)} XP to level ${v.l+1}`;
   if(l0&&v.l>l0){el.classList.remove('up');void el.offsetWidth;el.classList.add('up');setTimeout(()=>ctoast(v.l>=LV_MAX?`MAX LEVEL! You hit level ${LV_MAX}`:`Level up! You're now level ${v.l}`,c,'⭐'),250);
     const b=el.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,RM?6:40,[c,'#ffffff','#ffd84d'],'confetti',300);[659,880,1175].forEach((f,i)=>setTimeout(()=>tone(f,.14,'triangle',.05),i*90));}}
-/* high rollers (1B+ chips) play every luck game at an 85% return instead of 99%, with smaller charms */
-const HRB=1e9,hr=()=>(S.bal||0)>=HRB,hrk=()=>hr()?.85:.99;let hrWas=null;
-function pay(b,m,g,pvp){open=Math.max(0,open-1);{const k=openG[g]>0?g:Object.keys(openG).find(x=>openG[x]>0);if(k)openG[k]--;}let w=Math.floor(b*m*100)/100;const cx=g&&!pvp&&GN[g]?SHOP.charm(g,b,w):null;if(cx){w=cx.w;if(cx.extra>0)ctoast(w>b?`Charm bonus +${fmt(cx.extra)} chips`:`Charm saved ${fmt(cx.extra)} chips`,SHOP.RAR[cx.r].c);}{const wx=window.SHOP&&SHOP.wpay?SHOP.wpay(b,w,m,pvp,g):null;if(wx){w=wx.w;setTimeout(()=>ctoast(wx.t?wx.t:wx.why==='refund'?`${wx.n} refunded your ${fmt(b)} chip bet`:wx.why==='back'?`${wx.n} gave back ${fmt(wx.extra)} chips`:`${wx.n} +${fmt(wx.extra)} chips`,wx.c,'⚔️'),cx&&cx.extra>0?1300:0);}}S.bal+=w;S.won+=w;{const h=hr();if(hrWas===false&&h)setTimeout(()=>ctoast('High roller: with 1B+ chips, luck games now return 85% and charms are smaller','#ffd84d'),1600);hrWas=h;}{const df=Math.round((w-b)*100)/100;S.hb=Array.isArray(S.hb)?S.hb:[];S.hb.unshift([g||'',Math.round(b*100)/100,df,Math.round(m*100)/100,Date.now()]);if(S.hb.length>20)S.hb.length=20;if(df>0){S.wins=(S.wins||0)+1;S.earned=(S.earned||0)+df;if(df>(S.bigw||0))S.bigw=df;xmEarn(df);}else if(df<0){S.losses=(S.losses||0)+1;S.lost=(S.lost||0)-df;}}if(g&&GN[g]){S.g=S.g||{};const o=S.g[g]||(S.g[g]={bets:0,wag:0,won:0});o.won+=w;}if(w>0&&m>S.best)S.best=m;save();balUI(w>b?'up':w<b?'down':'');
+/* the house edge: solo luck games return 85% (80% for high rollers with 1B+ chips). Very safe bets keep a slimmer edge so a win always pays more than the bet. */
+const HRB=1e9,hr=()=>(S.bal||0)>=HRB,hrk=()=>hr()?.8:.85,edge=(p,b)=>Math.max(b||hrk(),.5+.5*p);
+/* solo bets are limited to a share of your chips; friend matches and parties are not */
+const SOLO=.2,soloMax=()=>Math.max(50,Math.floor(S.bal*SOLO));let hrWas=null;
+function pay(b,m,g,pvp){open=Math.max(0,open-1);{const k=openG[g]>0?g:Object.keys(openG).find(x=>openG[x]>0);if(k)openG[k]--;}let w=Math.floor(b*m*100)/100;const cx=g&&!pvp&&GN[g]?SHOP.charm(g,b,w):null;if(cx){w=cx.w;if(cx.extra>0)ctoast(w>b?`Charm bonus +${fmt(cx.extra)} chips`:`Charm saved ${fmt(cx.extra)} chips`,SHOP.RAR[cx.r].c);}{const wx=window.SHOP&&SHOP.wpay?SHOP.wpay(b,w,m,pvp,g):null;if(wx){w=wx.w;setTimeout(()=>ctoast(wx.t?wx.t:wx.why==='refund'?`${wx.n} refunded your ${fmt(b)} chip bet`:wx.why==='back'?`${wx.n} gave back ${fmt(wx.extra)} chips`:`${wx.n} +${fmt(wx.extra)} chips`,wx.c,'⚔️'),cx&&cx.extra>0?1300:0);}}S.bal+=w;S.won+=w;{const h=hr();if(hrWas===false&&h)setTimeout(()=>ctoast('High roller: with 1B+ chips, solo luck games now return 80% and charms are smaller','#ffd84d'),1600);hrWas=h;}{const df=Math.round((w-b)*100)/100;S.hb=Array.isArray(S.hb)?S.hb:[];S.hb.unshift([g||'',Math.round(b*100)/100,df,Math.round(m*100)/100,Date.now()]);if(S.hb.length>20)S.hb.length=20;if(df>0){S.wins=(S.wins||0)+1;S.earned=(S.earned||0)+df;if(df>(S.bigw||0))S.bigw=df;xmEarn(df);}else if(df<0){S.losses=(S.losses||0)+1;S.lost=(S.lost||0)-df;}}if(g&&GN[g]){S.g=S.g||{};const o=S.g[g]||(S.g[g]={bets:0,wag:0,won:0});o.won+=w;}if(w>0&&m>S.best)S.best=m;save();balUI(w>b?'up':w<b?'down':'');
   if(m>=5&&w>0)bigWin(m,w);else if(w>b){const r=$('balBox').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,22,['#ffd84d','#ffffff'],'spark',170);}
   if(g)announce(g,b,w,m);
   try{window.SHOP&&SHOP.ttPay&&SHOP.ttPay(b,m,g,w,pvp);}catch(e){}
@@ -3678,12 +3685,12 @@ function balText(n){const e=$('bal'),t=fmt(n);if(e.textContent!==t)e.textContent
 function prep(cv,W,H){const w=cv.clientWidth||W,d=Math.min(3,devicePixelRatio||1);const pw=Math.round(w*d),ph=Math.round(w*H/W*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}const c=cv.getContext('2d');c.setTransform(pw/W,0,0,pw/W,0,0);return c;}
 
 /* ================= PLINKO ================= */
-const TABLES={8:{low:[5.5,2,1.1,1,0.5],mid:[12,3,1.3,0.7,0.4],high:[28,4,1.5,0.3,0.2]},
-12:{low:[9,3,1.6,1.4,1.1,1,0.5],mid:[30,10,4,2,1.1,0.6,0.3],high:[150,22,8,2,0.7,0.2,0.2]},
-16:{low:[15,8,2,1.4,1.4,1.2,1.1,1,0.5],mid:[100,40,10,5,3,1.5,1,0.5,0.3],high:[900,120,25,9,4,2,0.2,0.2,0.2]}};
-const TABLES_HR={8:{low:[4.7,1.7,0.94,0.85,0.47],mid:[10,2.6,1.13,0.57,0.4],high:[24,3.5,1.22,0.28,0.19]},
+const TABLES={8:{low:[4.7,1.7,0.94,0.85,0.47],mid:[10,2.6,1.13,0.57,0.4],high:[24,3.5,1.22,0.28,0.19]},
 12:{low:[7.6,2.6,1.42,1.23,0.95,0.85,0.43],mid:[25,8.5,3.5,1.7,0.94,0.55,0.24],high:[130,19,7.1,1.7,0.61,0.19,0.19]},
 16:{low:[13,6.6,1.7,1.23,1.23,1.04,0.95,0.85,0.43],mid:[85,34,8.5,4.3,2.6,1.32,0.85,0.44,0.24],high:[780,105,22,7.6,3.4,1.7,0.19,0.19,0.19]}};
+const TABLES_HR={8:{low:[4.3,1.6,.9,.8,.43],mid:[9.5,2.4,1.05,.54,.37],high:[23,3.3,1.12,.26,.18]},
+12:{low:[7,2.4,1.33,1.15,.9,.8,.4],mid:[24,8,3.3,1.6,.88,.52,.22],high:[120,18,6.6,1.6,.57,.18,.18]},
+16:{low:[12,6.2,1.6,1.15,1.15,.98,.9,.8,.4],mid:[80,32,8,4,2.4,1.24,.8,.41,.22],high:[730,99,21,7.1,3.2,1.6,.18,.18,.18]}};
 const P={rows:12,risk:'mid',balls:[],flash:new Map(),land:new Map(),W:600,H:580};
 const pTable=()=>{const h=(hr()?TABLES_HR:TABLES)[P.rows][P.risk];return h.concat(h.slice(0,-1).reverse());};
 const pRTP=()=>{const t=pTable(),R=P.rows;let e=0;for(let i=0;i<=R;i++)e+=Cn(R,i)/2**R*t[i];return e;};
@@ -3780,7 +3787,7 @@ function xStart(){
   wake();const b=readBet();if(!b)return;
   const a=Number($('auto').value);
   take(b);const U=Math.random();
-  X.crashAt=X.rig||(A.lucky?1000:Math.max(1,Math.floor(hrk()*100/(1-U))/100));X.rig=0;X.sp=[];
+  X.crashAt=X.rig||(A.lucky?1000:Math.max(1,Math.floor(edge(1-U)*100/(1-U))/100));X.rig=0;X.sp=[];
   Object.assign(X,{state:'run',t:0,bet:b,cashed:0,cashT:0,ph:rnd(0,6),auto:a>=1.01?a:0});say('');xBtn();
 }
 function xCash(m){
@@ -3934,7 +3941,7 @@ function xDraw(){
 
 /* ================= MINES ================= */
 const M={state:'idle',mines:(()=>{try{const v=+localStorage.getItem('dfc-mines');return v>=1&&v<=24?v:3;}catch(e){return 3;}})(),bet:0,set:new Set(),open:new Set(),boom:-1};
-const mMult=n=>n?hrk()*Cn(25,n)/Cn(25-M.mines,n):1;
+const mMult=n=>{if(!n)return 1;const p=Cn(25-M.mines,n)/Cn(25,n);return edge(p)/p;};
 const GEM='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 15 14 6h12l7 9-13 20z" fill="#c6f42d"/><path d="M7 15h26L20 35z" fill="#a7d219"/><path d="M14 6l-2 9h16l-2-9z" fill="#e2f995"/><path d="M12 15l8 20 8-20z" fill="#c6f42d"/><g fill="none" stroke="#101b16" stroke-width="2.2" stroke-linejoin="round"><path d="M7 15 14 6h12l7 9-13 20z"/><path d="M7 15h26M14 6l-2 9 8 20 8-20-2-9"/></g><path d="M15.5 8.5l-1.2 4" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>';
 const MINE='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3v7M20 30v7M3 20h7M30 20h7M8 8l5 5M27 27l5 5M8 32l5-5M27 13l5-5" stroke="#101b16" stroke-width="5.5" stroke-linecap="round"/><path d="M20 3v7M20 30v7M3 20h7M30 20h7M8 8l5 5M27 27l5 5M8 32l5-5M27 13l5-5" stroke="#f08e4c" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="11" fill="#f08e4c" stroke="#101b16" stroke-width="2.4"/><circle cx="16" cy="16" r="3.4" fill="#fadbc7"/></svg>';
 
@@ -3975,12 +3982,12 @@ function mUI(popped){
     $('alt').disabled=!play;}
   mPicker();
 }
-// mine count picker: more mines = a bigger jump on every gem (the payout is always the true odds minus 1%)
+// mine count picker: more mines = a bigger jump on every gem (the payout is the true odds minus the house edge)
 function mPicker(){
   const play=M.state==='play',k=M.mines,safe=25-k;
   $('mCnt').textContent=k;$('mRange').value=k;$('mRange').disabled=play;
   $('mSeg').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.v===k));b.disabled=play;});
-  const one=hrk()*25/safe,all=mMult(safe);
+  const one=mMult(1),all=mMult(safe);
   $('mRisk').innerHTML=`First gem <b>${fx(one)}</b> · ${Math.round(k/25*100)}% risk on the first tile · ${safe>1?`clear all ${safe} gems`:'find the only gem'} for <b>${all>=1e6?(all/1e6).toFixed(1)+'M×':all>=1000?Math.round(all).toLocaleString()+'×':fx(all)}</b>`;
 }
 function mSetMines(v){if(M.state==='play')return;M.mines=Math.max(1,Math.min(24,Math.round(+v)||3));try{localStorage.setItem('dfc-mines',M.mines);}catch(e){}
@@ -3998,7 +4005,7 @@ $('alt').addEventListener('click',()=>{if(view==='chicken')return GX.alt();if(vi
 /* ================= DICE ================= */
 const D={t:50,over:true,busy:false};
 const dChance=()=>D.over?100-D.t:D.t;
-const dMult=()=>hrk()*100/dChance();
+const dMult=()=>edge(dChance()/100)*100/dChance();
 const DFACE=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],DROT=[[0,0],[0,-90],[-90,0],[90,0],[0,90],[0,180]];
 $('dcube').innerHTML=DFACE.map((f,i)=>{const tr=['rotateY(0deg)','rotateY(90deg)','rotateX(90deg)','rotateX(-90deg)','rotateY(-90deg)','rotateY(180deg)'][i];return`<b class="${i?'':'one'}" style="transform:${tr} translateZ(var(--dz,43px))">${Array.from({length:9},(_,k)=>f.includes(k)?'<i></i>':'<span></span>').join('')}</b>`;}).join('');
 function dFace(n){const[x,y]=DROT[n];$('dcube').style.transform=`rotateX(-24deg) rotateY(32deg) rotateX(${x}deg) rotateY(${y}deg)`;}
@@ -4028,9 +4035,9 @@ function dRoll(){
 }
 
 /* ================= WHEEL ================= */
-const WT={low:[[1.5,11],[1.2,11],[0,8]],mid:[[0,15],[1.5,6],[1.7,2],[2,4],[3,2],[3.3,1]],high:[[0,29],[29.7,1]]};
-const WT_HR={low:[[1.5,9],[1.2,10],[0,11]],mid:[[0,15],[1.3,6],[1.5,2],[1.7,4],[2.5,2],[2.9,1]],high:[[0,29],[25.5,1]]};
-const WCOL={0:'#294638',1.2:'#c6f42d',1.5:'#ffd84d',1.7:'#ff9f43',2:'#f08e4c',3:'#f2985c',3.3:'#fdfbf6',29.7:'#ffd84d',1.3:'#ffd84d',2.5:'#f08e4c',2.9:'#fdfbf6',25.5:'#ffd84d'};
+const WT={low:[[1.5,9],[1.2,10],[0,11]],mid:[[0,15],[1.3,6],[1.5,2],[1.7,4],[2.5,2],[2.9,1]],high:[[0,29],[25.5,1]]};
+const WT_HR={low:[[1.5,8],[1.2,10],[0,12]],mid:[[0,15],[1.3,6],[1.5,2],[1.6,4],[2,2],[2.6,1]],high:[[0,29],[24,1]]};
+const WCOL={0:'#294638',1.2:'#c6f42d',1.5:'#ffd84d',1.7:'#ff9f43',2:'#f08e4c',3:'#f2985c',3.3:'#fdfbf6',29.7:'#ffd84d',1.3:'#ffd84d',2.5:'#f08e4c',2.9:'#fdfbf6',25.5:'#ffd84d',1.6:'#ff9f43',2.6:'#fdfbf6',24:'#ffd84d'};
 const Wh={risk:'mid',segs:[],rot:0,from:0,to:0,t:1,dur:3.4,busy:false,bet:0,idx:0,last:-1,res:'',hit:-1,W:600,H:470};
 function wBuild(){
   Wh.hr=hr();const list=[];for(const[m,n]of (Wh.hr?WT_HR:WT)[Wh.risk])for(let i=0;i<n;i++)list.push(m);
@@ -4130,7 +4137,7 @@ function wDraw(){
 
 /* ================= POOL ================= */
 const Q={W:560,H:320,rail:26,br:9,balls:[],state:'idle',bet:0,potted:0,miss:3,shot:0,cueIn:false,aim:null};
-const QPAY=[0,0,.5,.9,1.3,1.7,2.2,2.8,3.6,5,8];
+const QPAY=[0,0,.3,.6,.9,1.2,1.5,1.9,2.4,3.2,5];
 const QCOL=['#ffd23f','#48bd86','#e0402f','#6a3fa0','#ff8a3d','#2f9e5b','#8b1e2d','#1b1414','#ffd23f','#48bd86'];
 const qPk=()=>{const{W,H,rail:r}=Q;return[[r+3,r+3],[W/2,r-2],[W-r-3,r+3],[r+3,H-r-3],[W/2,H-r+2],[W-r-3,H-r-3]];};
 const qPR=()=>window.PQ&&PQ.on?20:A.lucky&&!MP.on?26:14;
@@ -4544,7 +4551,7 @@ $('cform').addEventListener('submit',e=>{e.preventDefault();const v=$('cin').val
 
 
 /* ================= TABLE HOCKEY ================= */
-const HD={easy:{m:1.5,sp:250,re:.35},mid:{m:2.2,sp:420,re:.2},hard:{m:4,sp:640,re:.08}};
+const HD={easy:{m:1.1,sp:250,re:.35},mid:{m:1.4,sp:420,re:.2},hard:{m:2,sp:640,re:.08}};
 const HR={puck:12,pad:24,goal:130,rail:14};
 const HK={W:640,H:360,state:'idle',diff:'mid',bet:0,you:0,cpu:0,to:3,pause:0,banner:'',won:0,
   puck:{x:160,y:180,vx:0,vy:0},p:{x:70,y:180,vx:0,vy:0},c:{x:570,y:180,vx:0,vy:0},
@@ -4797,7 +4804,7 @@ function vsUI(){
   else t.hidden=true;
 }
 function vsClick(e){const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,p=others().find(x=>x.peer===b.dataset.p);wake();
-  if(a==='ch'){if(!p)return;const bet=readBet();if(!bet)return;myInv={to:p.peer,g:view,bet,id:Math.random().toString(36).slice(2,12).replace(/[^a-z0-9]/g,'')+'x',t:performance.now()};lobbyPresence();say('Challenge sent.','w');vsUI();}
+  if(a==='ch'){if(!p)return;const bet=readBet(1);if(!bet)return;myInv={to:p.peer,g:view,bet,id:Math.random().toString(36).slice(2,12).replace(/[^a-z0-9]/g,'')+'x',t:performance.now()};lobbyPresence();say('Challenge sent.','w');vsUI();}
   else if(a==='cancel'){myInv=null;lobbyPresence();say('');vsUI();}
   else if(a==='leave'){if(MP.st==='play')mpResult(-1,'quit');else mpAbort('Match cancelled. No chips were taken.');}
   else if(a==='dec'){const i=p&&p.presence&&p.presence.inv;if(i)declined.add(i.id);vsUI();}
@@ -4839,6 +4846,7 @@ function mpResult(r,why){
   if(!MP.on||MP.res!==null)return;MP.res=r;MP.st='done';
   if(why==='quit'){MP.ff=true;if(MP.room)MP.room.presence({ff:1}).catch(()=>{});}
   if(r<0&&why!=='quit'&&MP.oppBy&&DB){const bet=MP.bet,ob=MP.oppBy,on=MP.oppName;DB.doc('board/'+ob).get().then(sn=>{const pf=sn.exists&&sn.data().pf;if(pf&&pf.wp)voidTax(bet,pf.wp,on);}).catch(()=>{});}
+  if(r>0&&window.SHOP&&SHOP.partyWin)SHOP.partyWin();
   if(r>0&&(MP.g==='pool'||MP.g==='hockey'))window.SHOP&&SHOP.tcount&&SHOP.tcount(MP.g==='pool'?'shark':'ice');
   const g=MP.g,n=MP.oppName,w=pay(MP.bet,r>0?2:r===0?1:0,g,true),cr=typeof why==='string'&&why.startsWith('chess:')?CH.reason(why.slice(6)):'';let t1,t2;
   if(why==='left'){t1='You win!';t2=`${n} ${g==='chess'?'resigned':'left the match'} · +${fmt(w)} chips`;}
@@ -5018,16 +5026,16 @@ $('go').addEventListener('click',()=>{
 });
 function segs(id,key,cb){const el=$(id);const set=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(P[key]))));
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;P[key]=key==='rows'?Number(b.dataset.v):b.dataset.v;set();cb();});set();}
-function rtpUI(){const t=TABLES[P.rows][P.risk],h=t.concat(t.slice(0,-1).reverse()),R=P.rows;let e=0;for(let i=0;i<=R;i++)e+=Cn(R,i)/2**R*h[i];$('rtpP').textContent=(e*100).toFixed(1)+'%';}
+function rtpUI(){const t=(hr()?TABLES_HR:TABLES)[P.rows][P.risk],h=t.concat(t.slice(0,-1).reverse()),R=P.rows;let e=0;for(let i=0;i<=R;i++)e+=Cn(R,i)/2**R*h[i];$('rtpP').textContent=(e*100).toFixed(1)+'%';}
 segs('risk','risk',rtpUI);segs('rows','rows',rtpUI);rtpUI();
 
 const betIn=$('bet');
 $('half').onclick=()=>{betIn.value=Math.max(1,Math.floor(Number(betIn.value||0)/2));};
-$('dbl').onclick=()=>{betIn.value=Math.max(1,Math.min(Math.floor(S.bal),Math.floor(Number(betIn.value||0)*2)));};
-$('max').onclick=()=>{betIn.value=Math.max(1,Math.floor(S.bal));};
+$('dbl').onclick=()=>{betIn.value=Math.max(1,Math.min(soloMax(),Math.floor(S.bal),Math.floor(Number(betIn.value||0)*2)));};
+$('max').onclick=()=>{betIn.value=Math.max(1,Math.min(soloMax(),Math.floor(S.bal)));};
 /* casino chips: bet a share of your balance; the short readout keeps huge bets readable */
 $('bchips').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)betIn.value=Math.max(1,Math.floor(S.bal*Number(b.dataset.p)/100));});
-function betAb(){const v=Math.floor(Number(betIn.value)||0);$('betAb').textContent=v>=1e4?'Betting '+abN(v)+' chips':'Tap a chip to bet that share of your balance';
+function betAb(){$('ptNud').textContent=SHOP.pwText();const v=Math.floor(Number(betIn.value)||0);$('betAb').textContent=v>=1e4?'Betting '+abN(v)+' chips':'Solo bets go up to 20% of your chips';
   const n=betIn.value.length;betIn.style.fontSize=n>17?'17px':n>13?'21px':'';}
 betIn.addEventListener('input',betAb);document.querySelector('#playV .mach').addEventListener('click',()=>setTimeout(betAb,0));
 try{const b=localStorage.getItem('lucky-chips-bet');if(b)betIn.value=b;}catch(e){}
@@ -5218,7 +5226,7 @@ function frChallenge(id,g){
   const p=frPeer(id);if(!p||!VSG[g])return;
   if(MP.on||myInv){say('Finish your current challenge first.','l');return;}
   openCasino();location.hash='#'+g;show(g);
-  const bet=readBet();if(!bet)return;
+  const bet=readBet(1);if(!bet)return;
   myInv={to:p.peer,g,bet,id:Math.random().toString(36).slice(2,12).replace(/[^a-z0-9]/g,'')+'x',t:performance.now()};
   lobbyPresence();vsUI();setTimeout(()=>say(`Challenge sent to @${frName(id)} for ${fmt(bet)} chips each.`,'w'),50);
 }
@@ -5676,7 +5684,7 @@ function lobbyUI(){jumpUI();onUI();if(Date.now()-lwAt>20000)lwLoad();heroGo(hero
 setInterval(()=>{if(view!=='games'||document.hidden)return;onUI();jumpUI();if(Date.now()-lwAt>20000)lwLoad();},3000);
 $('anmore').onclick=()=>{$('annc').classList.toggle('all');annUI();};
 
-window.DFC={bigAmt,sendOpen,dmOpen,GN,hr,hrk,popCard,get ADMIN(){return ADMIN;},lvOf,lvTier,LVC,LV_MAX,Q,qRack,qDraw,qPk,get R(){return R;},myPeer,others,pname,lobbyPresence,openCasino,A,fx,voidTax,ctoast,get S(){return S;},save,balUI,readBet,take,pay,say,addRecent,winSound,loseSound,tone,wake,burst,get AC(){return ac;},fmt,esc,mpResult,MP,get view(){return view;},get UN(){return UN;}};
+window.DFC={bigAmt,edge,soloMax,sendOpen,dmOpen,GN,hr,hrk,popCard,get ADMIN(){return ADMIN;},lvOf,lvTier,LVC,LV_MAX,Q,qRack,qDraw,qPk,get R(){return R;},myPeer,others,pname,lobbyPresence,openCasino,A,fx,voidTax,ctoast,get S(){return S;},save,balUI,readBet,take,pay,say,addRecent,winSound,loseSound,tone,wake,burst,get AC(){return ac;},fmt,esc,mpResult,MP,get view(){return view;},get UN(){return UN;}};
 function start(){
   wBuild();dUI();mSkin();show(location.hash.slice(1)||'home');balUI();initShared();initRoom();unInit();shownBal=S.bal;balText(S.bal);
   window.claude?.hot?.snapshot?.(()=>({view}));

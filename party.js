@@ -17,9 +17,9 @@
   const okCode = c => typeof c === 'string' && /^[A-HJ-NP-Z2-9]{5}$/.test(c);
 
   const MODES = {
-    streak: { n: 'Hot Streak', pot: 1, g: 'streak', d: 'Flip cards as a table. Ride the streak to stack points or bank them before an ice card freezes everyone still in. Most points after 5 rounds takes the pot.' },
-    spill: { n: 'Spill', pot: 1, g: 'spill', d: 'A card game for the whole table. Match the color or the symbol, slow the next player down with Block, Flip, +2 and Wild +4 cards, and when someone plays down to one card, everyone races: they tap Last card! to stay safe, anyone else taps Catch! to make them draw 2. First to empty their hand takes the pot. Each AI seat adds 0.75× to the pot.' },
-    golf: { n: 'Mini Golf', pot: 1, g: 'golf', d: 'Five 3D holes, one putt at a time in turn. Fewest strokes takes the pot. With AI in the game, a win pays 1.5× on Easy, 1.75× on Medium and 3× on Hard.' },
+    streak: { n: 'Hot Streak', pot: 1, g: 'streak', d: 'Flip cards as a table. Ride the streak to stack points or bank them before an ice card freezes everyone still in. Most points after 5 rounds takes the pot. Each AI seat adds only half a buy-in.' },
+    spill: { n: 'Spill', pot: 1, g: 'spill', d: 'A card game for the whole table. Match the color or the symbol, slow the next player down with Block, Flip, +2 and Wild +4 cards, and when someone plays down to one card, everyone races: they tap Last card! to stay safe, anyone else taps Catch! to make them draw 2. First to empty their hand takes the pot. Each AI seat adds only half a buy-in to the pot.' },
+    golf: { n: 'Mini Golf', pot: 1, g: 'golf', d: 'Five 3D holes, one putt at a time in turn. Fewest strokes takes the pot. With AI in the game, a win pays 1.1× on Easy, 1.3× on Medium and 1.8× on Hard.' },
     pool: { n: 'Pool', pot: 1, g: 'pool', noai: 1, d: 'Players only, no AI. One shot each, in turn, on the same table. Most balls potted takes the pot. Needs at least 2 players.' },
     crash: { n: 'Crash', pot: 0, g: 'crash', d: 'One rocket for the whole party. Everyone picks their own moment to cash out, and the graph shows where each player jumped.' },
     dice: { n: 'Dice', pot: 0, g: 'dice', d: 'Everyone sets their own target and over or under, then the host rolls one number for the whole table.' },
@@ -59,6 +59,7 @@
     const bet = Math.floor(Number(o.bet));
     if (!(bet >= 1)) return note('Set a buy-in of at least 1 chip.', 'l');
     if (d.S.bal < bet) return note(`You need ${fmt(bet)} chips for that buy-in. Tap Refill if you're out.`, 'l');
+    if (o.solo && soloOver(bet)) return;
     P.opening = true; d.wake && d.wake();
     let room = null;
     const code = genCode();
@@ -83,6 +84,7 @@
       if (d.S.bal < H.bet) return note(`You need ${fmt(H.bet)} chips to start this buy-in.`, 'l');
       const poor = H.mem.filter(m => !m.bot && m.id !== P.me && !m.ok);
       if (poor.length) return note(`${poor.map(m => m.n).join(', ')} can't cover the ${fmt(H.bet)} chip buy-in yet.`, 'l');
+      if (humans(H) < 2 && !MODES[H.mode].noai && soloOver(H.bet)) return;
     }
     if (MODES[H.mode].noai) { // Pool is people only: no AI seats
       if (solo) return;
@@ -93,7 +95,7 @@
     const names = shuffle(BOTN.slice()).filter(n => !used.has('AI ' + n));
     let i = 0;
     const botW = () => { const l = (window.SHOP && SHOP.WPN || []).filter(w => w.r <= 4); return l.length && Math.random() < .6 ? l[Math.floor(Math.random() * Math.random() * l.length)].id : ''; };
-    if (!MODES[H.mode].noai) while (H.mem.length < H.seats) H.mem.push({ id: 'ai' + i, n: 'AI ' + names[i % names.length], bot: 1, ok: 1, w: botW() }), i++;
+    if (!MODES[H.mode].noai && humans(H) < 2) while (H.mem.length < H.seats) H.mem.push({ id: 'ai' + i, n: 'AI ' + names[i % names.length], bot: 1, ok: 1, w: botW() }), i++;
     H.mem.forEach((m, k) => { m.c = k; });
     H.gid++; H.ph = 'play'; H.inv = [];
     HP = { tg: {} };
@@ -114,6 +116,7 @@
     if (d.S.bal < H.bet) return note(`You need ${fmt(H.bet)} chips to play again.`, 'l');
     const poor = H.mem.filter(m => !m.bot && !m.gone && m.id !== P.me && !m.ok);
     if (poor.length) return note(`${poor.map(m => m.n).join(', ')} can't cover the buy-in.`, 'l');
+    if (humans(H) < 2 && soloOver(H.bet)) return;
     H.mem = H.mem.filter(m => !m.gone); H.mem.forEach((m, k) => { m.c = k; });
     H.gid++; HP = { tg: {} }; H.g = GAMES[H.mode].init(H, now());
     bump();
@@ -208,6 +211,10 @@
   function reset() { Object.assign(P, { on: false, host: false, code: '', room: null, s: null, rev: -1, it: {}, stake: null, layout: '', wasIn: false, myPick: null, cashAt: 0, spHand: null, spGid: -1, spK: '', spV: 0, spSent: '', spLc: '', spWild: null, spBad: '' }); H = null; HP = {}; D().lobbyPresence && D().lobbyPresence(); }
 
   /* ================= chips ================= */
+  // real players at the table; the luck games return 93% with friends in, 85% when it is just you and AI
+  const humans = s => s && Array.isArray(s.mem) ? s.mem.filter(m => m && !m.bot && !m.gone).length : 0;
+  const base = s => humans(s) > 1 ? .93 : .85;
+  const soloOver = b => b > D().soloMax() && (note(`Playing against AI only? Buy-ins go up to 20% of your chips, so ${fmt(D().soloMax())} right now. With a real player in there is no limit.`, 'l'), true);
   function stake(key, b, g, extra) {
     if (P.paid[key]) return false; P.paid[key] = 1;
     const d = D(); if (d.S.bal < b) { note(`You need ${fmt(b)} chips to play this one, so you're sitting it out.`, 'l'); return false; }
@@ -215,9 +222,10 @@
   }
   function payout(m, txt) {
     if (!P.stake) return 0; const st = P.stake; P.stake = null;
-    const d = D(); if (d.hr && d.hr() && m > 1 && st.g !== 'golf' && st.g !== 'pool') m *= .85 / .99; // high rollers: 85% return on luck games
+    const d = D(); if (d.hr && d.hr() && m > 1 && !st.pvp) m = Math.max(1, m * .92); // high rollers: a bigger house edge on luck games
     const w = d.pay(st.b, m, st.g, !!st.pvp);
     if (m > 1) window.SHOP&&SHOP.tcount&&SHOP.tcount('party');
+    if (m > 1 && st.pvp && humans(P.s) > 1 && SHOP.partyWin) SHOP.partyWin();
     if (m > 1) d.winSound(); else if (m < 1) d.loseSound && d.loseSound();
     if (txt) note(txt(w, st.b), m > 1 ? 'w' : m < 1 ? 'l' : '');
     return w;
@@ -304,10 +312,10 @@
     const px = potX(H); g.res = {}; H.mem.forEach(m => { g.res[m.id] = win.includes(m.id) ? Math.round(px / win.length * 10000) / 10000 : 0; });
     g.win = win; g.ph = 'end'; HP.dl = 0; return true;
   }
-  // with AI seats, a golf win pays the course rate and each Spill AI seat adds 0.75 of a buy-in;
+  // AI only fills seats when the host is alone; each AI seat adds half a buy-in to a Spill or Hot Streak pot;
   // with AI seats, a golf win pays the course rate (like solo golf) instead of a buy-in for every AI; real players' buy-ins always count in full
-  const GMX = { easy: 1.5, mid: 1.75, hard: 3 };
-  const potX = s => { if (s.mode === 'spill' && s.mem.some(m => m.bot)) { const h = s.mem.filter(m => !m.bot).length; return Math.round((h + (s.mem.length - h) * .75) * 100) / 100; } if (s.mode !== 'golf' || !s.mem.some(m => m.bot)) return s.mem.length; const h = s.mem.filter(m => !m.bot).length, lv = (s.g && s.g.lv) || (s.opt && s.opt.lv) || 'mid'; return Math.max(h, GMX[lv] || GMX.mid); };
+  const GMX = { easy: 1.1, mid: 1.3, hard: 1.8 }, AIX = .5; // an AI seat only puts half a buy-in into the pot
+  const potX = s => { if ((s.mode === 'spill' || s.mode === 'streak') && s.mem.some(m => m.bot)) { const h = s.mem.filter(m => !m.bot).length; return Math.round((h + (s.mem.length - h) * AIX) * 100) / 100; } if (s.mode !== 'golf' || !s.mem.some(m => m.bot)) return s.mem.length; const h = s.mem.filter(m => !m.bot).length, lv = (s.g && s.g.lv) || (s.opt && s.opt.lv) || 'mid'; return Math.max(h, GMX[lv] || GMX.mid); };
   const potOf = s => s.bet * potX(s);
   const winNames = s => (s.g.win || []).map(id => { const m = memOf(s, id); return m ? m.n : '?'; }).join(' and ');
 
@@ -327,7 +335,7 @@
         if (hs.length && hs.every(m => g.pl[m.id]) && HP.dl - t > 1500) { HP.dl = t + 1500; ch = true; }
         if (t < HP.dl) return ch;
         H.mem.forEach(m => { if (m.bot) { g.pl[m.id] = g.pl[m.id] || { c: 0 }; HP.tg[m.id] = Math.min(30, 1.12 + -Math.log(1 - Math.random() * .97) * 1.25); } });
-        HP.cr = Math.max(1, Math.floor(99 / (1 - Math.random())) / 100);
+        { const p = 1 - Math.random(); HP.cr = Math.max(1, Math.floor(100 * D().edge(p, base(H)) / p) / 100); }
         HP.t0 = t; HP.dl = 0; g.ph = 'fly'; delete g.cr; return true;
       }
       const cash = late => {
@@ -364,7 +372,7 @@
   const fx = m => (m >= 100 ? Math.round(m) : m >= 10 ? m.toFixed(1) : m.toFixed(2)) + '×';
 
   /* ---- Dice: everyone sets their own target, the host rolls once for the table ---- */
-  const dMult = (t, o) => { const ch = o === 'over' ? 100 - t : t; return Math.floor(99 / ch * 10000) / 10000; };
+  const dMult = (t, o) => { const ch = o === 'over' ? 100 - t : t; return Math.floor(D().edge(ch / 100, base(P.s)) * 100 / ch * 10000) / 10000; };
   const dOk = v => v && typeof v.t === 'number' && Number.isInteger(v.t) && v.t >= 2 && v.t <= 98 && (v.o === 'over' || v.o === 'under');
   const DC = {
     init(H, t) { HP.dl = t + 45000; return { rd: 1, ph: 'pick', pk: {} }; },
@@ -835,7 +843,7 @@
   const modeCards = sel => ORDER.map(k => `<button class="pt-mode${k === sel ? ' on' : ''}" data-pm="${k}" aria-pressed="${k === sel}">${ICON[k]}<b>${MODES[k].n}</b><small>${MODES[k].noai ? 'Players only · winner takes the pot' : MODES[k].pot ? 'Winner takes the pot' : 'Each player vs the house'}</small></button>`).join('');
   function landHTML() {
     const bet = P.bet || Math.max(1, Math.min(1000, Math.floor(D().S.bal) || 1));
-    return `<div class="pt-hero"><div><h1>Party</h1><p>Group games for 4 to 8 seats. Play with friends, fill the empty seats with AI, or take on a full table of bots.</p></div><div class="pt-join"><label for="ptCode">Got a code?</label><div><input id="ptCode" maxlength="5" placeholder="K7QX2" autocomplete="off" spellcheck="false" aria-label="Party code"><button class="vsb" data-pa="join">Join</button></div></div></div>
+    return `<div class="pt-hero"><div><h1>Party</h1><p>Group games for up to 8. Play friends for the whole pot with no house cut and no bet limit, or practice against a table of AI. Your first 3 wins against real players each day drop a free Lucky Crate.</p></div><div class="pt-join"><label for="ptCode">Got a code?</label><div><input id="ptCode" maxlength="5" placeholder="K7QX2" autocomplete="off" spellcheck="false" aria-label="Party code"><button class="vsb" data-pa="join">Join</button></div></div></div>
     <div class="pt-modes" id="ptModes">${modeCards(P.mode)}</div>
     <p class="pt-desc" id="ptDesc">${esc(MODES[P.mode].d)}</p>
     <div class="pt-setup"><label>Buy-in <input id="ptBet" type="number" min="1" step="1" value="${bet}"></label>
@@ -887,11 +895,11 @@
   function lobbyUpd(s) {
     const el = $('ptLSeats'); if (el) {
       let h = s.mem.map(m => seatCard(s, m, (!m.ok && !m.bot ? '<em class="pt-tag l">Needs chips</em>' : '') + (P.host && m.id !== P.me && !m.bot ? `<button class="pt-x" data-pk="${esc(m.id)}" title="Remove from party" aria-label="Remove ${esc(m.n)}">✕</button>` : ''))).join('');
-      for (let i = s.mem.length; i < s.seats; i++) h += `<div class="pt-seat empty"><i class="pt-av">+</i><span><b>Open seat</b><small>${MODES[s.mode].noai ? 'Waiting for a player' : 'An AI player sits here if nobody joins'}</small></span></div>`;
+      for (let i = s.mem.length; i < s.seats; i++) h += `<div class="pt-seat empty"><i class="pt-av">+</i><span><b>Open seat</b><small>${MODES[s.mode].noai ? 'Waiting for a player' : humans(s) > 1 ? 'Stays empty, no AI takes your pot' : 'AI sits here if no friends join'}</small></span></div>`;
       if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
     }
     const lvb = $('ptLv'); if (lvb) lvb.hidden = s.mode !== 'golf';
-    const w = $('ptWMsg'); if (w) w.innerHTML = `<p><b>${esc(s.mem[0] ? s.mem[0].n : 'The host')}</b> is setting up ${esc(MODES[s.mode].n)}${s.mode === 'golf' ? ` on the ${esc((LVS[s.opt && s.opt.lv] || 'Medium').toLowerCase())} course` : ''}. ${MODES[s.mode].pot ? `Everyone puts in ${fmt(s.bet)} chips and the winner takes the pot.` : `Each round costs ${fmt(s.bet)} chips.`}</p><p class="note">Empty seats are filled with AI players when the game starts.</p>`;
+    const w = $('ptWMsg'); if (w) w.innerHTML = `<p><b>${esc(s.mem[0] ? s.mem[0].n : 'The host')}</b> is setting up ${esc(MODES[s.mode].n)}${s.mode === 'golf' ? ` on the ${esc((LVS[s.opt && s.opt.lv] || 'Medium').toLowerCase())} course` : ''}. ${MODES[s.mode].pot ? `Everyone puts in ${fmt(s.bet)} chips and the winner takes the pot.` : `Each round costs ${fmt(s.bet)} chips.`}</p><p class="note">AI only joins when nobody else does, so friends always play for the full pot.</p>`;
     const inv = $('ptInv'); if (inv && H) {
       const d = D(), os = (d.others ? d.others() : []).filter(p => !memOf(H, p.peer));
       const h = os.length ? os.map(p => { const sent = H.inv.includes(p.peer), busy = p.presence && p.presence.busy; return `<div class="pt-orow"><span><b>${esc(d.pname(p))}</b><small>${busy ? 'Playing something' : 'Online'}</small></span><button class="vsb${sent ? ' ghost' : ''}" data-pi="${esc(p.peer)}"${sent ? ' disabled' : ''}>${sent ? 'Invited' : 'Invite'}</button></div>`; }).join('') : '<p class="note">Nobody else is online right now.</p>';

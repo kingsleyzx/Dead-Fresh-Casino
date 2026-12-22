@@ -6,7 +6,7 @@
   const E = window.ChessEngine;
   const $ = id => document.getElementById(id);
   const D = () => window.DFC;
-  const MULT = { easy: 1.5, mid: 2.2, hard: 4 };
+  const MULT = { easy: 1.1, mid: 1.4, hard: 2 };
   const LVN = { easy: 'Easy', mid: 'Medium', hard: 'Hard' };
   const CLOCK = 5 * 60000, INC = 2000;
 

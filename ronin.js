@@ -8,8 +8,8 @@
   const D = () => window.DFC, $ = id => document.getElementById(id);
   const cv = $('rnc'); if (!cv) return;
   const X = cv.getContext('2d'), W = 1280, H = 720, TAU = 6.2832, GY = 600, RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // what each kill pays. Set so even very fast players get back about 0.98 per chip wherever they stop
-  const PAY = [1, 1.08, 1.17, 1.27, 1.38, 1.5, 1.63, 1.78, 1.93, 2.1, 2.4, 2.6, 2.8, 3.05, 3.35, 3.65, 4, 4.4, 4.85, 5.35, 6.5], LAST = 20;
+  // what each kill pays. Set so even very fast players get back less than they bet on average wherever they stop
+  const PAY = [1, 1.03, 1.07, 1.12, 1.18, 1.25, 1.33, 1.42, 1.52, 1.63, 1.85, 1.97, 2.1, 2.25, 2.42, 2.6, 2.8, 3.05, 3.35, 3.7, 4.5], LAST = 20;
   const DIR = ['high', 'mid', 'low'], LINE = { high: 215, mid: 128, low: 62 }, ARROW = { high: -1.5708, mid: 0, low: 1.5708 }, WINS = 3;
   const kindOf = k => k === 9 ? 'oni' : k === 19 ? 'shogun' : k % 3 === 2 ? 'shade' : 'bandit';
   const boss = k => k === 9 || k === 19, hides = e => e !== 'bandit'; // ninjas and bosses hide which line is coming until the flash

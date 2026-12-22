@@ -5,11 +5,11 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const D = () => window.DFC;
-  const MULT = { easy: 1.5, mid: 1.75, hard: 3 };
+  const MULT = { easy: 1.1, mid: 1.3, hard: 1.8 };
   const LVN = { easy: 'Easy', mid: 'Medium', hard: 'Hard' };
   // the bot's score on a hole is par plus one of these, picked at random
-  const BOT = { easy: [0, 1, 1, 2, 2, 3], mid: [0, 0, 1, 1, 1, 2], hard: [-1, 0, 0, 0, 1] };
-  const BR = .17, CUP = .35, MAXS = 8, VMAX = 11, GRAV = 7, MU = 1.05, KD = .24, STEP = 1 / 240;
+  const BOT = { easy: [-1, -1, -1, 0, 0, 1], mid: [-1, -1, 0, 0, 0, 1], hard: [-1, -1, 0, 0, 0, 1] };
+  const BR = .17, CUP = .28, MAXS = 8, VMAX = 11, GRAV = 7, MU = 1.05, KD = .24, STEP = 1 / 240;
   const WT = .32, WH = .36, CELL = .125;
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -920,7 +920,7 @@
     // the cup: slow enough and it drops; too fast and it lips out
     const cdx = B.x - H.cup[0], cdz = B.z - H.cup[1], cd = Math.hypot(cdx, cdz);
     if (cd < CUP) {
-      if (sp < 3.6) { if (cd < CUP - .08 || sp < .5) { B.st = 'drop'; B.t = 0; B.dx = B.x; B.dz = B.z; cupSound(); return; } B.vx -= cdx / cd * 9 * dt; B.vz -= cdz / cd * 9 * dt; }
+      if (sp < 2.6) { if (cd < CUP - .06 || sp < .5) { B.st = 'drop'; B.t = 0; B.dx = B.x; B.dz = B.z; cupSound(); return; } B.vx -= cdx / cd * 9 * dt; B.vz -= cdz / cd * 9 * dt; }
       else if (!B.lip) { B.lip = 1; const a = (Math.random() - .5) * .7 * (1 - cd / CUP), c = Math.cos(a), s = Math.sin(a), vx = B.vx; B.vx = (vx * c - B.vz * s) * .84; B.vz = (vx * s + B.vz * c) * .84; D().tone(1500, .03, 'triangle', .03); }
     } else B.lip = 0;
     if (CO.water.some(P => pip(P, B.x, B.z))) { B.st = 'sink'; B.t = 0; splash(); return; }
@@ -951,6 +951,9 @@
     if (G.om !== 0) return false;
     return G.k < G.ok || (G.k === G.ok && G.first === 'me');
   }
+  // unsteady hands: the aim swings from side to side, wider on the harder courses and with more power. Let go when it lines up
+  const SWAY = { easy: .06, mid: .1, hard: .14 };
+  function sway(dx, dz, p) { const t = performance.now() / 1000, a = (SWAY[G.level] || .1) * (.3 + .7 * p) * (Math.sin(t * 2.6) * .7 + Math.sin(t * 4.3 + 1) * .3), c = Math.cos(a), s = Math.sin(a); return [dx * c - dz * s, dx * s + dz * c]; }
   function shoot(dx, dz, p) {
     if (!canShoot()) return;
     const l = Math.hypot(dx, dz) || 1, sp = Math.max(.35, VMAX * Math.pow(Math.max(0, Math.min(1, p)), 1.25));
@@ -1229,7 +1232,7 @@
     });
     const up = e => {
       ptr.delete(e.pointerId);
-      if (mode === 'aim' && e.type === 'pointerup' && A.on && A.p > .04) shoot(A.dx, A.dz, A.p);
+      if (mode === 'aim' && e.type === 'pointerup' && A.on && A.p > .04) shoot(...sway(A.dx, A.dz, A.p), A.p);
       if (mode === 'aim') A.on = false;
       if (!ptr.size) mode = null; else if (mode === 'pinch') mode = 'orbit';
     };
@@ -1246,7 +1249,7 @@
       if (k === 'ArrowLeft') K.a -= e.shiftKey ? .01 : .035; if (k === 'ArrowRight') K.a += e.shiftKey ? .01 : .035;
       if (k === 'ArrowUp') K.p = Math.min(1, K.p + .03); if (k === 'ArrowDown') K.p = Math.max(.02, K.p - .03);
       C.gyaw = Math.atan2(-Math.cos(K.a), -Math.sin(K.a)); C.mode = 'follow';
-    } else if ((k === ' ' || k === 'Enter') && K.on && canShoot() && (!t || t === document.body || t === R.cv)) { e.preventDefault(); e.stopImmediatePropagation(); shoot(Math.cos(K.a), Math.sin(K.a), K.p); }
+    } else if ((k === ' ' || k === 'Enter') && K.on && canShoot() && (!t || t === document.body || t === R.cv)) { e.preventDefault(); e.stopImmediatePropagation(); shoot(...sway(Math.cos(K.a), Math.sin(K.a), K.p), K.p); }
   }, true);
 
   /* ================= frame ================= */
@@ -1294,7 +1297,7 @@
     const aiming = ready && ((A.on && A.p > .02) || K.on), p = A.on ? A.p : K.p;
     R.arrow.visible = aiming;
     if (aiming) {
-      const dx = A.on ? A.dx : Math.cos(K.a), dz = A.on ? A.dz : Math.sin(K.a), L = .45 + p * 4.2;
+      const [dx, dz] = A.on ? sway(A.dx, A.dz, p) : sway(Math.cos(K.a), Math.sin(K.a), p), L = .45 + p * (G.level === 'easy' ? 3 : G.level === 'mid' ? 2.1 : 1.4); // a shorter aim arrow on the harder courses
       R.arrow.position.set(B.x + dx * (BR + .05), by - BR + .03, B.z + dz * (BR + .05)); R.arrow.rotation.y = Math.atan2(-dz, dx); R.arrow.scale.set(L, 1, .5);
       R.arrow.material.map.repeat.set(L / .3, 1); R.arrow.material.map.offset.x = rm ? 0 : -(performance.now() / 600 % 1);
       R.arrow.material.color.setHSL(.33 - p * .33, 1, .55);
@@ -1372,7 +1375,7 @@
       else if (G.me[G.hole]) t = `You're in! Watching ${n} finish the hole`;
       else t = `${n}'s turn. Watch their putt`;
       cls = cls || 'wt';
-    } else if (canShoot() && G.hint && !A.on) t = 'Drag back from the ball, then let go to putt';
+    } else if (canShoot() && G.hint && !A.on) t = 'Drag back from the ball and let go when the arrow lines up';
     if (hint.textContent !== t) hint.textContent = t;
     if (hint.hidden !== !t) hint.hidden = !t;
     if (hint.dataset.k !== cls) { hint.dataset.k = cls; hint.className = 'ghint ' + cls; }
