@@ -11,7 +11,7 @@
   // CPU skill: speed, reaction time (s), how keen it is to charge and to dodge, aim error, how far out it lets itself go
   const LV = {
     easy: { m: 1.1, t: 'Easy', sp: .8, kg: .92, re: .45, ch: .25, dg: .2, aim: .45, edge: .6, cb: 0 },
-    mid: { m: 1.3, t: 'Medium', sp: .94, kg: 1.04, re: .28, ch: .44, dg: .38, aim: .25, edge: .67, cb: .55 },
+    mid: { m: 1.3, t: 'Medium', sp: .89, kg: .99, re: .32, ch: .39, dg: .33, aim: .3, edge: .65, cb: .35 },
     hard: { m: 1.7, t: 'Hard', sp: 1, kg: 1.05, re: .23, ch: .55, dg: .52, aim: .16, edge: .7, cb: .7 }
   };
   const RR0 = 210, WR = 30, YS = .6, VMAX = 215, CH_V = 650, CH_T = .26, CH_CD = 1.15, DG_V = 560, DG_T = .2, DG_CD = .95, HIT = 400, WINS = 4;
