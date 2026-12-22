@@ -47,7 +47,7 @@
     G.picks.push(i);
     if (G.rows[G.fl].has(i)) {
       G.state = 'end'; G.boom = G.fl;
-      d.pay(G.bet, 0, 'towers'); d.loseSound();
+      d.tag(G.lv); d.pay(G.bet, 0, 'towers'); d.loseSound();
       d.tone(180, .16, 'square', .07); setTimeout(() => d.tone(130, .22, 'square', .07), 140);
       d.say(`Trap on floor ${G.fl + 1}. The bet is gone.`, 'l');
       d.addRecent('towers', '−' + d.fmt(G.bet), 'l');
@@ -67,7 +67,7 @@
   }
   function cash(top) {
     if (G.state !== 'play' || G.fl < 1) return;
-    const d = D(), m = mult(G.lv, G.fl), w = d.pay(G.bet, m, 'towers');
+    const d = D(), m = mult(G.lv, G.fl), w = (d.tag(G.lv), d.pay(G.bet, m, 'towers'));
     G.state = 'end'; d.winSound();
     d.say(top ? `${G.fl >= FL ? 'Reached the top!' : 'Hit the payout limit!'} ${fx(m)} for ${d.fmt(w)} chips` : `Cashed out on floor ${G.fl} at ${fx(m)} for ${d.fmt(w)} chips`, 'w');
     d.addRecent('towers', fx(m), m >= 10 ? 'b' : 'w');

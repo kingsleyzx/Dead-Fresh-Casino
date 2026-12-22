@@ -220,9 +220,10 @@
     const d = D(); if (d.S.bal < b) { note(`You need ${fmt(b)} chips to play this one, so you're sitting it out.`, 'l'); return false; }
     d.take(b, g); P.stake = Object.assign({ key, b, g }, extra || {}); return true;
   }
-  function payout(m, txt) {
+  function payout(m, txt, ref) {
     if (!P.stake) return 0; const st = P.stake; P.stake = null;
     const d = D(); if (d.hr && d.hr() && m > 1 && !st.pvp) m = Math.max(1, m * .92); // high rollers: a bigger house edge on luck games
+    if (ref) GSTATS.mute(); else if (!st.pvp || humans(P.s) < 2) d.tag('party');
     const w = d.pay(st.b, m, st.g, !!st.pvp);
     if (m > 1) window.SHOP&&SHOP.tcount&&SHOP.tcount('party');
     if (m > 1 && st.pvp && humans(P.s) > 1 && SHOP.partyWin) SHOP.partyWin();
@@ -231,7 +232,7 @@
     return w;
   }
   // leaving or a closed party: refund a round that never finished (true), or count it as lost (false)
-  function settleOpen(refund) { if (P.stake) payout(refund ? 1 : 0, refund ? () => 'Your stake was returned.' : (w, b) => `You left the game and lost your ${fmt(b)} chip buy-in.`); }
+  function settleOpen(refund) { if (P.stake) payout(refund ? 1 : 0, refund ? () => 'Your stake was returned.' : (w, b) => `You left the game and lost your ${fmt(b)} chip buy-in.`, refund); }
 
   /* ================= the games ================= */
   /* ---- Hot Streak: flip together, ride or bank, an ice card freezes everyone still riding ---- */
@@ -406,7 +407,7 @@
       const mine = P.myPick && P.myPick.k === gkey(s, g.rd) ? P.myPick : null;
       if ((g.ph === 'roll' || g.ph === 'show') && p && mine && mine.t === p.t && mine.o === p.o) stake(key, s.bet, 'dice', { pk: { t: p.t, o: p.o } });
       if (!P.stake) return;
-      if (P.stake.key !== key) { payout(1, () => 'Your stake was returned.'); return; }
+      if (P.stake.key !== key) { payout(1, () => 'Your stake was returned.', true); return; }
       if (g.ph === 'show' && typeof g.v === 'number') {
         const k = P.stake.pk, win = k.o === 'over' ? g.v > k.t : g.v < k.t, m = win ? dMult(k.t, k.o) : 0;
         payout(m, (w, b) => win ? `Rolled ${g.v.toFixed(2)}. Your ${k.o} ${k.t} hits: +${fmt(w)} chips.` : `Rolled ${g.v.toFixed(2)}. Your ${k.o} ${k.t} missed. Lost ${fmt(b)} chips.`);

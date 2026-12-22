@@ -66,7 +66,7 @@
   }
   function cash(all) {
     if (G.state !== 'play' || G.pos < (all ? 0 : 1) || G.hop) return;
-    const d = D(), m = mult(G.lv, G.pos + 1), w = d.pay(G.bet, m, 'chicken');
+    const d = D(), m = mult(G.lv, G.pos + 1), w = (d.tag(G.lv), d.pay(G.bet, m, 'chicken'));
     G.state = 'end'; G.won = true; d.winSound();
     d.say(all ? `Made it all the way! ${fx(m)} for ${d.fmt(w)} chips` : `Cashed out at ${fx(m)} for ${d.fmt(w)} chips`, 'w');
     d.addRecent('chicken', fx(m), m >= 10 ? 'b' : 'w');
@@ -78,7 +78,7 @@
   }
   function splat() {
     const d = D(); G.dead = true; G.deadT = 0; G.state = 'end'; G.shake = 1;
-    d.pay(G.bet, 0, 'chicken'); d.loseSound();
+    d.tag(G.lv); d.pay(G.bet, 0, 'chicken'); d.loseSound();
     d.tone(180, .16, 'square', .07); setTimeout(() => d.tone(140, .22, 'square', .07), 140);
     puff(posX(G.pos), GY, ['#ffffff', '#f4f1ea', '#e3ddd0'], 26, 260, 'f');
     puff(posX(G.pos), GY, ['#f08e4c', '#ffd84d'], 10, 200);

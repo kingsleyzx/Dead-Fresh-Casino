@@ -203,7 +203,7 @@
     G.ph = 'end'; G.pt = 0;
     if (G.vs === 'mp') { if (G.host) pub(); if (!G.sent) { G.sent = true; d.mpResult(won ? 1 : -1, 'sumo'); } return; }
     G.state = 'done';
-    const m = won ? LV[G.lv].m : 0, w = d.pay(G.bet, m, 'sumo');
+    const m = won ? LV[G.lv].m : 0, w = (d.tag(G.lv), d.pay(G.bet, m, 'sumo'));
     const t1 = won ? 'You win!' : 'CPU wins', t2 = `${G.sc[0]}–${G.sc[1]} in rounds · ` + (won ? `${m}× paid ${d.fmt(w)} chips` : `lost ${d.fmt(G.bet)} chips`);
     G.end = { t1, t2, r: won ? 1 : -1 };
     d.addRecent('sumo', won ? m + '×' : '0×', won ? 'w' : 'l');
@@ -790,7 +790,7 @@
     const btn = $('smQuit');
     if (!btn.dataset.arm) { btn.dataset.arm = '1'; btn.textContent = 'Tap again to forfeit'; setTimeout(() => { delete btn.dataset.arm; ui(); }, 2500); return; }
     delete btn.dataset.arm;
-    G.state = 'done'; d.pay(G.bet, 0, 'sumo');
+    G.state = 'done'; d.tag(G.lv); d.pay(G.bet, 0, 'sumo');
     G.end = { t1: 'You forfeited', t2: `Lost ${d.fmt(G.bet)} chips`, r: -1 };
     d.addRecent('sumo', '0×', 'l'); d.loseSound(); d.say(`You forfeited. Lost ${d.fmt(G.bet)} chips.`, 'l'); ui();
   }

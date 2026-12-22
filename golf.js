@@ -5,7 +5,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const D = () => window.DFC;
-  const MULT = { easy: 1.1, mid: 1.3, hard: 1.7 };
+  const MULT = { easy: 1.1, mid: 1.3, hard: 1.6 };
   const LVN = { easy: 'Easy', mid: 'Medium', hard: 'Hard' };
   // the bot's score on a hole is par plus one of these, picked at random
   const BOT = { easy: [-1, -1, -1, 0, 0, 1], mid: [-1, -1, 0, 0, 0, 1], hard: [-1, -1, 0, 0, 0, 1] };
@@ -1009,7 +1009,7 @@
     if (G.state !== 'play') return;
     const d = D(), me = sum(G.me), op = sum(G.op), r = forfeit ? -1 : me < op ? 1 : me > op ? -1 : 0;
     G.state = 'done'; G.tok++;
-    const mult = r > 0 ? MULT[G.level] : r === 0 ? 1 : 0, w = d.pay(G.bet, mult, 'golf');
+    const mult = r > 0 ? MULT[G.level] : r === 0 ? 1 : 0, w = (d.tag(G.level), d.pay(G.bet, mult, 'golf'));
     recAdd(r, G.me.filter(v => v).length === 5 ? me : 0, G.op.filter(v => v).length === 5 ? op : 0); G.scAuto = true;
     const t1 = forfeit ? 'You forfeited' : r > 0 ? 'You win!' : r < 0 ? 'Bot wins' : 'Tie';
     const t2 = forfeit ? `Lost ${d.fmt(G.bet)} chips` : `You ${me} · Bot ${op} strokes · ` + (r > 0 ? `+${d.fmt(w)} chips` : r < 0 ? `lost ${d.fmt(G.bet)} chips` : 'bet returned');

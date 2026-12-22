@@ -11,7 +11,7 @@
   const LV = {
     easy: { m: 1.1, t: 'Easy', sp: .74, re: .5, ch: .22, aim: .5, edge: .74, hunt: 0, kg: .8 },
     mid: { m: 1.3, t: 'Medium', sp: .88, re: .32, ch: .42, aim: .27, edge: .68, hunt: 0, kg: .92 },
-    hard: { m: 1.7, t: 'Hard', sp: .95, re: .22, ch: .56, aim: .17, edge: .67, hunt: 0, kg: 1 }
+    hard: { m: 1.55, t: 'Hard', sp: .95, re: .22, ch: .56, aim: .17, edge: .67, hunt: 0, kg: 1 }
   };
   const KO_X = .05, WINS = 3, STEP = 1 / 120, R = 27, YS = .62, ZS = .78, VMAX = 235, RAM_V = 470, RAM_T = .28, RAM_CD = 1.5;
   const RING = [300, 242, 188, 138], CRACK = [15, 28, 41], WARN = 3, SEG = 24;
@@ -160,7 +160,7 @@
   function finish() {
     const d = D(); G.ph = 'end'; G.pt = 0;
     if (G.vs === 'mp') { if (G.host) pub(); if (!G.sent) { G.sent = true; d.mpResult(G.sc[me()] > G.sc[1 - me()] ? 1 : -1, 'derby'); } return; }
-    G.state = 'done'; const won = G.place === 1, m = won ? winX() : 0, w = d.pay(G.bet, m, 'derby');
+    G.state = 'done'; const won = G.place === 1, m = won ? winX() : 0, w = (d.tag(G.lv), d.pay(G.bet, m, 'derby'));
     const t1 = won ? 'Last cart standing!' : `You finished ${nth(G.place)}`, kos = G.ko ? ` · ${G.ko} knockout${G.ko > 1 ? 's' : ''}` : '', t2 = (won ? `${m}× paid ${d.fmt(w)} chips` : `Lost ${d.fmt(G.bet)} chips`) + kos;
     G.end = { t1, t2, r: won ? 1 : -1 }; d.addRecent('derby', won ? m + '×' : nth(G.place), won ? 'w' : 'l');
     if (won) { d.winSound(); confetti(); } else d.loseSound(); d.say(t1.replace(/!?$/, won ? '!' : '.') + ' ' + t2 + '.', won ? 'w' : 'l'); ui();
@@ -374,7 +374,7 @@
   function forfeit() {
     if (G.state !== 'play') return; const d = D(); if (G.vs === 'mp') { if (d.MP.on && d.MP.st === 'play') d.mpResult(-1, 'quit'); return; }
     const b = $('cdQuit'); if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = 'Tap again to forfeit'; setTimeout(() => { delete b.dataset.arm; ui(); }, 2500); return; } delete b.dataset.arm;
-    G.state = 'done'; d.pay(G.bet, 0, 'derby'); G.end = { t1: 'You forfeited', t2: `Lost ${d.fmt(G.bet)} chips`, r: -1 }; d.addRecent('derby', '0×', 'l'); d.loseSound(); d.say(`You forfeited. Lost ${d.fmt(G.bet)} chips.`, 'l'); ui();
+    G.state = 'done'; d.tag(G.lv); d.pay(G.bet, 0, 'derby'); G.end = { t1: 'You forfeited', t2: `Lost ${d.fmt(G.bet)} chips`, r: -1 }; d.addRecent('derby', '0×', 'l'); d.loseSound(); d.say(`You forfeited. Lost ${d.fmt(G.bet)} chips.`, 'l'); ui();
   }
   function ui() {
     const d = D(); if (!d) return; const mp = mpOn(), play = G.state === 'play', vm = G.vs === 'mp' && G.state !== 'idle';

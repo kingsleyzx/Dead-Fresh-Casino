@@ -498,7 +498,7 @@
   function endBot(r, st) {
     if (G.state !== 'play') return;
     const d = D(); G.state = 'done'; G.thinking = false; wid++;
-    const mult = r > 0 ? MULT[G.level] : r === 0 ? 1 : 0, w = d.pay(G.bet, mult, 'chess');
+    const mult = r > 0 ? MULT[G.level] : r === 0 ? 1 : 0, w = (d.tag(G.level), d.pay(G.bet, mult, 'chess'));
     if (r > 0 && G.level === 'hard') window.SHOP&&SHOP.title&&SHOP.title('gm');
     const t1 = r > 0 ? 'You win!' : r < 0 ? (st === 'resign' ? 'You resigned' : 'Bot wins') : 'Draw';
     const t2 = r > 0 ? `${REASON[st]} · +${d.fmt(w)} chips` : r < 0 ? `${REASON[st]} · lost ${d.fmt(G.bet)} chips` : `${REASON[st]} · bet returned`;
