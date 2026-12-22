@@ -3232,11 +3232,11 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
       <div><div class="num">75%</div><h3>Crash</h3><p>The line can crash at any moment. The chance it gets past 2× is about 37.5%, past 10× about 7.5%. Cashing out very early keeps a slimmer house edge.</p></div>
       <div><div class="num">60%</div><h3>Mines</h3><p>The toughest odds in the house, along with Towers: each payout is the true odds of surviving your picks, minus up to 40%. Safer picks lose less to the house. Boards cash out on their own at 25×. High rollers with 1B+ chips get 55%.</p></div>
       <div><div class="num">Skill</div><h3>Pool</h3><p>Played in parties only. Everyone puts in the same buy-in and the most balls potted takes the whole pot.</p></div>
-      <div><div class="num">75%</div><h3>Dice</h3><p>The payout is 75 divided by your win chance, so a 50% roll pays 1.5× and a 10% roll pays 7.5×. Rolls safer than 67% lose less to the house.</p></div>
+      <div><div class="num">65%</div><h3>Dice</h3><p>The payout is 65 divided by your win chance, so a 50% roll pays 1.3× and a 10% roll pays 6.5×. Rolls safer than 56% lose less to the house. High rollers get the same odds.</p></div>
       <div><div class="num">75%</div><h3>Wheel</h3><p>Each of the 30 slices is equally likely. On high risk, 29 slices pay nothing and one pays 22.5×.</p></div>
       <div><div class="num">75%</div><h3>Chicken Dash</h3><p>Each lane pays your true odds of making it that far, minus up to 25% for the house. On Medium, 5 lanes pays 1.19× and all 18 pays 11.3×.</p></div>
       <div><div class="num">60%</div><h3>Towers</h3><p>Each floor pays your true odds of getting there, minus up to 40% for the house. On Medium one tile in three is a trap, so 3 floors pays 2.02× and the top floor pays 23.1×. Runs cash out on their own at 25×.</p></div>
-      <div><div class="num">70%</div><h3>High rollers</h3><p>Once you hold 1B chips or more, every luck game above returns 70% instead (Plinko 75%, Mines and Towers 55%) and charms shrink to +2% to +12% on wins. Drop back under 1B and the normal odds return.</p></div>
+      <div><div class="num">70%</div><h3>High rollers</h3><p>Once you hold 1B chips or more, every luck game above returns 70% instead (Plinko 75%, Dice 65%, Mines and Towers 55%) and charms shrink to +2% to +12% on wins. Drop back under 1B and the normal odds return.</p></div>
       <div><div class="num">100%</div><h3>Friends and parties</h3><p>No house cut. When only real players are in, everything that goes into the pot comes back out, and there is no bet limit. Your first 3 wins against real players each day also drop a Lucky Crate.</p></div>
     </div>
   </div>
@@ -4009,7 +4009,8 @@ $('alt').addEventListener('click',()=>{if(view==='chicken')return GX.alt();if(vi
 /* ================= DICE ================= */
 const D={t:50,over:true,busy:false};
 const dChance=()=>D.over?100-D.t:D.t;
-const dMult=()=>capx(dChance()/100);
+// dice returns 65% for everyone, so a 50% roll pays 1.3x; very safe rolls keep a slimmer edge
+const dMult=()=>{const p=dChance()/100;return Math.max(.65,.2+.8*p)/p;};
 const DFACE=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],DROT=[[0,0],[0,-90],[-90,0],[90,0],[0,90],[0,180]];
 $('dcube').innerHTML=DFACE.map((f,i)=>{const tr=['rotateY(0deg)','rotateY(90deg)','rotateX(90deg)','rotateX(-90deg)','rotateY(-90deg)','rotateY(180deg)'][i];return`<b class="${i?'':'one'}" style="transform:${tr} translateZ(var(--dz,43px))">${Array.from({length:9},(_,k)=>f.includes(k)?'<i></i>':'<span></span>').join('')}</b>`;}).join('');
 function dFace(n){const[x,y]=DROT[n];$('dcube').style.transform=`rotateX(-24deg) rotateY(32deg) rotateX(${x}deg) rotateY(${y}deg)`;}
