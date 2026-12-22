@@ -3519,7 +3519,7 @@ const Cn=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r;};
 
 /* ---------- wallet ---------- */
 const START=1000;
-const RFA=()=>window.SHOP&&SHOP.refillAmt?SHOP.refillAmt():250;
+const RFA=()=>window.SHOP&&SHOP.refillAmt?SHOP.refillAmt():100;
 const fresh=()=>({bal:START,wag:0,won:0,rounds:0,best:0,g:{},xp:0,lvr:1});
 let S=fresh();
 try{Object.assign(S,JSON.parse(localStorage.getItem('lucky-chips')||'{}'));}catch(e){}

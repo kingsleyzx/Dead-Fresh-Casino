@@ -102,7 +102,7 @@
      (crates, potions, charms, refills; never game odds) and plays a finisher when
      you win a party game. f is the finisher: slash, smash or shot. */
   const WPN = [
-    { id: 'club', s: '300 chip refills', r: 0, n: 'Wooden Club', t: 'club', f: 'smash', c: '#c98a4b', b: { refill: 300 }, d: 'Auto refill and Refill give 300 chips instead of 250' },
+    { id: 'club', s: '120 chip refills', r: 0, n: 'Wooden Club', t: 'club', f: 'smash', c: '#c98a4b', b: { refill: 120 }, d: 'Auto refill and Refill give 120 chips instead of 100' },
     { id: 'dagger', s: 'Lucky Crates 5% off', r: 0, n: 'Iron Dagger', t: 'dagger', f: 'slash', c: '#b9c4cc', b: { skin: .05 }, d: 'Lucky Crates cost 5% less' },
     { id: 'knuckles', s: '2% of losses back', r: 0, n: 'Brass Knuckles', t: 'knuckles', f: 'smash', c: '#d9a92c', b: { back: .02 }, d: 'Get 2% of every lost bet back' },
     { id: 'kunai', s: 'Weapon Crates 3% off', r: 0, n: 'Shadow Kunai', t: 'kunai', f: 'shot', c: '#9aa3ad', b: { wcheap: .03 }, d: 'Weapon Crates cost 3% less' },
@@ -120,8 +120,8 @@
     { id: 'scythe', s: '+20% luck · crates 15% off · ×1.05 chips', r: 4, n: 'Golden Scythe', t: 'scythe', f: 'slash', c: '#ffd84d', b: { luck: .2, cheap: .15, boost: .05 }, d: '+20% crate luck, every crate 15% cheaper, and every win pays ×1.05' },
     { id: 'bow', s: '+15% luck · 6% refund on losses', r: 4, n: 'Sunfire Longbow', t: 'bow', f: 'shot', c: '#ffb020', b: { luck: .15, refund: .06 }, d: '+15% crate luck and a 6% chance a losing bet is refunded' },
     { id: 'claymore', s: '+8% winnings · charms +4 plays', r: 4, n: 'Crown Claymore', t: 'claymore', f: 'slash', c: '#ffd84d', b: { boost: .08, chp: 4 }, d: 'Every win pays 8% more and charms last 4 extra plays' },
-    { id: 'axe', s: '+30% luck · Hellfire: lose 3 in a row, next win +15%', r: 5, n: 'Hellfire Axe', t: 'axe', f: 'smash', c: '#ff3b2e', b: { luck: .3, refill: 500, hell: .15 }, d: '+30% crate luck and 500 chip refills. Hellfire: lose 3 bets in a row and the axe ignites, so your next win pays 15% more profit, up to what the losing streak cost you' },
-    { id: 'staff', s: '+25% luck · 4% of losses back · 5% Blood Moon bets', r: 5, n: 'Bloodmoon Scepter', t: 'staff', f: 'shot', c: '#ff2e4d', b: { luck: .25, back: .04, refill: 400, moon: .05 }, d: '+25% crate luck, 4% of every lost bet back and 400 chip refills. Blood Moon: each bet has a 5% chance to land under the moon, so a win pays double profit and a loss is refunded in full' },
+    { id: 'axe', s: '+30% luck · Hellfire: lose 3 in a row, next win +15%', r: 5, n: 'Hellfire Axe', t: 'axe', f: 'smash', c: '#ff3b2e', b: { luck: .3, refill: 200, hell: .15 }, d: '+30% crate luck and 200 chip refills. Hellfire: lose 3 bets in a row and the axe ignites, so your next win pays 15% more profit, up to what the losing streak cost you' },
+    { id: 'staff', s: '+25% luck · 4% of losses back · 5% Blood Moon bets', r: 5, n: 'Bloodmoon Scepter', t: 'staff', f: 'shot', c: '#ff2e4d', b: { luck: .25, back: .04, refill: 160, moon: .05 }, d: '+25% crate luck, 4% of every lost bet back and 160 chip refills. Blood Moon: each bet has a 5% chance to land under the moon, so a win pays double profit and a loss is refunded in full' },
     // Christmas Frenzy: only from the Christmas Crate in the event shop
     { id: 'cane', ev: 1, s: '+10% luck · Lucky Crates 8% off', r: 3, n: 'Peppermint Sabre', t: 'cane', f: 'slash', c: '#ff4d5e', b: { luck: .1, skin: .08 }, d: '+10% crate luck and Lucky Crates cost 8% less' },
     { id: 'icicle', ev: 1, s: '5% refund on losses · +3% winnings', r: 3, n: 'Frostbite Dirk', t: 'icicle', f: 'slash', c: '#7fe3ff', b: { refund: .05, boost: .03 }, d: 'A 5% chance a losing bet is refunded, and every win pays 3% more' },
@@ -319,7 +319,7 @@
   const wb = k => { const w = myWp(); return w && w.b[k] || 0; };
   const disc = kind => wb('cheap') + (kind === 'skin' ? wb('skin') : kind === 'charm' ? wb('charmc') : kind === 'weapon' ? wb('wcheap') : 0);
   const dupeAmt = kind => Math.floor((kind === 'weapon' ? WPN_MIN : CRATE_MIN) * DUPE_BACK * (wb('dupe') || 1));
-  const refillAmt = () => wb('refill') || 250;
+  const refillAmt = () => wb('refill') || 100;
   const potRolls = () => POT_ROLLS + wb('pot');
   const charmPlays = () => CHARM_PLAYS + wb('chp');
   /* applied to every settled bet after charms: returns the new payout and a short note for the toast */
