@@ -2939,9 +2939,13 @@ body:not(.shopmode) #playV .go:disabled{color:#8fb09f;background:linear-gradient
 .how{margin-top:13px;border-radius:12px;background:rgba(0,0,0,.28);overflow:hidden}.how summary{display:flex;align-items:center;gap:9px;padding:11px 13px;cursor:pointer;list-style:none;font:700 14px Rubik,sans-serif;color:#ffe09a}.how summary::-webkit-details-marker{display:none}.how summary:hover{background:rgba(255,255,255,.05)}
 .how summary::before{content:"?";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ffd98a;color:#231602;font:800 13px Rubik,sans-serif}.how summary::after{content:"";margin-left:auto;width:8px;height:8px;border:solid #ffe09a;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}.how[open] summary::after{transform:translateY(2px) rotate(225deg)}.how .note{margin:0;padding:0 14px 13px;font:400 14px/1.55 Rubik,sans-serif;color:#d3e5da}
 /* friends + chat cards */
-body:not(.shopmode) #playV .vs{padding:16px}#playV .vshead b,#playV .chathead b{font:700 18px/1.2 "Playfair Display",Georgia,serif;color:#fff}#playV .vshead span{color:#8ff5c6;font-size:13px}
+body:not(.shopmode) #playV .vs{padding:16px}#playV .vshead b,#playV .chathead b{font:800 19px/1.25 Rubik,sans-serif;color:transparent;background:linear-gradient(90deg,#ffd766,#fff6d6 25%,#8dffd0 50%,#fff6d6 75%,#ffd766) 0 0/170% 100%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 9px rgba(61,235,165,.5));animation:ttl 7s ease-in-out infinite alternate}@keyframes ttl{to{background-position:100% 0}}
+#playV .chathead,#playV .vshead{align-items:center;justify-content:flex-start;gap:11px}#playV :is(.chathead,.vshead) span{margin-left:auto}
+#playV :is(.chathead,.vshead)::before{content:"";flex:none;width:34px;height:34px;border-radius:11px;background:var(--ic) center/20px no-repeat,linear-gradient(180deg,#fff0b8,#eebf55 50%,#c08a2c);box-shadow:0 3px 0 #5a3a0c,0 0 16px -2px rgba(255,205,90,.7),inset 0 1px 0 rgba(255,255,255,.8)}
+#playV .chathead{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 4.500V17H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z' fill='%23231602'/%3E%3Cg fill='%23ffe09a'%3E%3Ccircle cx='7.500' cy='10' r='1.500'/%3E%3Ccircle cx='12' cy='10' r='1.500'/%3E%3Ccircle cx='16.500' cy='10' r='1.500'/%3E%3C/g%3E%3C/svg%3E");background:linear-gradient(90deg,transparent,#f0cd7c 25%,#2fd597 70%,transparent) 0 100%/100% 2px no-repeat,linear-gradient(90deg,#0a4a31,#06291b 60%,#04180f);border-radius:17px 17px 0 0}
+#playV .vshead{margin-bottom:11px;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23231602'%3E%3Ccircle cx='8.500' cy='8' r='4'/%3E%3Cpath d='M1 20c0-4.500 3.300-7 7.500-7s7.500 2.500 7.500 7z'/%3E%3Ccircle cx='17' cy='9' r='3'/%3E%3Cpath d='M17.500 20H23c0-4-2.300-6.500-6-6.500l-1 .1c1.200 1.500 1.500 4 1.500 6.400z'/%3E%3C/svg%3E")}#playV .vshead span{color:#8ff5c6;font-size:13px}
 body:not(.shopmode) #playV .vs .vsb:not(.ghost){border:0;color:#231602;background:linear-gradient(180deg,#fff0b8,#eebf55 50%,#c08a2c);box-shadow:0 3px 0 #5a3a0c,inset 0 1px 0 rgba(255,255,255,.8)}
-#playV .chathead{padding:14px 16px 11px;border:0}#playV .clog{height:270px;padding:4px 12px 10px;gap:6px;scrollbar-width:thin;scrollbar-color:#2a8a61 transparent}
+#playV .chathead{padding:12px 14px 14px;border:0}#playV .clog{height:270px;padding:10px 12px 10px;gap:6px;scrollbar-width:thin;scrollbar-color:#2a8a61 transparent}
 .cb{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:11px;background:rgba(2,18,12,.62);box-shadow:inset 3px 0 0 #6f8a7c}.cb.w{box-shadow:inset 3px 0 0 #3de6a0}.cb.l{box-shadow:inset 3px 0 0 #e07b52}
 .cb>span{flex:1;min-width:0;font:700 14px/1.25 Rubik,sans-serif;color:#fff}.cb>span span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:fit-content;max-width:100%}.cb small{display:block;font:500 12.5px/1.35 Rubik,sans-serif;color:#b4cdbf}.cb i{flex:none;font:700 12px Rubik,sans-serif;font-style:normal;color:#ffe3a0;background:rgba(240,205,124,.17);border-radius:7px;padding:4px 7px}.cb>b{flex:none;min-width:62px;text-align:right;font:700 15px Rubik,sans-serif;color:#cfe3d6}.cb.w>b{color:#4dffa8}.cb.l>b{color:#ff9b62}
 #playV .cm:not(.cb){justify-self:start;max-width:92%;padding:8px 12px;border-radius:4px 13px 13px 13px;background:linear-gradient(180deg,#1b6446,#11462f);color:#fff;font:400 14.5px/1.4 Rubik,sans-serif;box-shadow:0 2px 0 #03130c}#playV .cm:not(.cb) b{color:#ffe09a}
@@ -2960,7 +2964,7 @@ body:not(.shopmode) #playV .recent .w{background:linear-gradient(180deg,#9dffd3,
 body:not(.shopmode) #playV .mach:has(#o-chicken:not([hidden])) .alt:not(:disabled){min-height:54px;color:#02261a;font-size:17px;background:linear-gradient(180deg,#d0ffe8,#3de6a0 48%,#159a66);box-shadow:0 4px 0 #06482f,inset 0 2px 0 rgba(255,255,255,.7)}
 #playV .gsc .cur{background:rgba(53,221,152,.2);box-shadow:inset 0 0 0 1px rgba(53,221,152,.5)}
 @media(max-width:1250px){.bchip{width:56px;height:56px;font-size:13px}}
-@media(prefers-reduced-motion:reduce){#playV .go,.bchip{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){#playV .go,#playV :is(.chathead,.vshead) b,.bchip{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -3332,11 +3336,11 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
       <p class="note">Play chips only. No real money.</p>
       </div>
       <div class="vs" id="vs" hidden>
-        <div class="vshead"><b>Play a friend</b><span id="vsState"></span></div>
+        <div class="vshead"><b>Play a Friend</b><span id="vsState"></span></div>
         <div id="vsBody"></div>
       </div>
       <div class="chat" id="chat">
-        <div class="chathead"><b id="chatTitle">Plinko chat</b><span id="chatState"></span></div>
+        <div class="chathead"><b id="chatTitle">Plinko Chat</b><span id="chatState"></span></div>
         <div class="clog" id="clog" aria-live="polite"></div>
         <form id="cform"><input id="cin" maxlength="200" placeholder="Say something" aria-label="Chat message" autocomplete="off"><button>Send</button></form>
       </div>
@@ -4896,7 +4900,7 @@ function show(v){
   $('gxc').hidden=v!=='chicken';$('o-chicken').hidden=v!=='chicken';$('alt').classList.remove('gxcash');GX.show(v==='chicken');
   $('tw').hidden=v!=='towers';$('o-towers').hidden=v!=='towers';TW.show(v==='towers');
   $('smWrap').hidden=v!=='sumo';$('o-sumo').hidden=v!=='sumo';SM.show(v==='sumo');
-  $('chatTitle').textContent=V[v].t+' chat';subChat(v);
+  $('chatTitle').textContent=V[v].t+' Chat';subChat(v);
   drawRecent();vsUI();
 }
 $('go').addEventListener('click',()=>{
