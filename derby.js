@@ -11,7 +11,7 @@
   const LV = {
     easy: { m: 1.1, t: 'Easy', sp: .74, re: .5, ch: .22, aim: .5, edge: .74, hunt: 0, kg: .8 },
     mid: { m: 1.3, t: 'Medium', sp: .88, re: .32, ch: .42, aim: .27, edge: .68, hunt: 0, kg: .92 },
-    hard: { m: 1.55, t: 'Hard', sp: .95, re: .22, ch: .56, aim: .17, edge: .67, hunt: 0, kg: 1 }
+    hard: { m: 1.55, t: 'Hard', sp: .95, re: .2, ch: .6, aim: .15, edge: .66, hunt: 0, kg: 1 }
   };
   const KO_X = .05, WINS = 3, STEP = 1 / 120, R = 27, YS = .62, ZS = .78, VMAX = 235, RAM_V = 470, RAM_T = .28, RAM_CD = 1.5;
   const RING = [300, 242, 188, 138], CRACK = [15, 28, 41], WARN = 3, SEG = 24;
@@ -411,5 +411,5 @@
   function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
   function show(v) { on = v; applySize(v); if (v) { ui(); kick(); } else { joy = null; for (const k in KS) KS[k] = 0; box.classList.remove('gfull'); } }
   addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
-  window.CD = { show, go, ui, mpBegin, mpTick, mpEnd, mpAbort, get busy() { return G.state === 'play'; }, _G: G, _KS: KS, _ram: ramKey, _sim: sim, _begin: begin, _faces: cartFaces, COL };
+  window.CD = { show, go, ui, mpBegin, mpTick, mpEnd, mpAbort, get busy() { return G.state === 'play'; }, _G: G, _KS: KS, _ram: ramKey, _sim: sim, _begin: begin, _LV: LV, _faces: cartFaces, COL };
 })();
