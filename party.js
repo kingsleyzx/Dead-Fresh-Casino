@@ -211,9 +211,9 @@
   function reset() { Object.assign(P, { on: false, host: false, code: '', room: null, s: null, rev: -1, it: {}, stake: null, layout: '', wasIn: false, myPick: null, cashAt: 0, spHand: null, spGid: -1, spK: '', spV: 0, spSent: '', spLc: '', spWild: null, spBad: '' }); H = null; HP = {}; D().lobbyPresence && D().lobbyPresence(); }
 
   /* ================= chips ================= */
-  // real players at the table; the luck games return 93% with friends in, 85% when it is just you and AI
+  // real players at the table; the luck games return 85% with friends in, 75% when it is just you and AI
   const humans = s => s && Array.isArray(s.mem) ? s.mem.filter(m => m && !m.bot && !m.gone).length : 0;
-  const base = s => humans(s) > 1 ? .93 : .85;
+  const base = s => humans(s) > 1 ? .85 : .75;
   const soloOver = b => b > D().soloMax() && (note(`Playing against AI only? Buy-ins go up to 20% of your chips, so ${fmt(D().soloMax())} right now. With a real player in there is no limit.`, 'l'), true);
   function stake(key, b, g, extra) {
     if (P.paid[key]) return false; P.paid[key] = 1;
