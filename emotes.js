@@ -9,7 +9,10 @@
     { id: 'yikes', n: 'Yikes', d: 'For when their play was that bad.', cost: 0, c: '#8fb7ff', a: 'shake', s: [[330, .12], [262, .22]] },
     { id: 'bigcry', n: 'Big Cry', d: 'Let it all out.', cost: 0, c: '#ffd84d', a: 'sob', s: [[620, .16], [520, .16], [430, .3]] },
     { id: 'plot', n: 'Plot Twist', d: 'You did not see that coming.', cost: 250000, c: '#3fc4b0', a: 'zoom', s: [[392, .1], [523, .1], [784, .3]] },
-    { id: 'ayebra', n: 'Aye Bra', d: 'Complain to the ref about it.', cost: 500000, c: '#ff8a7a', a: 'shake', s: [[880, .1], [880, .22]] }
+    { id: 'ayebra', n: 'Aye Bra', d: 'Complain to the ref about it.', cost: 500000, c: '#ff8a7a', a: 'shake', s: [[880, .1], [880, .22]] },
+    // Way of the Blade: only from the samurai gacha (ev 2)
+    { id: 'huh', n: 'Wait, What', d: 'Something does not add up here.', cost: 1, ev: 2, c: '#ff5a6c', a: 'zoom', s: [[440, .1], [440, .1], [660, .28]] },
+    { id: 'curb', n: 'Curb Thoughts', d: 'Sit down and think about that one.', cost: 1, ev: 2, c: '#b9d3c6', a: 'sob', s: [[392, .2], [330, .2], [294, .34]] }
   ], ID = {}; LIST.forEach(e => { ID[e.id] = e; });
   const has = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(ID, id), src = id => `emotes/${id}.webp`;
   const SLOTS = 6, GAP = 150, KEEP = 10, FLOOD = 9, MAXON = 22; // GAP ms between sends, KEEP emotes per update, FLOOD shown per second from one player
@@ -62,15 +65,17 @@
 
   /* ---------- shop and inventory ---------- */
   const card = (e, foot, tag) => `<article class="emc" style="--ec:${e.c}">${tag ? `<em>${tag}</em>` : ''}<button type="button" class="emv" data-emo="play" data-id="${e.id}" title="Preview" aria-label="Preview ${e.n}"><img src="${src(e.id)}" alt="" loading="lazy"></button><h3>${e.n}</h3><p>${e.d}</p>${foot}</article>`;
-  function shopHTML() { const d = D(), o = get(); return `<h2 class="shh">Emotes</h2><p class="note">Throw these on everyone's screen in friend matches and parties. Buy once, keep forever. Click one to preview it.</p><div class="emgrid">${LIST.map(e => o.own.includes(e.id) ? card(e, `<button class="vsb ghost" data-emo="inv">Owned · see inventory</button>`, e.cost ? 'Owned' : 'Free') : card(e, `<button class="vsb" data-emo="buy" data-id="${e.id}" ${e.cost > d.S.bal ? 'disabled' : ''}>Buy · ${d.fmt(e.cost)}</button>`)).join('')}</div>`; }
+  function shopHTML() { const d = D(), o = get(); return `<h2 class="shh">Emotes</h2><p class="note">Throw these on everyone's screen in friend matches and parties. Buy once, keep forever. Click one to preview it.</p><div class="emgrid">${LIST.filter(e => !e.ev || o.own.includes(e.id)).map(e => o.own.includes(e.id) ? card(e, `<button class="vsb ghost" data-emo="inv">Owned · see inventory</button>`, e.cost ? 'Owned' : 'Free') : card(e, `<button class="vsb" data-emo="buy" data-id="${e.id}" ${e.cost > d.S.bal ? 'disabled' : ''}>Buy · ${d.fmt(e.cost)}</button>`)).join('')}</div>`; }
   function invHTML() { const o = get(), full = o.eq.length >= SLOTS; return `<h2 class="shh">Emotes <small>${o.own.length} of ${LIST.length}</small></h2><p class="note">Pick up to ${SLOTS} to bring into friend matches and parties. Press 1 to ${SLOTS} or click them to use them. The number is the key.</p><div class="emgrid">${[...o.eq, ...o.own.filter(id => !o.eq.includes(id))].map(id => { const i = o.eq.indexOf(id); return card(ID[id], `<button class="vsb ${i < 0 ? 'ok' : 'ghost'}" data-emo="eq" data-id="${id}" ${i < 0 && full ? 'disabled' : ''}>${i < 0 ? (full ? 'All slots full' : 'Bring it') : 'Take off'}</button>`, i < 0 ? '' : 'Key ' + (i + 1)); }).join('')}</div>${o.own.length < LIST.length ? '<a class="vsb ghost" href="#store" data-emo="shop">Get more emotes</a>' : ''}`; }
   document.addEventListener('click', ev => {
     const b = ev.target.closest('#storeV [data-emo],#invV [data-emo]'); if (!b || b.disabled) return; const k = b.dataset.emo, id = b.dataset.id, d = D(), o = get(); d.wake && d.wake();
     if (k === 'play' && has(id)) pop(id, '', true, true);
-    else if (k === 'buy' && has(id) && !o.own.includes(id)) { const e = ID[id]; if (e.cost > d.S.bal) return; SHOP._spend(e.cost); o.own.push(id); if (o.eq.length < SLOTS) o.eq.push(id); d.save(); d.balUI('down'); pop(id, '', true, true); SHOP._note(`${e.n} is yours.${o.eq.includes(id) ? ' It\'s ready to use, key ' + (o.eq.indexOf(id) + 1) + '.' : ''}`, 'w'); SHOP.refresh(); }
+    else if (k === 'buy' && has(id) && !ID[id].ev && !o.own.includes(id)) { const e = ID[id]; if (e.cost > d.S.bal) return; SHOP._spend(e.cost); o.own.push(id); if (o.eq.length < SLOTS) o.eq.push(id); d.save(); d.balUI('down'); pop(id, '', true, true); SHOP._note(`${e.n} is yours.${o.eq.includes(id) ? ' It\'s ready to use, key ' + (o.eq.indexOf(id) + 1) + '.' : ''}`, 'w'); SHOP.refresh(); }
     else if (k === 'eq' && o.own.includes(id)) { const i = o.eq.indexOf(id); if (i >= 0) o.eq.splice(i, 1); else if (o.eq.length < SLOTS) o.eq.push(id); d.save(); SHOP.refresh(); }
     else if (k === 'inv') { SHOP._tab('inv', 'emotes'); location.hash = '#inventory'; } else if (k === 'shop') SHOP._tab('shop', 'emotes');
   });
   setInterval(poll, 150);
-  window.EMOTE = { wrap, shopHTML, invHTML, send, LIST, _get: get };
+  // event prizes: add an emote to the inventory, and to the bar if there's room
+  function give(id) { const o = get(); if (!has(id) || o.own.includes(id)) return; o.own.push(id); if (o.eq.length < SLOTS) o.eq.push(id); }
+  window.EMOTE = { give, src, wrap, shopHTML, invHTML, send, LIST, _get: get };
 })();

@@ -3245,7 +3245,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 <section class="view" id="storeV" hidden><div id="storeRoot" class="store"></div></section>
 <section class="view" id="invV" hidden><div id="invRoot" class="store"></div></section>
 <section class="view" id="lbV" hidden><div id="lbRoot" class="store lbpage"></div></section>
-<section class="view" id="evV" hidden><div id="evRoot" class="store evpage"></div></section>
+<section class="view" id="evV" hidden><div id="bwRoot" class="bw" hidden></div><div id="evRoot" class="store evpage"></div></section>
 <section class="view" id="profV" hidden><div id="profRoot" class="store prof"></div></section>
 
 <section class="view" id="playV" hidden>
@@ -3366,7 +3366,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
         <details class="how"><summary>How to play</summary><p class="note">Shove the other wrestler out of the ring. First to win 4 rounds takes the match: beat the CPU and your bet is multiplied, lose and it's gone. <b>Charge</b> dashes forward and slams whoever it hits; <b>Dodge</b> sidesteps, and a charge goes straight through you, so a good dodge can send them flying past. If nobody gives, the ring starts shrinking. Keys: WASD or arrows to move, Space to charge, Shift to dodge. On a phone, drag anywhere on the ring to move and use the two buttons. Drag the corner grip to make the ring bigger (double-click it to reset), or use the full-screen button. Against a friend, winner takes both bets.</p></details>
       </div>
       <div id="o-ronin" hidden>
-        <ul class="rnpay" id="rnPay" aria-label="What the next kills pay"></ul>
+        <p class="rntok" id="rnTok" hidden></p><ul class="rnpay" id="rnPay" aria-label="What the next kills pay"></ul>
         <div class="kv"><div><b id="rnA">0</b><span id="rnAl">Kills</span></div><div><b id="rnB">0</b><span id="rnBl">Your best run</span></div></div>
         <div class="cbtns"><button id="rnQuit" hidden>Forfeit</button></div>
         <details class="how"><summary>How to play</summary><p class="note">Enemies come at you one at a time. When the blade flashes, block the same line before the white ring closes: <b>↑</b> high, <b>→</b> middle, <b>↓</b> low (W, D and S work too). Every kill raises what you can cash out. Press too early, too late or the wrong way and the bet is gone. Bandits show their stance but may fake you out, ninjas hide it until the flash, and the Oni (kill 10) and Shogun (kill 20) take three blocks each. You get less time as you go, and now and then a strike is so fast almost nobody can block it. Beat the Shogun and the run pays out at 6.5×. Space or the gold button cashes out. In a friend duel you both get the same flash: the faster correct press takes the round, first to 3 wins both bets.</p></details>
@@ -3478,11 +3478,13 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 <div id="sesswall" hidden role="alertdialog" aria-modal="true" aria-labelledby="swh"><div class="bw"><div class="bi" aria-hidden="true">🔁</div><h2 id="swh">Open somewhere else</h2><p>Dead Fresh Carlton is open in another tab or on another device. Your chips can only be saved in one place at a time, so this page is paused.</p><button class="go" id="swUse" type="button">Use here</button></div></div>
 <div id="banwall" hidden role="alertdialog" aria-modal="true" aria-labelledby="bwh"><div class="bw"><div class="bi" aria-hidden="true">⛔</div><h2 id="bwh">You're banned</h2><p id="bwp">An admin has banned this account from Dead Fresh Carlton.</p></div></div>
 
+<link rel="stylesheet" href="blade.css">
 <script src="supabase.js"></script>
 <script src="lc.js"></script>
 <script src="chess-engine.js"></script>
 <script src="chess.js"></script>
 <script src="golf.js"></script>
+<script src="bladeart.js"></script>
 <script src="crates.js"></script>
 <script src="emotes.js"></script>
 <script src="party.js"></script>
@@ -3491,6 +3493,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 <script src="sumo.js"></script>
 <script src="derby.js"></script>
 <script src="ronin.js"></script>
+<script src="blade.js"></script>
 <script src="marble.js"></script>
 <script>
 {
@@ -4319,7 +4322,7 @@ async function loadWallet(){
   wDoc=DB.doc('data/users/'+ME+'/wallet');
   try{const snap=await wDoc.get();
     if(snap.exists){const d=snap.data(),num=v=>Number(v)||0;
-      if(!open){if(okUN(d.un)&&!UN){setUN(d.un,true);$('unm').hidden=true;}Object.assign(S,{bal:num(d.bal),wag:num(d.wag),won:num(d.won),rounds:num(d.rounds),best:num(d.best),cheat:!!d.cheat,gn:num(d.gn),g:(d.g&&typeof d.g==='object')?d.g:{},inv:(d.inv&&typeof d.inv==='object')?d.inv:(S.inv||{}),spent:num(d.spent)||num(S.spent),wins:num(d.wins),losses:num(d.losses),earned:num(d.earned),lost:num(d.lost),bigw:num(d.bigw),xp:d.xp!==undefined?num(d.xp):XP_PER*num(d.wag),xm:d.xm&&typeof d.xm==='object'?d.xm:(S.xm||{}),hb:Array.isArray(d.hb)?d.hb.slice(0,20):(Array.isArray(S.hb)?S.hb:[]),tx:Array.isArray(d.tx)?d.tx.slice(0,20):[],txc:Array.isArray(d.txc)?d.txc.slice(-500):[],ib:ibMerge(d.ib)});ibUI();xmN();{const m=d.mk&&typeof d.mk==='object'?d.mk:null;let r=0;if(m)for(const k in m){const c=Number(m[k]&&m[k].cost);if(c>0)r+=c;}if(r>0){S.bal+=r;dirty=true;setTimeout(()=>{ibAdd('📈',`The Stock Market has closed. You got back the <b>${fmt(r)}</b> chips you had in stocks.`,'#c6f42d');ctoast(`Stock Market closed: ${fmt(r)} chips refunded`,'#c6f42d','📈');},1500);}}S.lvr=d.lvr!==undefined?Math.max(1,num(d.lvr)):lvOf(S.xp).l;lvUI();
+      if(!open){if(okUN(d.un)&&!UN){setUN(d.un,true);$('unm').hidden=true;}Object.assign(S,{bal:num(d.bal),wag:num(d.wag),won:num(d.won),rounds:num(d.rounds),best:num(d.best),cheat:!!d.cheat,gn:num(d.gn),g:(d.g&&typeof d.g==='object')?d.g:{},inv:(d.inv&&typeof d.inv==='object')?d.inv:(S.inv||{}),spent:num(d.spent)||num(S.spent),wins:num(d.wins),losses:num(d.losses),earned:num(d.earned),lost:num(d.lost),bigw:num(d.bigw),xp:d.xp!==undefined?num(d.xp):XP_PER*num(d.wag),xm:d.xm&&typeof d.xm==='object'?d.xm:(S.xm||{}),bw:d.bw&&typeof d.bw==='object'?d.bw:{},hb:Array.isArray(d.hb)?d.hb.slice(0,20):(Array.isArray(S.hb)?S.hb:[]),tx:Array.isArray(d.tx)?d.tx.slice(0,20):[],txc:Array.isArray(d.txc)?d.txc.slice(-500):[],ib:ibMerge(d.ib)});ibUI();xmN();{const m=d.mk&&typeof d.mk==='object'?d.mk:null;let r=0;if(m)for(const k in m){const c=Number(m[k]&&m[k].cost);if(c>0)r+=c;}if(r>0){S.bal+=r;dirty=true;setTimeout(()=>{ibAdd('📈',`The Stock Market has closed. You got back the <b>${fmt(r)}</b> chips you had in stocks.`,'#c6f42d');ctoast(`Stock Market closed: ${fmt(r)} chips refunded`,'#c6f42d','📈');},1500);}}S.lvr=d.lvr!==undefined?Math.max(1,num(d.lvr)):lvOf(S.xp).l;lvUI();
         S.acc=typeof d.acc==='string'&&d.acc?d.acc:(num(d.rounds)>0||okUN(d.un)&&!/^Player\d{4}$/.test(d.un)?'legacy':'');if(S.acc&&!d.acc)dirty=true;
         try{localStorage.setItem('lucky-chips',JSON.stringify(S));}catch(e){}shownBal=S.bal;balText(S.bal);balUI();}
       synced=true;dirty=dirty||!!open||S.rounds>0;applyGrants();lvClaim();try{xmClaim();}catch(e){}whoUI();try{SHOP.ttCheck&&SHOP.ttCheck();}catch(e){}setAcc(S.acc||open?'ok':'need');}
@@ -4493,7 +4496,7 @@ async function flush(){
   pubName();
   if(SESS_OFF||!synced||!dirty||writing||!DB||!ME)return;writing=true;dirty=false;
   if(!(await sessMine())){writing=false;return;}
-  try{await wDoc.set(walletFit({bal:S.bal,wag:S.wag,won:S.won,rounds:S.rounds,best:S.best,cheat:!!S.cheat,g:S.g||{},gn:S.gn||0,inv:S.inv||{},spent:S.spent||0,wins:S.wins||0,losses:S.losses||0,earned:S.earned||0,lost:S.lost||0,bigw:S.bigw||0,xp:S.xp||0,lvr:S.lvr||1,xm:xmN(),hb:Array.isArray(S.hb)?S.hb.slice(0,20):[],tx:txOut(),txc:Array.isArray(S.txc)?S.txc.slice(-500):[],ib:ibList(),acc:S.acc||'',un:UN||'',ts:Date.now()}));}catch(e){}
+  try{await wDoc.set(walletFit({bal:S.bal,wag:S.wag,won:S.won,rounds:S.rounds,best:S.best,cheat:!!S.cheat,g:S.g||{},gn:S.gn||0,inv:S.inv||{},spent:S.spent||0,wins:S.wins||0,losses:S.losses||0,earned:S.earned||0,lost:S.lost||0,bigw:S.bigw||0,xp:S.xp||0,lvr:S.lvr||1,xm:xmN(),bw:S.bw&&typeof S.bw==='object'?S.bw:{},hb:Array.isArray(S.hb)?S.hb.slice(0,20):[],tx:txOut(),txc:Array.isArray(S.txc)?S.txc.slice(-500):[],ib:ibList(),acc:S.acc||'',un:UN||'',ts:Date.now()}));}catch(e){}
   if((S.rounds>0||txOut().length)&&canPost!==false){const tx=txOut();try{await DB.doc('board/'+ME).set({uid:ME,un:UN||'',...(tx.length?{tx,txto:[...new Set(tx.map(t=>t.to))]}:{}),net:Math.round((S.won-S.wag)*100)/100,best:S.best,rounds:S.rounds,lv:lvOf(S.xp).l,admin:!!S.cheat,gs:gsOf(),pf:SHOP.pubProf(),...(xmN().t?{xt:S.xm.t,xw:Math.floor(S.xm.e)}:{}),ts:Date.now()});}catch(e){canPost=false;chatRO();}}
   writing=false;
 }
@@ -5424,7 +5427,7 @@ function evSeen(){try{return Number(localStorage.getItem('dfc-evseen'))||0;}catc
 function evDotUI(){const now=Date.now(),nw=EV.some(x=>evState(x,now)!=='done'&&x.ts>evSeen());$('evDot').hidden=!nw;}
 function evCard(x,now){const st=evState(x,now);
   return `<article class="evc ${st}"><div class="evtop"><span class="evb ${st}">${st==='live'?'<i></i>Live now':st==='soon'?'Coming up':'Ended'}</span><span class="evt">${st==='live'?(x.e?'Ends in '+evLeft(x.e-now):'No end date'):st==='soon'?'Starts in '+evLeft(x.s-now):'Ended '+ago(x.e)}</span>${ADMIN?`<button type="button" class="evx" data-evdel="${esc(x.id)}" aria-label="Delete this event">×</button>`:''}</div><h3>${esc(x.t)}</h3>${x.d?`<p>${esc(x.d)}</p>`:''}${x.s||x.e?`<small>${x.s?new Date(x.s).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Now'} → ${x.e?new Date(x.e).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'until further notice'}</small>`:''}</article>`;}
-function evUI(){evDotUI();const root=$('evRoot');if(!root||view!=='events')return;const now=Date.now();
+function evUI(){evDotUI();const root=$('evRoot');if(!root||view!=='events')return;if(window.BLADE)BLADE.show();const now=Date.now();
   if(EV.length){try{localStorage.setItem('dfc-evseen',String(Math.max(...EV.map(x=>x.ts))));}catch(e){}$('evDot').hidden=true;}
   const live=EV.filter(x=>evState(x,now)==='live'),soon=EV.filter(x=>evState(x,now)==='soon').sort((a,b)=>a.s-b.s),done=EV.filter(x=>evState(x,now)==='done').sort((a,b)=>b.e-a.e).slice(0,6);
   const keep=root.querySelector('#evf'),vals=keep?['evT','evD','evS','evE'].map(k=>$(k).value):null;
@@ -5505,7 +5508,7 @@ function xmHTML(){const now=Date.now(),x=xmN(),o=xmTotals(),live=now<XM_END,tot=
     <section class="xmme" id="xmMe">${xmMeHTML(x)}</section>
     <h2 class="shh xmh">Event shop <small>Trade Frenzy tokens · every item costs half your tokens (min 1,000)</small></h2>
     <section class="xmshop" id="xmShop">${window.SHOP?SHOP.xmasShop(window.DFC,x.tk,xmOn()):''}</section>`;}
-if(xmOn()){const l=$('evL');if(l)l.innerHTML='Events<b class="xmnav">Frenzy</b>';}
+{const l=$('evL'),b=window.BLADE&&BLADE.on();if(l&&(b||xmOn()))l.innerHTML=`Events<b class="xmnav${b?' bwnav':''}">${b?'Samurai':'Frenzy'}</b>`;}
 setInterval(()=>{const el=$('xmCd');if(el&&view==='events')el.innerHTML=xmCd((Date.now()<XM_END?XM_END:XM_SHOP)-Date.now());},1000);
 $('evRoot').addEventListener('click',e=>{const b=e.target.closest('[data-xskin],[data-xcrate],[data-xeq],[data-view],[data-xopen]');if(!b||!window.SHOP)return;
   if(b.dataset.view){SHOP.viewCrate(b.dataset.view);return;}
@@ -5673,7 +5676,7 @@ function lobbyUI(){jumpUI();onUI();if(Date.now()-lwAt>20000)lwLoad();heroGo(hero
 setInterval(()=>{if(view!=='games'||document.hidden)return;onUI();jumpUI();if(Date.now()-lwAt>20000)lwLoad();},3000);
 $('anmore').onclick=()=>{$('annc').classList.toggle('all');annUI();};
 
-window.DFC={sendOpen,dmOpen,GN,hr,hrk,popCard,get ADMIN(){return ADMIN;},lvOf,lvTier,LVC,LV_MAX,Q,qRack,qDraw,qPk,get R(){return R;},myPeer,others,pname,lobbyPresence,openCasino,A,fx,voidTax,ctoast,get S(){return S;},save,balUI,readBet,take,pay,say,addRecent,winSound,loseSound,tone,wake,burst,get AC(){return ac;},fmt,esc,mpResult,MP,get view(){return view;},get UN(){return UN;}};
+window.DFC={bigAmt,sendOpen,dmOpen,GN,hr,hrk,popCard,get ADMIN(){return ADMIN;},lvOf,lvTier,LVC,LV_MAX,Q,qRack,qDraw,qPk,get R(){return R;},myPeer,others,pname,lobbyPresence,openCasino,A,fx,voidTax,ctoast,get S(){return S;},save,balUI,readBet,take,pay,say,addRecent,winSound,loseSound,tone,wake,burst,get AC(){return ac;},fmt,esc,mpResult,MP,get view(){return view;},get UN(){return UN;}};
 function start(){
   wBuild();dUI();mSkin();show(location.hash.slice(1)||'home');balUI();initShared();initRoom();unInit();shownBal=S.bal;balText(S.bal);
   window.claude?.hot?.snapshot?.(()=>({view}));

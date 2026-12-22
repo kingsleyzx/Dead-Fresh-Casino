@@ -145,7 +145,7 @@
   function clash(d) { G.ph = 'clash'; G.pt = 0; G.m = { ...POSE['g' + d] }; G.mt = POSE['g' + d]; G.sl = .4; G.sh = 9; G.cy = GY - LINE[d]; G.hp--; sparks(G.mx + 140, G.cy, 34); snd.clang(); }
   function strike() { // the finishing cut
     Object.assign(G, { ph: 'cut', pt: 0, cut: .6, cw: 1, sl: .17, mt: POSE.cut, m: { ...POSE.cut }, mx: G.ex + 250, et: POSE.hit, sh: 16 }); snd.slash(); if (G.vs === 'mp') return;
-    G.k++; if (G.k > G.best) { G.best = G.k; try { localStorage.setItem('dfc-ronin-best', G.best); } catch (e) {} } ui();
+    G.k++; if (G.k > G.best) { G.best = G.k; try { localStorage.setItem('dfc-ronin-best', G.best); } catch (e) {} } if (window.BLADE) BLADE.kill(G.k); ui();
   }
   function settle(m) { // cash out, or the Shogun is down
     const d = D(), k = G.k; G.state = 'done'; const w = d.pay(G.bet, m, 'ronin'); d.addRecent('ronin', m.toFixed(2) + '×', 'w'); d.winSound();
