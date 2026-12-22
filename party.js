@@ -19,7 +19,7 @@
   const MODES = {
     streak: { n: 'Hot Streak', pot: 1, g: 'streak', d: 'Flip cards as a table. Ride the streak to stack points or bank them before an ice card freezes everyone still in. Most points after 5 rounds takes the pot. Each AI seat adds only half a buy-in.' },
     spill: { n: 'Spill', pot: 1, g: 'spill', d: 'A card game for the whole table. Match the color or the symbol, slow the next player down with Block, Flip, +2 and Wild +4 cards, and when someone plays down to one card, everyone races: they tap Last card! to stay safe, anyone else taps Catch! to make them draw 2. First to empty their hand takes the pot. Each AI seat adds only half a buy-in to the pot.' },
-    golf: { n: 'Mini Golf', pot: 1, g: 'golf', d: 'Five 3D holes, one putt at a time in turn. Fewest strokes takes the pot. With AI in the game, a win pays 1.1× on Easy, 1.3× on Medium and 1.8× on Hard.' },
+    golf: { n: 'Mini Golf', pot: 1, g: 'golf', d: 'Five 3D holes, one putt at a time in turn. Fewest strokes takes the pot. With AI in the game, a win pays 1.1× on Easy, 1.3× on Medium and 1.7× on Hard.' },
     pool: { n: 'Pool', pot: 1, g: 'pool', noai: 1, d: 'Players only, no AI. One shot each, in turn, on the same table. Most balls potted takes the pot. Needs at least 2 players.' },
     crash: { n: 'Crash', pot: 0, g: 'crash', d: 'One rocket for the whole party. Everyone picks their own moment to cash out, and the graph shows where each player jumped.' },
     dice: { n: 'Dice', pot: 0, g: 'dice', d: 'Everyone sets their own target and over or under, then the host rolls one number for the whole table.' },
@@ -314,7 +314,7 @@
   }
   // AI only fills seats when the host is alone; each AI seat adds half a buy-in to a Spill or Hot Streak pot;
   // with AI seats, a golf win pays the course rate (like solo golf) instead of a buy-in for every AI; real players' buy-ins always count in full
-  const GMX = { easy: 1.1, mid: 1.3, hard: 1.8 }, AIX = .5; // an AI seat only puts half a buy-in into the pot
+  const GMX = { easy: 1.1, mid: 1.3, hard: 1.7 }, AIX = .5; // an AI seat only puts half a buy-in into the pot
   const potX = s => { if ((s.mode === 'spill' || s.mode === 'streak') && s.mem.some(m => m.bot)) { const h = s.mem.filter(m => !m.bot).length; return Math.round((h + (s.mem.length - h) * AIX) * 100) / 100; } if (s.mode !== 'golf' || !s.mem.some(m => m.bot)) return s.mem.length; const h = s.mem.filter(m => !m.bot).length, lv = (s.g && s.g.lv) || (s.opt && s.opt.lv) || 'mid'; return Math.max(h, GMX[lv] || GMX.mid); };
   const potOf = s => s.bet * potX(s);
   const winNames = s => (s.g.win || []).map(id => { const m = memOf(s, id); return m ? m.n : '?'; }).join(' and ');

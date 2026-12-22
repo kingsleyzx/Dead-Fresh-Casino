@@ -5,7 +5,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const D = () => window.DFC;
-  const MULT = { easy: 1.1, mid: 1.3, hard: 1.8 };
+  const MULT = { easy: 1.1, mid: 1.3, hard: 1.7 };
   const LVN = { easy: 'Easy', mid: 'Medium', hard: 'Hard' };
   // the bot's score on a hole is par plus one of these, picked at random
   const BOT = { easy: [-1, -1, -1, 0, 0, 1], mid: [-1, -1, 0, 0, 0, 1], hard: [-1, -1, 0, 0, 0, 1] };

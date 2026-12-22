@@ -12,7 +12,7 @@
   const LV = {
     easy: { m: 1.1, t: 'Easy', sp: .8, kg: .92, re: .45, ch: .25, dg: .2, aim: .45, edge: .6, cb: 0 },
     mid: { m: 1.4, t: 'Medium', sp: .95, kg: 1.05, re: .26, ch: .5, dg: .5, aim: .2, edge: .68, cb: .6 },
-    hard: { m: 2, t: 'Hard', sp: 1, kg: 1.05, re: .23, ch: .55, dg: .52, aim: .16, edge: .7, cb: .7 }
+    hard: { m: 1.7, t: 'Hard', sp: 1, kg: 1.05, re: .23, ch: .55, dg: .52, aim: .16, edge: .7, cb: .7 }
   };
   const RR0 = 210, WR = 30, YS = .6, VMAX = 215, CH_V = 650, CH_T = .26, CH_CD = 1.15, DG_V = 560, DG_T = .2, DG_CD = .95, HIT = 400, WINS = 4;
   const SHRINK_AT = 16, SHRINK_TO = 92, SHRINK_T = 22, STEP = 1 / 120;

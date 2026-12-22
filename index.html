@@ -3345,7 +3345,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 
       <div id="o-hockey" hidden>
         <span class="lab">Opponent</span>
-        <div class="seg" id="hdiff"><button data-v="easy">Easy<em>1.1×</em></button><button data-v="mid">Medium<em>1.4×</em></button><button data-v="hard">Hard<em>2×</em></button></div>
+        <div class="seg" id="hdiff"><button data-v="easy">Easy<em>1.1×</em></button><button data-v="mid">Medium<em>1.4×</em></button><button data-v="hard">Hard<em>1.7×</em></button></div>
         <div class="kv" style="margin-top:12px"><div><b id="hYou">0</b><span>Your goals</span></div><div><b id="hCpu">0</b><span>CPU goals</span></div></div>
         <details class="how"><summary>How to play</summary><p class="note">First to 3 goals. Win and your bet is multiplied; lose and it's gone. Move your mallet with the mouse, by dragging on the rink, or with the arrow keys or WASD. You can only play your own half.</p></details>
       </div>
@@ -3364,7 +3364,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
       </div>
       <div id="o-sumo" hidden>
         <span class="lab">Opponent</span>
-        <div class="seg" id="smDiff"><button data-v="easy">Easy<em>1.1×</em></button><button data-v="mid">Medium<em>1.4×</em></button><button data-v="hard">Hard<em>2×</em></button></div>
+        <div class="seg" id="smDiff"><button data-v="easy">Easy<em>1.1×</em></button><button data-v="mid">Medium<em>1.4×</em></button><button data-v="hard">Hard<em>1.7×</em></button></div>
         <div class="kv" style="margin-top:12px"><div><b id="smYou">0</b><span>Your rounds</span></div><div><b id="smOpp">0</b><span id="smOppL">CPU rounds</span></div></div>
         <div class="cbtns"><button id="smQuit" disabled>Forfeit</button></div>
         <details class="how"><summary>How to play</summary><p class="note">Shove the other wrestler out of the ring. First to win 4 rounds takes the match: beat the CPU and your bet is multiplied, lose and it's gone. <b>Charge</b> dashes forward and slams whoever it hits; <b>Dodge</b> sidesteps, and a charge goes straight through you, so a good dodge can send them flying past. If nobody gives, the ring starts shrinking. Keys: WASD or arrows to move, Space to charge, Shift to dodge. On a phone, drag anywhere on the ring to move and use the two buttons. Drag the corner grip to make the ring bigger (double-click it to reset), or use the full-screen button. Against a friend, winner takes both bets.</p></details>
@@ -3377,10 +3377,10 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
       </div>
       <div id="o-derby" hidden>
         <span class="lab">CPU carts</span>
-        <div class="seg" id="cdDiff"><button data-v="easy">Easy<em>1.1×</em></button><button data-v="mid">Medium<em>1.3×</em></button><button data-v="hard">Hard<em>1.8×</em></button></div>
+        <div class="seg" id="cdDiff"><button data-v="easy">Easy<em>1.1×</em></button><button data-v="mid">Medium<em>1.3×</em></button><button data-v="hard">Hard<em>1.7×</em></button></div>
         <div class="kv"><div><b id="cdA">4</b><span id="cdAl">Carts left</span></div><div><b id="cdB">0</b><span id="cdBl">Your knockouts</span></div></div>
         <div class="cbtns"><button id="cdQuit" disabled>Forfeit</button></div>
-        <details class="how"><summary>How to play</summary><p class="note">You and three CPU carts on a rooftop. Be the last one up there and your bet is multiplied, plus 0.1× for every cart you knock off yourself. Fall and the bet is gone. Drive with WASD or the arrow keys, Space to <b>ram</b>, Shift to <b>brake</b> and turn on the spot. The outer rings glow orange, then drop away. Grab <b>Turbo</b> (faster, quick rams), <b>Heavy</b> (hard to push) and <b>Horn</b> (blasts everyone near you). Against a friend it's one on one, first to win 3 rounds, winner takes both bets. Drag the corner to resize, or go full screen.</p></details>
+        <details class="how"><summary>How to play</summary><p class="note">You and three CPU carts on a rooftop. Be the last one up there and your bet is multiplied, plus 0.05× for every cart you knock off yourself on Easy and Medium. Fall and the bet is gone. Drive with WASD or the arrow keys, Space to <b>ram</b>, Shift to <b>brake</b> and turn on the spot. The outer rings glow orange, then drop away. Grab <b>Turbo</b> (faster, quick rams), <b>Heavy</b> (hard to push) and <b>Horn</b> (blasts everyone near you). Against a friend it's one on one, first to win 3 rounds, winner takes both bets. Drag the corner to resize, or go full screen.</p></details>
       </div>
       <div id="o-chess" hidden>
         <span class="lab">Opponent</span>
@@ -3395,7 +3395,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 
       <div id="o-golf" hidden>
         <span class="lab">Opponent</span>
-        <div class="seg" id="gfDiff"><button data-v="easy">Easy<em>1.1×</em><small>Short course</small></button><button data-v="mid">Medium<em>1.3×</em><small>Classic course</small></button><button data-v="hard">Hard<em>1.8×</em><small>Long course</small></button></div>
+        <div class="seg" id="gfDiff"><button data-v="easy">Easy<em>1.1×</em><small>Short course</small></button><button data-v="mid">Medium<em>1.3×</em><small>Classic course</small></button><button data-v="hard">Hard<em>1.7×</em><small>Long course</small></button></div>
         <span class="lab" style="margin-top:12px">Scorecard</span>
         <div class="gsc" id="gfCard"></div>
         <div class="cbtns"><button id="gfQuit" disabled>Forfeit round</button></div>
@@ -4551,7 +4551,7 @@ $('cform').addEventListener('submit',e=>{e.preventDefault();const v=$('cin').val
 
 
 /* ================= TABLE HOCKEY ================= */
-const HD={easy:{m:1.1,sp:250,re:.35},mid:{m:1.4,sp:420,re:.2},hard:{m:2,sp:640,re:.08}};
+const HD={easy:{m:1.1,sp:250,re:.35},mid:{m:1.4,sp:420,re:.2},hard:{m:1.7,sp:640,re:.08}};
 const HR={puck:12,pad:24,goal:130,rail:14};
 const HK={W:640,H:360,state:'idle',diff:'mid',bet:0,you:0,cpu:0,to:3,pause:0,banner:'',won:0,
   puck:{x:160,y:180,vx:0,vy:0},p:{x:70,y:180,vx:0,vy:0},c:{x:570,y:180,vx:0,vy:0},

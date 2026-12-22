@@ -11,7 +11,7 @@
   const LV = {
     easy: { m: 1.1, t: 'Easy', sp: .74, re: .5, ch: .22, aim: .5, edge: .74, hunt: 0, kg: .8 },
     mid: { m: 1.3, t: 'Medium', sp: .88, re: .32, ch: .42, aim: .27, edge: .68, hunt: 0, kg: .92 },
-    hard: { m: 1.8, t: 'Hard', sp: .95, re: .22, ch: .56, aim: .17, edge: .67, hunt: 0, kg: 1 }
+    hard: { m: 1.7, t: 'Hard', sp: .95, re: .22, ch: .56, aim: .17, edge: .67, hunt: 0, kg: 1 }
   };
   const KO_X = .05, WINS = 3, STEP = 1 / 120, R = 27, YS = .62, ZS = .78, VMAX = 235, RAM_V = 470, RAM_T = .28, RAM_CD = 1.5;
   const RING = [300, 242, 188, 138], CRACK = [15, 28, 41], WARN = 3, SEG = 24;
@@ -155,7 +155,8 @@
     } else if (G.ph === 'out' && G.pt <= 0) { if (G.vs === 'mp' && Math.max(...G.sc) < WINS) newRound(); else finish(); }
   }
   const nth = n => n + (['', 'st', 'nd', 'rd'][n] || 'th');
-  function winX() { return Math.round((LV[G.lv].m + G.ko * KO_X) * 100) / 100; }
+  const koX = () => G.lv === 'hard' ? 0 : KO_X; // Hard pays a flat rate
+  function winX() { return Math.round((LV[G.lv].m + G.ko * koX()) * 100) / 100; }
   function finish() {
     const d = D(); G.ph = 'end'; G.pt = 0;
     if (G.vs === 'mp') { if (G.host) pub(); if (!G.sent) { G.sent = true; d.mpResult(G.sc[me()] > G.sc[1 - me()] ? 1 : -1, 'derby'); } return; }
@@ -324,7 +325,7 @@
   }
   function overlay() {
     const { W, H, B: S } = L, u = Math.max(S, .62 * L.dpr), cy = H - 74 * u, E = G.state === 'done' && G.end; const g = ctx.createLinearGradient(0, H - 170 * u, 0, H); g.addColorStop(0, 'rgba(2,16,10,0)'); g.addColorStop(.5, 'rgba(2,16,10,.84)'); g.addColorStop(1, 'rgba(2,16,10,.96)'); ctx.fillStyle = g; ctx.fillRect(0, H - 170 * u, W, 170 * u);
-    const t1 = E ? E.t1 : 'GOLF CART DERBY', t2 = E ? E.t2 : `Ram the others off the roof. Last cart standing pays ${LV[G.lv].m}×, plus ${KO_X}× for every knockout.`; big(t1, W / 2, cy, Math.min(44 * u, W / (t1.length * .62 + 1)), !E ? ['#fff6d8', '#f3c65c'] : E.r > 0 ? ['#eafff5', '#4df0a8'] : ['#ffd7cc', '#f2684f']);
+    const t1 = E ? E.t1 : 'GOLF CART DERBY', t2 = E ? E.t2 : `Ram the others off the roof. Last cart standing pays ${LV[G.lv].m}×${koX() ? `, plus ${KO_X}× for every knockout` : ''}.`; big(t1, W / 2, cy, Math.min(44 * u, W / (t1.length * .62 + 1)), !E ? ['#fff6d8', '#f3c65c'] : E.r > 0 ? ['#eafff5', '#4df0a8'] : ['#ffd7cc', '#f2684f']);
     ctx.font = `600 ${Math.max(12 * L.dpr, 14.5 * S)}px ${UI}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(isFull() && !mpOn() ? t2 + ' Click to play.' : t2, W / 2, cy + 38 * u);
   }
   function draw(t, dt) {
@@ -368,7 +369,7 @@
   /* ---------- solo flow and the panel ---------- */
   function go() {
     const d = D(); if (G.state === 'play' || mpOn()) return; d.wake(); const b = d.readBet(); if (!b) return; d.take(b, 'derby'); G.bet = b; G.host = true; begin('bot');
-    d.say(`Knock the other carts off the roof! Last one standing pays ${LV[G.lv].m}×, plus ${KO_X}× per knockout.`, 'w'); try { document.activeElement && document.activeElement.blur(); } catch (e) {}
+    d.say(`Knock the other carts off the roof! Last one standing pays ${LV[G.lv].m}×${koX() ? `, plus ${KO_X}× per knockout` : ''}.`, 'w'); try { document.activeElement && document.activeElement.blur(); } catch (e) {}
   }
   function forfeit() {
     if (G.state !== 'play') return; const d = D(); if (G.vs === 'mp') { if (d.MP.on && d.MP.st === 'play') d.mpResult(-1, 'quit'); return; }
