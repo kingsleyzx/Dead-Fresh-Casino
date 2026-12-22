@@ -17,8 +17,15 @@
   try { const l = localStorage.getItem('dfc-tw-lv'); if (LV[l]) G.lv = l; } catch (e) {}
 
   const pSafe = lv => (LV[lv].n - LV[lv].b) / LV[lv].n;
-  // payout after clearing k floors = 60% / (chance of clearing k floors), never above 25x; 55% for players holding 1B+ chips
-  const mult = (lv, k) => k < 1 ? 1 : Math.floor((D() ? D().tough : p => Math.min(25, Math.max(.6, .15 + .85 * p) / p))(Math.pow(pSafe(lv), k)) * 100) / 100;
+  // fixed payouts per floor, the same for everyone. They slow down from floor 3, and 25x cashes the run out.
+  const PAY = {
+    easy: [1.05, 1.12, 1.3, 1.6, 2, 2.6, 3.4, 4.5, 6],
+    mid: [1.07, 1.23, 1.6, 2.2, 3.1, 4.5, 6.5, 9.5, 14],
+    hard: [1.14, 2.2, 3, 6, 12, 20, 25],
+    expert: [1.65, 4.95, 9, 15, 20, 25],
+    master: [2.2, 8.8, 14, 20, 25]
+  };
+  const mult = (lv, k) => k < 1 ? 1 : PAY[lv][Math.min(k, PAY[lv].length) - 1];
   const fx = m => (m >= 100 ? Math.round(m).toLocaleString() : m >= 10 ? m.toFixed(1) : m.toFixed(2)) + '×';
 
   const SAFE = '<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="22" rx="14" ry="12" fill="#3dffa2" opacity=".35"/><path d="M8 15l5-7h14l5 7-12 17z" fill="#3dffa2" stroke="#06100c" stroke-width="2" stroke-linejoin="round"/><path d="M13 8l3 7h8l3-7z" fill="#b1ffda"/><path d="M8 15h8l4 17z" fill="#81ffc3"/><path d="M32 15h-8l-4 17z" fill="#1fb874"/></svg>';

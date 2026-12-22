@@ -3230,13 +3230,13 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
     <div class="cols">
       <div><div class="num" id="rtpP">80%</div><h3>Plinko</h3><p id="rtpPtxt">Each ball bounces left or right at every peg with even odds. Only the middle 3 to 5 buckets pay less than your bet. Every other bucket pays at least 1.1×, and the edges pay the most.</p></div>
       <div><div class="num">75%</div><h3>Crash</h3><p>The line can crash at any moment. The chance it gets past 2× is about 37.5%, past 10× about 7.5%. Cashing out very early keeps a slimmer house edge.</p></div>
-      <div><div class="num">60%</div><h3>Mines</h3><p>The toughest odds in the house, along with Towers: each payout is the true odds of surviving your picks, minus up to 40%. Safer picks lose less to the house. Boards cash out on their own at 25×. High rollers with 1B+ chips get 55%.</p></div>
+      <div><div class="num">60%</div><h3>Mines</h3><p>Some of the toughest odds in the house: each payout is the true odds of surviving your picks, minus up to 40%. Safer picks lose less to the house. Boards cash out on their own at 25×. High rollers with 1B+ chips get 55%.</p></div>
       <div><div class="num">Skill</div><h3>Pool</h3><p>Played in parties only. Everyone puts in the same buy-in and the most balls potted takes the whole pot.</p></div>
       <div><div class="num">65%</div><h3>Dice</h3><p>The payout is 65 divided by your win chance, so a 50% roll pays 1.3× and a 10% roll pays 6.5×. Rolls safer than 56% lose less to the house. High rollers get the same odds.</p></div>
       <div><div class="num">75%</div><h3>Wheel</h3><p>Each of the 30 slices is equally likely. On high risk, 29 slices pay nothing and one pays 22.5×.</p></div>
       <div><div class="num">75%</div><h3>Chicken Dash</h3><p>Each lane pays your true odds of making it that far, minus up to 25% for the house. On Medium, 5 lanes pays 1.19× and all 18 pays 11.3×.</p></div>
-      <div><div class="num">60%</div><h3>Towers</h3><p>Each floor pays your true odds of getting there, minus up to 40% for the house. On Medium one tile in three is a trap, so 3 floors pays 2.02× and the top floor pays 23.1×. Runs cash out on their own at 25×.</p></div>
-      <div><div class="num">70%</div><h3>High rollers</h3><p>Once you hold 1B chips or more, every luck game above returns 70% instead (Plinko 75%, Dice 65%, Mines and Towers 55%) and charms shrink to +2% to +12% on wins. Drop back under 1B and the normal odds return.</p></div>
+      <div><div class="num">55%</div><h3>Towers</h3><p>The first two floors pay back about 55% to 80% of a bet on average. From floor 3 the house keeps more the higher you climb, so cashing out early gives the best odds. On Hard the floors pay 1.14×, 2.2×, 3×, 6×, 12×, 20× and 25×, where the run cashes out on its own.</p></div>
+      <div><div class="num">70%</div><h3>High rollers</h3><p>Once you hold 1B chips or more, every luck game above returns 70% instead (Plinko 75%, Dice 65%, Mines 55%, Towers the same for everyone) and charms shrink to +2% to +12% on wins. Drop back under 1B and the normal odds return.</p></div>
       <div><div class="num">100%</div><h3>Friends and parties</h3><p>No house cut. When only real players are in, everything that goes into the pot comes back out, and there is no bet limit. Your first 3 wins against real players each day also drop a Lucky Crate.</p></div>
     </div>
   </div>
@@ -3945,7 +3945,7 @@ function xDraw(){
 
 /* ================= MINES ================= */
 const M={state:'idle',mines:(()=>{try{const v=+localStorage.getItem('dfc-mines');return v>=1&&v<=24?v:3;}catch(e){return 3;}})(),bet:0,set:new Set(),open:new Set(),boom:-1};
-// Mines and Towers have tougher odds: 60% return (55% for high rollers) and a 25x cap
+// Mines has tougher odds: 60% return (55% for high rollers) and a 25x cap
 const mTag=()=>M.mines<4?'1 to 3 mines':M.mines<10?'4 to 9 mines':'10 to 24 mines';
 const MCAP=25,tough=p=>Math.min(MCAP,Math.max(hr()?.55:.6,.15+.85*p)/p);
 const mMult=n=>{if(!n)return 1;const p=Cn(25-M.mines,n)/Cn(25,n);return tough(p);};
