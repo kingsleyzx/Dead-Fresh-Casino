@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const START = Date.UTC(2026, 11, 22, 5, 0, 0), END = Date.UTC(2027, 0, 6, 4, 59, 59); // ends Tue Jan 5, 11:59 PM ET
-  const PITY = 50, LEG = 4, KILLS = [3, 6, 10, 15, 20]; // each kill in KILLS earns a token
+  const PITY = 50, LEG = 4, KILLS = [3, 6, 10, 15, 20], BOSS = 50, earn = k => k === 10 || k === 20 ? BOSS : 1; // each kill in KILLS earns a token, a boss earns BOSS
   const $ = id => document.getElementById(id), D = () => window.DFC, H = () => window.SHOP, TAU = Math.PI * 2;
   const on = () => { const n = Date.now(); return n >= START && n < END; };
   const SEC = 1 / 1500, TIER = [.5 - SEC, .255, .155, .065, .02, .005, SEC];
@@ -197,15 +197,15 @@
         <div class="bwtk"><span>${COIN}</span><div><small>Your tokens</small><b id="bwTk"></b></div></div>
         <div class="bwspin"><button type="button" class="go" data-bwspin="1"><b>Roll</b><small>1 token</small></button><button type="button" class="go bwten" data-bwspin="10"><b>Roll 10</b><small>10 tokens</small></button></div>
         <div class="bwpity"><div><span>Guaranteed Legendary or better</span><b id="bwPn"></b></div><u><i id="bwPb"></i></u></div>
-        <div class="bwway"><b>How to get tokens</b><p>Play Last Ronin. Cashing out pays chips like normal, and these kills each drop a token too. You keep the tokens even if you lose the run.</p>
-          <ol class="bwks">${KILLS.map(k => `<li${k === 10 || k === 20 ? ' class="bs"' : ''}>${COIN}<b>${k === 10 ? 'Oni' : k === 20 ? 'Shogun' : 'Kill ' + k}</b>${k === 10 || k === 20 ? `<small>Kill ${k}</small>` : ''}</li>`).join('')}</ol><a class="vsb" href="#ronin">Play for chips and tokens</a></div>
+        <div class="bwway"><b>How to get tokens</b><p>Play Last Ronin. Cashing out pays chips like normal, and these kills drop a token too. <b>The bosses at kills 10 and 20 drop ${BOSS} each.</b> You keep the tokens even if you lose the run.</p>
+          <ol class="bwks">${KILLS.map(k => `<li${k === 10 || k === 20 ? ' class="bs"' : ''}>${COIN}<b>${k === 10 ? 'Oni' : k === 20 ? 'Shogun' : 'Kill ' + k}</b>${k === 10 || k === 20 ? `<small>${BOSS} tokens</small>` : ''}</li>`).join('')}</ol><a class="vsb" href="#ronin">Play for chips and tokens</a></div>
         <p class="bwmsg" id="bwMsg" role="status"></p>
         <p class="bwnote">Tokens can't be bought and they expire when the event ends. You can't win the same weapon, emote or banner twice. Once you own a whole Legendary, Mythic or Secret tier, it pays tokens back.</p></div></section>
     <h2 class="bwh">What's inside <small>Every prize and its chance per roll</small></h2><div class="bwprz" id="bwPr"></div>`;
   }
   // Last Ronin calls this after every kill in a run against the house
-  function kill(k) { const d = D(); if (!on() || !KILLS.includes(k)) return; const s = st(); s.tk++; d.save(); d.ctoast(`Kill ${k}! You earned a gacha token (${d.fmt(s.tk)} total)`, '#ffd977'); setTimeout(() => { d.tone(988, .1, 'triangle', .05); d.tone(1480, .2, 'triangle', .05); }, 350); note(k); ui(); }
-  function note(k) { const e = $('rnTok'); if (!e) return; e.hidden = !on(); if (!on()) return; const x = KILLS.find(q => q > k); e.innerHTML = `${COIN}<span>${x ? `Next gacha token at kill <b>${x}</b>` : 'All five tokens earned this run'}</span><a href="#events">${tks(st().tk)}</a>`; }
+  function kill(k) { const d = D(); if (!on() || !KILLS.includes(k)) return; const s = st(), n = earn(k); s.tk += n; d.save(); d.ctoast(n > 1 ? `${k === 10 ? 'Oni' : 'Shogun'} defeated! You earned ${n} gacha tokens (${d.fmt(s.tk)} total)` : `Kill ${k}! You earned a gacha token (${d.fmt(s.tk)} total)`, '#ffd977'); setTimeout(() => { d.tone(988, .1, 'triangle', .05); d.tone(1480, .2, 'triangle', .05); }, 350); note(k); ui(); }
+  function note(k) { const e = $('rnTok'); if (!e) return; e.hidden = !on(); if (!on()) return; const x = KILLS.find(q => q > k); e.innerHTML = `${COIN}<span>${x ? (earn(x) > 1 ? `Beat the ${x === 10 ? 'Oni' : 'Shogun'} at kill <b>${x}</b> for <b>${BOSS}</b> gacha tokens` : `Next gacha token at kill <b>${x}</b>`) : 'Every token earned this run'}</span><a href="#events">${tks(st().tk)}</a>`; }
   function ui() { const r = $('bwRoot'); if (!r || !r.firstChild) return; const d = D(), s = st(); $('bwTk').textContent = d.fmt(Math.floor(s.tk)); const q = PITY - s.p; $('bwPn').textContent = q === 1 ? 'Next roll' : `In ${q} rolls`; $('bwPb').style.width = s.p / PITY * 100 + '%'; r.querySelectorAll('[data-bwspin]').forEach(b => { b.disabled = busy; b.classList.toggle('low', s.tk < Number(b.dataset.bwspin)); });
     const own = pool().filter(owned).map(p => p.id).join(); if (r.dataset.own !== own) { r.dataset.own = own; $('bwPr').innerHTML = prizes(); } }
   function show() { const r = $('bwRoot'); if (!r) return; if (!on()) { r.hidden = true; r.innerHTML = ''; close(); return; } r.hidden = false; if (!r.firstChild) { r.innerHTML = html(); delete r.dataset.own; cv = $('bwCv'); c = cv.getContext('2d'); scale = 0; if (!caps.length) { seed(); for (let i = 0; i < 420; i++) phys(1 / 120); caps.forEach(b => { b.vx = b.vy = b.va = 0; }); } } ui(); kick(); }
