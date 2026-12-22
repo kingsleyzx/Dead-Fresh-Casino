@@ -6,21 +6,27 @@
   const ctx = cv.getContext('2d');
 
   // difficulty: lanes to cross and the chance of surviving each one. Lane 1 is a free warm-up (always safe, pays 1×);
-  // after that the payout for k lanes = the house edge / (product of the survival chances): 75% return (never above 100x), 70% for players holding 1B+ chips, slimmer on the first safe lanes.
+  // Easy, Medium and Hard pay fixed ladders (PAY), the same for everyone. Daredevil's payout for k lanes = the house edge / (product of the survival chances): 75% return (never above 100x), 70% for players holding 1B+ chips, slimmer on the first safe lanes.
   const LV = {
-    easy: { n: 21, s: .9385, ss: [.97, .97, .97, .97, .97], t: 'Easy' },
-    mid: { n: 19, s: .841, ss: [.93, .93, .93, .93], t: 'Medium' },
-    hard: { n: 17, s: .762, ss: [.88, .88, .88], t: 'Hard' },
+    // Easy gets riskier once it pays 1.27x: 93% a lane, sliding to 89.5%
+    easy: { n: 21, s: .9385, ss: [.97, .97, .97, .97, .97], rs: [.97, .97, .97, .97, .97, .9385, .9385, .9385, .9385, .9385, .9385, .9385, .93, .925, .92, .915, .91, .905, .9, .895], t: 'Easy', fast: 1.15 },
+    mid: { n: 19, s: .841, ss: [.93, .93, .93, .93], t: 'Medium', fast: 1.35 },
+    hard: { n: 17, s: .762, ss: [.88, .88, .88], t: 'Hard', fast: 1.6 },
     // Daredevil: the payout ladder stays the same, but the real odds get worse the deeper you go (62% → 40% a lane)
-    dare: { n: 16, s: .65, ss: [.5, .55, .6], rs: [.5, .55, .6, .62, .6, .58, .56, .54, .52, .5, .48, .46, .44, .42, .4], t: 'Daredevil' }
+    dare: { n: 16, s: .65, ss: [.5, .55, .6], rs: [.5, .55, .6, .62, .6, .58, .56, .54, .52, .5, .48, .46, .44, .42, .4], t: 'Daredevil', fast: 1.85 }
+  };
+  const PAY = {
+    easy: [1, 1.01, 1.02, 1.03, 1.04, 1.05, 1.06, 1.08, 1.1, 1.12, 1.14, 1.19, 1.27, 1.32, 1.38, 1.44, 1.51, 1.58, 1.65, 1.72, 1.8],
+    mid: [1, 1.01, 1.03, 1.06, 1.08, 1.14, 1.32, 1.57, 1.75, 1.95, 2.2, 2.5, 2.85, 3.25, 3.7, 4.2, 4.75, 5.35, 6],
+    hard: [1, 1.03, 1.07, 1.11, 1.34, 1.76, 2.32, 2.8, 3.35, 4, 4.9, 6.1, 7.7, 9.9, 12.6, 16, 20]
   };
   const sAt = (lv, i) => !i ? 1 : (LV[lv].ss && LV[lv].ss[i - 1]) || LV[lv].s;
   const rAt = (lv, i) => !i ? 1 : (LV[lv].rs && LV[lv].rs[i - 1]) || sAt(lv, i); // the actual chance of surviving lane i
-  const mult = (lv, k) => { if (k <= 1) return 1; let p = 1; for (let i = 0; i < k; i++) p *= sAt(lv, i); return Math.floor((D() ? D().capx : p => Math.min(100, Math.max(.75, .25 + .75 * p) / p))(p) * 100) / 100; };
+  const mult = (lv, k) => { if (k <= 1) return 1; if (PAY[lv]) return PAY[lv][Math.min(k, PAY[lv].length) - 1]; let p = 1; for (let i = 0; i < k; i++) p *= sAt(lv, i); return Math.floor((D() ? D().capx : p => Math.min(100, Math.max(.75, .25 + .75 * p) / p))(p) * 100) / 100; };
   const fx = m => (m >= 100 ? Math.round(m).toLocaleString() : m >= 10 ? m.toFixed(1) : m.toFixed(2)) + '×';
 
   const H = 420, START = 190, LW = 124, FIN = 300, GY = 252, BAR = GY - 136;
-  const STOP = BAR - 60, GAP = 128; // carts stop with their bumper just above the cones; queued carts keep a cart-length gap
+  const STOP = BAR - 76, CLEAR = GY + 100, GAP = 128; // carts stop with their bumper just above the cones; queued carts keep a cart-length gap
   const CARTC = ['#f4f1ea', '#c6f42d', '#29d3ff', '#ff5e9e', '#ffd84d', '#f08e4c', '#b98cff'];
   const G = {
     lv: 'mid', state: 'idle', bet: 0, pos: -1, hop: null, dead: false, deadT: 0, won: false,
@@ -56,8 +62,8 @@
     if (!h.safe) { // the cart that gets you
       G.state = 'hit';
       const near = G.carts.filter(c => c.lane === h.to && !c.gone && c.y - 48 < GY).sort((a, b) => b.y - a.y)[0];
-      if (near) { G.killer = near; near.killer = true; near.v = Math.max(near.v, 1700); }
-      else { G.killer = { lane: h.to, y: -OY - 140, v: 1900, col: CARTC[Math.floor(Math.random() * CARTC.length)], killer: true }; G.carts.push(G.killer); }
+      if (near) { G.killer = near; near.killer = true; near.v = Math.max(near.v, 1500 * LV[G.lv].fast); }
+      else { G.killer = { lane: h.to, y: -OY - 140, v: 1650 * LV[G.lv].fast, col: CARTC[Math.floor(Math.random() * CARTC.length)], killer: true }; G.carts.push(G.killer); }
       ui(); return;
     }
     puff(posX(G.pos), GY + 20, ['#c6f42d', '#ffffff'], 8, 90);
@@ -94,6 +100,8 @@
   }
 
   /* ---------- simulation ---------- */
+  // lanes with a barrier up. The lane a cart is about to hit the chicken in never gets one: a barrier always means safe.
+  const shut = i => G.state !== 'idle' && i <= G.pos && !((G.dead || G.state === 'hit') && i === G.pos);
   // where ordinary carts in lane i have to stop (Infinity = free road)
   function laneLim(i) {
     if (G.state === 'idle') return Infinity;
@@ -121,7 +129,7 @@
         let to = Math.min(cap, c.y > lim + 1 ? Infinity : lim);
         if (c.y > lim + 1 && lim < Infinity) {
           if (hitLane && c.y < GY) to = c.y;                       // freeze where it is behind the splat
-          else if (c.y - 50 < GY + 60) c.v = Math.max(c.v, 1400);  // already past the cones: floor it clear of the chicken
+          else if (c.y - 50 < GY + 60) c.v = Math.max(c.v, 1900);  // already past the line: clear the lane. The chicken waits for it (see step)
         }
         if (to === Infinity) c.y += c.v * dt;
         else if (c.y < to) c.y = Math.min(to, c.y + c.v * dt * Math.max(.18, Math.min(1, (to - c.y) / 170)));
@@ -134,7 +142,9 @@
   function step(dt) {
     G.t += dt;
     const n = LV[G.lv].n;
-    if (G.hop) { G.hop.t += dt; if (G.hop.t >= G.hop.dur) { if (G.hop.fin) { G.pos = n; G.hop = null; } else land(); } }
+    // a safe hop waits until every cart already past the barrier line has left the lane, so nothing can ever touch a protected chicken
+    const hold = G.hop && G.hop.safe && !G.hop.fin && G.hop.t === 0 && G.carts.some(c => c.lane === G.hop.to && !c.gone && c.y > STOP + 1 && c.y < CLEAR);
+    if (G.hop && !hold) { G.hop.t += dt; if (G.hop.t >= G.hop.dur) { if (G.hop.fin) { G.pos = n; G.hop = null; } else land(); } }
     // traffic in the lanes the chicken has not reached yet
     const first = G.state === 'idle' ? 0 : Math.max(0, G.pos + 1), viewL = Math.ceil((G.cam + vw() - START) / LW) + 1;
     for (let i = first; i < Math.min(n, viewL); i++) {
@@ -143,7 +153,7 @@
       G.spawn[i] = (G.spawn[i] == null ? Math.random() * 2.5 : G.spawn[i]) - dt;
       if (G.spawn[i] <= 0) {
         G.spawn[i] = 1.1 + Math.random() * 2.2;
-        if (!G.carts.some(c => c.lane === i && c.y < 160 - OY)) G.carts.push({ lane: i, y: -OY - 130, v: (760 + Math.random() * 420) * (G.lv === 'dare' ? 1 + i * .05 : 1), col: CARTC[Math.floor(Math.random() * CARTC.length)] });
+        if (!G.carts.some(c => c.lane === i && c.y < 160 - OY)) G.carts.push({ lane: i, y: -OY - 130, v: (760 + Math.random() * 420) * LV[G.lv].fast * (G.lv === 'dare' ? 1 + i * .05 : 1), col: CARTC[Math.floor(Math.random() * CARTC.length)] });
       }
     }
     moveCarts(dt);
@@ -204,9 +214,9 @@
     // lanes: plates, cones
     for (let i = 0; i < n; i++) {
       const cx = laneX(i); if (cx < x0 - LW || cx > x1 + LW) continue;
-      const passed = i <= G.pos && G.state !== 'idle' && !(G.dead && i === G.pos);
+      const passed = shut(i);
       plate(cx, GY, mult(G.lv, i + 1), passed, i === G.pos + 1 && G.state === 'play');
-      if (passed && !(G.won && G.fin && false)) cones(cx, BAR);
+      if (passed || (G.hop && G.hop.safe && G.hop.to === i && G.hop.t > G.hop.dur * .5)) cones(cx, BAR);
     }
     // finish green
     const fx0 = roadX + roadW;
@@ -424,7 +434,7 @@
   cv.addEventListener('pointerdown', e => { if (G.state === 'play') { e.preventDefault(); hopNext(); } });
   addEventListener('keydown', e => { if (!on || e.target.closest && e.target.closest('input,textarea')) return; if (e.key === 'ArrowRight' && G.state === 'play') { e.preventDefault(); hopNext(); } else if ((e.key === 'c' || e.key === 'C') && G.state === 'play') cash(); });
 
-  window.GX = {
+  window.GX = { _G: G, _step: step, _pos: chickenPos, _shut: shut, _K: { STOP, BAR, GY },
     show, ui,
     go() { if (G.state === 'play') hopNext(); else if (G.state !== 'hit') start(); },
     alt() { cash(); },
