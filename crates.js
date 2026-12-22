@@ -1055,10 +1055,11 @@
 
   /* ================= pages ================= */
   let page = '', tab = 'all', stab = 'crates', itab = 'crates';
-  try { const x = localStorage.getItem('dfc-itab'); if (['crates', 'boosts', 'weapons', 'skins', 'titles'].includes(x)) itab = x; } catch (e) {}
-  try { const x = localStorage.getItem('dfc-stab'); if (['crates', 'potions', 'passes', 'styles'].includes(x)) stab = x; } catch (e) {}
+  try { const x = localStorage.getItem('dfc-itab'); if (['crates', 'emotes', 'boosts', 'weapons', 'skins', 'titles'].includes(x)) itab = x; } catch (e) {}
+  try { const x = localStorage.getItem('dfc-stab'); if (['crates', 'emotes', 'potions', 'passes', 'names', 'styles'].includes(x)) stab = x; } catch (e) {}
   const STABS = [
     ['crates', 'Crates', '<path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5z"/><path d="M3 8.5 12 13l9-4.5M12 13v7"/>'],
+    ['emotes', 'Emotes', '<circle cx="12" cy="12" r="9"/><path d="M7.500 13.500q4.500 5.500 9 0zM8.500 9v.6M15.500 9v.6"/>'],
     ['potions', 'Potions', '<path d="M9.5 3h5M10 3v5.2L5.6 16.4A3 3 0 0 0 8.2 21h7.6a3 3 0 0 0 2.6-4.6L14 8.2V3"/><path d="M7.5 14h9"/>'],
     ['passes', 'Game passes', '<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M15 6v12" stroke-dasharray="2 2"/><path d="M7 10.5h4M7 13.5h3"/>'],
     ['names', 'Name styles', '<path d="M4 18 8.5 6h1L14 18M5.8 14h6.4"/><path d="M16 9.5l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z"/>'],
@@ -1066,6 +1067,7 @@
   ];
   const ITABS = [
     ['crates', 'Crates', '<path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5z"/><path d="M3 8.5 12 13l9-4.5M12 13v7"/>'],
+    ['emotes', 'Emotes', '<circle cx="12" cy="12" r="9"/><path d="M7.500 13.500q4.500 5.500 9 0zM8.500 9v.6M15.500 9v.6"/>'],
     ['boosts', 'Potions & boosts', '<path d="M9.5 3h5M10 3v5.2L5.6 16.4A3 3 0 0 0 8.2 21h7.6a3 3 0 0 0 2.6-4.6L14 8.2V3"/><path d="M7.5 14h9"/>'],
     ['weapons', 'Weapons', '<path d="M14.5 4.5 20 3l-1.5 5.5-9 9-3-3z"/><path d="m6.5 14.5-2 2 3 3 2-2M4.5 16.5 3 21l4.5-1.5"/>'],
     ['skins', 'Skins', '<path d="M8 3.5 4 6l1.6 4 1.9-.8V20.5h9V9.2l1.9.8L20 6l-4-2.5c-.6 1.5-2 2.5-4 2.5S8.6 5 8 3.5z"/>'],
@@ -1116,6 +1118,7 @@
       <p class="note">Drink one from your inventory and it lasts ${potRolls()} crate openings (any crate), raising the odds of the rarer tiers. Only one potion can be active at a time.</p>
       <div class="pots">${POTS.map(P => { const c = price(P.pct); return `<article class="pot${P.rb ? ' rb' : ''}" style="--rc:${P.c}">${POT_SVG(P.lv)}<div><h3>${P.n}</h3><p><b>+${P.boost * 100}%</b> luck · ${P.pct * 100}% of your chips</p><button class="vsb" data-buypot="${P.lv}" ${d.S.bal < 1 || c > d.S.bal ? 'disabled' : ''}>Buy · ${d.fmt(c)}</button>${v.pt[P.lv] ? `<small class="own">${v.pt[P.lv]} in your inventory</small>` : ''}</div></article>`; }).join('')}</div>
 `}
+      ${stab !== 'emotes' ? '' : EMOTE.shopHTML()}
       ${stab !== 'passes' ? '' : `<h2 class="shh">Game passes</h2>
       <p class="note">Bought once, yours forever. Switch them on or off whenever you like.</p>
       <div class="gps">${GPS.map(g => { const own = v.gp[g.id], on = v.opt[g.id]; return `<article class="gp ${own ? 'own' : ''}">${GP_SVG}<div><h3>${g.n}${own ? '<small>Owned</small>' : ''}</h3><p>${g.d}</p>${own ? passSwitch(g.id, on) : `<button class="go" data-buypass="${g.id}" ${g.cost > d.S.bal ? 'disabled' : ''}>${g.cost > d.S.bal ? `Need ${d.fmt(g.cost)} chips` : `Buy for ${d.fmt(g.cost)} chips`}</button>`}</div></article>`; }).join('')}</div>
@@ -1158,6 +1161,7 @@
       ${potBox || charms ? `${potBox}${charms ? `<ul class="chlist">${charms}</ul>` : ''}` : '<p class="note">Nothing active. Drink a potion below, or open a Charm Crate.</p>'}
       <h2 class="shh">Potions</h2>${v.pot ? `<p class="note">Only one luck potion can be active at a time. Your ${POTS[v.pot.lv - 1].n} has ${v.pot.left} openings left.</p>` : ''}
       <div class="pots">${potCards}</div>`}
+      ${itab !== 'emotes' ? '' : EMOTE.invHTML()}
       ${itab !== 'titles' ? '' : ttSection(v)}
       ${itab !== 'weapons' ? '' : `<h2 class="shh">Weapons <small>${v.wp.length} of ${WPN.length}</small></h2>
       ${wpLocker(d, v)}`}
@@ -1733,5 +1737,5 @@
   function show(v) { page = v === 'store' || v === 'inventory' || v === 'profile' ? v : ''; if (!page) closeView(); if (!page && modal && !modal.hidden && !busy) closeModal(); refresh(); }
   function bal() { if (!busy) refresh(); else badge(); pill(); }
 
-  window.SHOP = { NSTY, ns: nsc, myNs: () => inv().pf.ns || '', TT, ttFind, xmasShop, xmasBuy, xmasEquip, xPrice, openCrate, viewCrate, wb, JOLLY, INFERNAL, XCRATE, sk, charm, pill, show, bal, badge, unWait, unMark: () => { inv().pf.unAt = Date.now(); D().save(); refresh(); }, av: (av, un) => okAv(av) ? avHTML(av, un) : '', styleOf: st => PSID[st] ? st : '', gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, setProf, pubProf, _odds: odds, _inv: inv, _item: itemHTML, WPN, WPID, wpSvg, finisher, myWp: () => { const w = myWp(); return w ? w.id : ''; }, refillAmt, wpay, taxOf, refresh, wpFind, wpSpawn, title, tcount, ttCheck, ttPay, TT, ttBadge, rocket };
+  window.SHOP = { NSTY, ns: nsc, myNs: () => inv().pf.ns || '', TT, ttFind, xmasShop, xmasBuy, xmasEquip, xPrice, openCrate, viewCrate, wb, JOLLY, INFERNAL, XCRATE, sk, charm, pill, show, bal, badge, unWait, unMark: () => { inv().pf.unAt = Date.now(); D().save(); refresh(); }, av: (av, un) => okAv(av) ? avHTML(av, un) : '', styleOf: st => PSID[st] ? st : '', gem: p => gemSvg(p), mine: p => mineSvg(p), RAR, SK, setProf, pubProf, _odds: odds, _inv: inv, _item: itemHTML, WPN, WPID, wpSvg, finisher, myWp: () => { const w = myWp(); return w ? w.id : ''; }, refillAmt, wpay, taxOf, refresh, wpFind, wpSpawn, title, tcount, ttCheck, ttPay, TT, ttBadge, rocket, _spend: spend, _note: note, _tab: (w, k) => { if (w === 'inv') itab = k; else stab = k; try { localStorage.setItem(w === 'inv' ? 'dfc-itab' : 'dfc-stab', k); } catch (e) {} refresh(); } };
 })();

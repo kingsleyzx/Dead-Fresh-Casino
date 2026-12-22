@@ -62,7 +62,7 @@
     P.opening = true; d.wake && d.wake();
     let room = null;
     const code = genCode();
-    if (!o.solo && d.R) { try { room = await d.R.join('pt-' + code); } catch (e) { room = null; } }
+    if (!o.solo && d.R) { try { room = EMOTE.wrap(await d.R.join('pt-' + code)); } catch (e) { room = null; } }
     P.opening = false;
     if (!o.solo && !room) return note('Could not open a party room. Check your connection and try again.', 'l');
     Object.assign(P, { on: true, host: true, code, room, rev: -1, it: {}, stake: null, wasIn: true, joinT: now(), hostT: now(), layout: '' });
@@ -167,7 +167,7 @@
     if (d.MP && d.MP.on) return note('Finish your head-to-head match first.', 'l');
     if (!d.R) return note('Still connecting to the lobby. Try again in a moment.', 'l');
     P.opening = true; note('Joining party ' + code + '…');
-    let room = null; try { room = await d.R.join('pt-' + code); } catch (e) { room = null; }
+    let room = null; try { room = EMOTE.wrap(await d.R.join('pt-' + code)); } catch (e) { room = null; }
     P.opening = false;
     if (!room) return note('Could not reach that party. Try again.', 'l');
     Object.assign(P, { on: true, host: false, code, room, s: null, rev: -1, it: {}, stake: null, wasIn: false, joinT: now(), hostT: 0, layout: '', lastPres: '' });
@@ -1317,6 +1317,8 @@
     pick(k) { if (MODES[k] && !P.on) P.mode = k; },
     get busy() { return P.on && P.s && P.s.ph === 'play' ? 1 : 0; },
     get on() { return P.on; },
+    get room() { return P.room; },
+    nameOf(id, un) { const m = memOf(P.s, id); return m && m.n ? String(m.n) : cleanName(un, id); },
     lobby() { // what the casino lobby shows other players about my party
       if (!P.on || !P.host || !H || H.solo) return null;
       return { c: H.c, g: H.mode, n: H.mem.length, s: H.seats, b: H.bet, open: H.ph === 'lobby' && H.mem.length < H.seats ? 1 : 0, inv: H.inv.slice(-20) };

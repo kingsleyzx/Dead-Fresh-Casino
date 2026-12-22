@@ -2978,6 +2978,20 @@ body:not(.shopmode) #playV .mach:has(#o-chicken:not([hidden])) .alt:not(:disable
 #playV .gsc .cur{background:rgba(53,221,152,.2);box-shadow:inset 0 0 0 1px rgba(53,221,152,.5)}
 @media(max-width:1250px){.bchip{width:56px;height:56px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){#playV .go,#playV :is(.chathead,.vshead) b,.bchip{animation:none!important;transition:none!important}}
+/* ===== emotes ===== */
+#emLayer{position:fixed;z-index:330;pointer-events:none}.eml,.emr{position:absolute;inset:0}
+.emp{position:absolute;bottom:0;left:0;width:clamp(72px,6.6vw,96px);display:grid;justify-items:center;transform-origin:50% 100%;margin-left:var(--ox,0px);animation:emfly var(--ft,2.8s) linear both}.emr .emp{left:auto;right:0;margin-left:0;margin-right:var(--ox,0px)}
+@keyframes emfly{0%{opacity:0;transform:translate(0,30px) scale(.15) rotate(-12deg);animation-timing-function:cubic-bezier(.2,1.5,.4,1)}12%{opacity:1;transform:translate(0,-6px) scale(1) rotate(0);animation-timing-function:ease-in-out}32%{transform:translate(9px,calc(var(--fy)*.27)) rotate(4deg);animation-timing-function:ease-in-out}55%{opacity:1;transform:translate(-7px,calc(var(--fy)*.56)) rotate(-4deg);animation-timing-function:ease-in-out}78%{opacity:.75;transform:translate(6px,calc(var(--fy)*.82)) scale(.95) rotate(3deg);animation-timing-function:ease-out}100%{opacity:0;transform:translate(0,var(--fy)) scale(.8)}}
+.emp img{position:relative;width:100%;height:auto;aspect-ratio:1;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}.emp .emg{position:absolute;inset:-12% -12% 4%;border-radius:50%;background:radial-gradient(circle,var(--ec),transparent 66%);opacity:.5;animation:emgl 1s ease-in-out infinite}@keyframes emgl{50%{opacity:.25;transform:scale(.9)}}
+.emp b{position:relative;max-width:100%;margin-top:-6px;padding:3px 9px;border-radius:99px;font:700 12px Rubik,sans-serif;color:#fff;background:linear-gradient(180deg,#17704b,#0a3323);box-shadow:inset 0 0 0 1.5px rgba(246,227,168,.6),0 4px 10px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.emp.me b,.demo .emp b{color:#231602;background:linear-gradient(180deg,#fff0b8,#eebf55 60%,#c08a2c)}
+.em-shake{animation:emsh .16s linear .3s 8}@keyframes emsh{25%{transform:translateX(-5px) rotate(-2.5deg)}75%{transform:translateX(5px) rotate(2.5deg)}}.em-sob{transform-origin:50% 100%;animation:emsb .42s ease-in-out .3s 6}@keyframes emsb{50%{transform:scale(1.05,.92)}}.em-zoom{animation:emzo .7s ease-in-out .3s 3}@keyframes emzo{50%{transform:scale(1.13)}}
+#emBar{position:fixed;z-index:320;left:calc(50% + 120px);bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:20px;background:linear-gradient(180deg,rgba(18,86,60,.96),rgba(5,30,20,.97));box-shadow:inset 0 0 0 1.5px rgba(246,227,168,.5),0 4px 0 #03100a,0 14px 30px rgba(0,0,0,.45);font:600 14px Rubik,sans-serif;color:#d6ebe0}#emBar[hidden]{display:none}:fullscreen #emBar,.gfull #emBar{left:50%}
+#emBar .emb{position:relative;width:62px;height:62px;padding:4px;border:0;border-radius:14px;cursor:pointer;background:radial-gradient(circle at 50% 30%,#2a8f66,#0c402c);box-shadow:inset 0 0 0 1px rgba(246,227,168,.25),0 3px 0 #03160e;transition:transform .1s,filter .2s}#emBar .emb img{width:100%;height:100%;object-fit:contain;display:block}#emBar .emb:hover:not(:disabled){transform:translateY(-4px) scale(1.07)}#emBar .emb:active:not(:disabled){transform:translateY(2px)}#emBar .emb:disabled{filter:grayscale(.7) brightness(.6);cursor:default}#emBar kbd{position:absolute;left:-3px;top:-5px;min-width:19px;height:19px;display:grid;place-items:center;border-radius:7px;font:800 12px Rubik,sans-serif;color:#231602;background:linear-gradient(180deg,#fff0b8,#e0ac45);border:0}
+#emBar .emt{display:inline-flex;align-items:center;gap:6px;height:40px;min-width:36px;padding:0 7px;border:0;border-radius:12px;background:none;color:#ffe9b8;font:700 14px Rubik,sans-serif;cursor:pointer}#emBar .emt svg{width:22px;height:22px}#emBar .emt:hover{background:rgba(255,255,255,.1)}#emBar :focus-visible{outline:2px solid #ffe39a}body.emon main,body.emon .wrap:last-of-type{padding-bottom:96px}@media(max-width:900px){#emBar{left:50%}}
+.emgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin:14px 0 18px}.emc{position:relative;display:grid;justify-items:center;text-align:center;gap:6px;padding:14px 14px 18px;border-radius:22px;border:1.5px solid color-mix(in srgb,var(--ec) 45%,transparent);background:radial-gradient(85% 55% at 50% 30%,color-mix(in srgb,var(--ec) 34%,transparent),transparent 75%),linear-gradient(180deg,#12543b,#06180f);box-shadow:0 5px 0 #03100a}.emc h3{margin:0;font:700 19px Rubik,sans-serif;color:#fff}.emc p{margin:0 0 6px;font-size:14px;color:#bcdccd}.emc em{position:absolute;z-index:1;top:12px;right:12px;padding:4px 10px;border-radius:10px;font:700 12px Rubik,sans-serif;background:#0a3b28;color:#ffe39a}
+.emv{width:100%;padding:0;border:0;background:none;cursor:pointer}.emv img{width:86%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4));transition:transform .18s}.emv:hover img{transform:scale(1.06) rotate(-2deg)}.emv:active img{transform:scale(.95)}.emv:focus-visible{outline:2px solid #ffe39a;border-radius:14px}
+body .emc .vsb{border:0;border-radius:13px;padding:11px 18px;font:800 15px Rubik,sans-serif;letter-spacing:0;color:#231602;background:linear-gradient(180deg,#fff0b8,#eebf55 50%,#c08a2c);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 0 #5a3a0c;transition:transform .1s,box-shadow .1s}body .emc .vsb.ok{color:#fff;background:linear-gradient(180deg,#3ecf8e,#1c8d5c 55%,#0f6040);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 0 #07301f}body .emc .vsb.ghost{color:#ffe9b8;background:linear-gradient(180deg,#17593f,#0b3324);box-shadow:inset 0 0 0 1px rgba(246,227,168,.35),0 4px 0 #03160e}body .emc .vsb:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #03160e}body .emc .vsb:disabled{filter:saturate(.3) brightness(.7)}
+@media(prefers-reduced-motion:reduce){.emp,.emp *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -3438,6 +3452,7 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 <script src="chess.js"></script>
 <script src="golf.js"></script>
 <script src="crates.js"></script>
+<script src="emotes.js"></script>
 <script src="party.js"></script>
 <script src="chicken.js"></script>
 <script src="towers.js"></script>
@@ -4756,7 +4771,7 @@ async function startMatch(o){
   Object.assign(MP,{on:true,g:o.g,id:o.id,host:o.host,room:null,opp:o.opp.peer,oppBy:o.opp.by,oppName:pname(o.opp),bet:o.bet,st:'join',res:null,t0:performance.now(),seen:performance.now(),o:{},key:''});
   if(view!==o.g){openCasino();location.hash='#'+o.g;show(o.g);}
   lobbyPresence();vsUI();hUI();qUI();say(`Connecting to ${MP.oppName}…`);
-  try{const rm=await R.join('vs-'+o.id);if(!MP.on||MP.id!==o.id){rm.leave().catch(()=>{});return;}MP.room=rm;}
+  try{const rm=EMOTE.wrap(await R.join('vs-'+o.id));if(!MP.on||MP.id!==o.id){rm.leave().catch(()=>{});return;}MP.room=rm;}
   catch(e){mpAbort('Could not open the match. No chips were taken.');}
 }
 function mpBegin(){
