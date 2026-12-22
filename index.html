@@ -2992,6 +2992,8 @@ body:not(.shopmode) #playV .mach:has(#o-chicken:not([hidden])) .alt:not(:disable
 .emv{width:100%;padding:0;border:0;background:none;cursor:pointer}.emv img{width:86%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4));transition:transform .18s}.emv:hover img{transform:scale(1.06) rotate(-2deg)}.emv:active img{transform:scale(.95)}.emv:focus-visible{outline:2px solid #ffe39a;border-radius:14px}
 body .emc .vsb{border:0;border-radius:13px;padding:11px 18px;font:800 15px Rubik,sans-serif;letter-spacing:0;color:#231602;background:linear-gradient(180deg,#fff0b8,#eebf55 50%,#c08a2c);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 0 #5a3a0c;transition:transform .1s,box-shadow .1s}body .emc .vsb.ok{color:#fff;background:linear-gradient(180deg,#3ecf8e,#1c8d5c 55%,#0f6040);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 0 #07301f}body .emc .vsb.ghost{color:#ffe9b8;background:linear-gradient(180deg,#17593f,#0b3324);box-shadow:inset 0 0 0 1px rgba(246,227,168,.35),0 4px 0 #03160e}body .emc .vsb:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #03160e}body .emc .vsb:disabled{filter:saturate(.3) brightness(.7)}
 @media(prefers-reduced-motion:reduce){.emp,.emp *{animation:none!important}}
+/* top bar order and inbox */
+body .top .lvp{margin-right:auto}body .top .ibb{margin:0}.ibl li.ibe{display:block}.ibl li.ibm{grid-template-columns:38px 1fr;cursor:pointer;--ic:#7fe9c0}.ibl li.ibm:hover{background:rgba(61,255,162,.14)}
 </style>
 </head>
 <body>
@@ -3030,9 +3032,9 @@ if(!location.hash||location.hash==='#home'){document.body.classList.add('homebg'
 </script>
 <header class="top">
   <button class="who" id="who" type="button" hidden aria-label="Change your username"></button>
-  <button class="invb ibb" id="ibB" type="button" hidden aria-label="Inbox" aria-expanded="false" aria-controls="ibP"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13.5" rx="2.2" fill="#c6f42d"/><path d="m3.6 7 8.4 6.3L20.4 7"/></svg><span>Inbox</span><b id="ibN" hidden>0</b></button>
-  <button class="invb ibb dmb" id="dmB" type="button" hidden aria-label="Messages" aria-expanded="false" aria-controls="dmP"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" fill="#29d3ff"/><path d="M8.5 9.2h7M8.5 12h4.5"/></svg><span>Messages</span><b id="dmN" hidden>0</b></button>
   <button type="button" class="lvp" id="lvP" hidden aria-label="Level rewards"><b id="lvN">1</b><span class="lvt">LVL</span><i><u id="lvF"></u></i></button>
+  <button class="invb ibb dmb" id="dmB" type="button" hidden aria-label="Messages" aria-expanded="false" aria-controls="dmP"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" fill="#29d3ff"/><path d="M8.5 9.2h7M8.5 12h4.5"/></svg><span>Messages</span><b id="dmN" hidden>0</b></button>
+  <button class="invb ibb" id="ibB" type="button" hidden aria-label="Inbox" aria-expanded="false" aria-controls="ibP"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13.5" rx="2.2" fill="#c6f42d"/><path d="m3.6 7 8.4 6.3L20.4 7"/></svg><span>Inbox</span><b id="ibN" hidden>0</b></button>
   <span class="badge" id="admBadge" hidden>Lucky mode</span>
   <a class="invb pfb" id="pfB" href="#profile" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="10" fill="#c6f42d"/><circle cx="12" cy="10" r="3.4" fill="#ffd84d"/><path d="M6.2 18.6c1.2-2.6 3.3-3.9 5.8-3.9s4.6 1.3 5.8 3.9"/></svg><span>Profile</span></a>
   <a class="invb shb" id="shB" href="#store" aria-label="Casino Shop"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#101b16" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9.5h16v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z" fill="#ff9ad5"/><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v3H3z" fill="#ffd84d"/><path d="M9 5v15.5M15 5v15.5"/></svg><span>Shop</span></a>
@@ -4304,14 +4306,15 @@ function ibMerge(remote){const m=new Map();for(const x of [].concat(Array.isArra
 function ibAdd(ic,h,c,read){S.ib=[{ic:String(ic).slice(0,4),h,c:c||'#c6f42d',ts:Date.now(),r:read?1:0}].concat(ibList()).slice(0,IB_MAX);save();ibUI();if(!read&&$('ibP').hidden)ibBump();}
 function ibBump(){const b=$('ibB');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');}
 const ibAgo=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago';};
-function ibUI(){const l=ibList(),u=l.filter(m=>!m.r).length,n=$('ibN');n.hidden=!u;n.textContent=u>99?'99+':String(u);$('ibB').hidden=$('who').hidden;
+function ibUI(){const l=ibList(),dm=dmConvs().filter(c=>c.n&&!(c.u===DM.open&&!$('dmW').hidden&&!$('dmW').classList.contains('min'))),u=l.filter(m=>!m.r).length+dm.reduce((a,c)=>a+c.n,0),n=$('ibN');n.hidden=!u;n.textContent=u>99?'99+':String(u);$('ibB').hidden=$('who').hidden;
   $('ibB').setAttribute('aria-label',u?`Inbox, ${u} new`:'Inbox');
-  if(!$('ibP').hidden)$('ibL').innerHTML=l.length?l.map(m=>`<li class="${m.r?'':'new'}" style="--ic:${/^#[0-9a-f]{3,8}$/i.test(m.c)?m.c:'#c6f42d'}"><span class="ic" aria-hidden="true">${esc(m.ic)}</span><div><p>${m.h}</p><small>${ibAgo(m.ts)}</small></div></li>`).join(''):'<li class="ibe">Nothing here yet. Chips people send you and gifts from the house show up here.</li>';}
+  if(!$('ibP').hidden)$('ibL').innerHTML=l.length||dm.length?dm.map(c=>`<li class="new ibm" data-dmu="${esc(c.u)}" tabindex="0" role="button">${dmAv(c.u,dmOnline(c.u))}<div><p><b>${esc(dmName(c.u))}</b> ${esc(c.last.t.slice(0,90))}</p><small>${c.n>1?c.n+' new messages':'New message'} · ${ibAgo(c.last.ts)} · Click to reply</small></div></li>`).join('')+l.map(m=>`<li class="${m.r?'':'new'}" style="--ic:${/^#[0-9a-f]{3,8}$/i.test(m.c)?m.c:'#c6f42d'}"><span class="ic" aria-hidden="true">${esc(m.ic)}</span><div><p>${m.h}</p><small>${ibAgo(m.ts)}</small></div></li>`).join(''):'<li class="ibe">Nothing here yet. Chips, messages and gifts show up here.</li>';}
 function ibOpen(v){const p=$('ibP'),o=typeof v==='boolean'?v:p.hidden;p.hidden=!o;$('ibB').setAttribute('aria-expanded',String(o));
   if(o){if(typeof dmPanel==='function'&&!$('dmP').hidden)dmPanel(false);const r=$('ibB').getBoundingClientRect();p.style.top=Math.round(r.bottom+10)+'px';p.style.left=Math.round(Math.max(16,Math.min(r.left,innerWidth-p.offsetWidth-16)))+'px';ibUI();
-    if(ibList().some(m=>!m.r)){setTimeout(()=>{S.ib.forEach(m=>m.r=1);save();$('ibN').hidden=true;},1200);}}else ibUI();}
+    if(ibList().some(m=>!m.r)){setTimeout(()=>{S.ib.forEach(m=>m.r=1);save();const open=!$('ibP').hidden;if(!open)ibUI();else{const k=dmConvs().reduce((a,c)=>a+c.n,0);$('ibN').hidden=!k;$('ibN').textContent=String(k);}},1200);}}else ibUI();}
 $('ibB').addEventListener('click',e=>{e.stopPropagation();ibOpen();});
-$('ibClr').addEventListener('click',()=>{S.ib=[];save();ibUI();});
+{const f=e=>{const li=e.target.closest('[data-dmu]');if(li&&(e.type==='click'||e.key==='Enter')){e.stopPropagation();ibOpen(false);dmOpen(li.dataset.dmu);}};$('ibL').addEventListener('click',f);$('ibL').addEventListener('keydown',f);}
+$('ibClr').addEventListener('click',()=>{S.ib=[];save();dmConvs().forEach(c=>{if(c.n)dmSetRead(c.u,c.last.ts);});dmUI();});
 document.addEventListener('click',e=>{if(!$('ibP').hidden&&!e.target.closest('#ibP,#ibB'))ibOpen(false);});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ibP').hidden)ibOpen(false);});
 /* Private messages: each one is stored at dm/<receiver>/<id>, and only the sender and the receiver can read it */
@@ -4342,7 +4345,7 @@ async function dmLoad(){
     await dmNames(DM.all.map(dmWith));
     const inc=rows.filter(m=>m.uid!==ME&&!DM.known.has(m.id)&&!dmHide(m.uid));rows.forEach(m=>DM.known.add(m.id));
     if(DM.loaded&&inc.length){const n=inc[inc.length-1],looking=DM.open===n.uid&&!$('dmW').hidden&&!$('dmW').classList.contains('min')&&!document.hidden;
-      if(looking)tone(880,.06,'triangle',.04);else{ctoast(`${dmName(n.uid)}: ${n.t.slice(0,70)}`,'#29d3ff','💬');tone(740,.07,'triangle',.05);setTimeout(()=>tone(990,.09,'triangle',.05),90);const b=$('dmB');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');}}
+      if(looking)tone(880,.06,'triangle',.04);else{ctoast(`${dmName(n.uid)}: ${n.t.slice(0,70)}`,'#29d3ff','💬');tone(740,.07,'triangle',.05);setTimeout(()=>tone(990,.09,'triangle',.05),90);ibBump();}}
     DM.loaded=true;
   }catch(e){}
   DM.busy=false;dmUI();
@@ -4350,12 +4353,12 @@ async function dmLoad(){
 const dmAgo=ts=>{const d=Date.now()-ts;return d<6e4?'now':d<36e5?Math.floor(d/6e4)+'m':d<864e5?Math.floor(d/36e5)+'h':Math.floor(d/864e5)+'d';};
 const dmDay=ts=>{const d=new Date(ts),t=new Date();return d.toDateString()===t.toDateString()?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([],{month:'short',day:'numeric'})+' '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});};
 function dmUI(){
-  const b=$('dmB');if(!b)return;b.hidden=$('who').hidden;
+  const b=$('dmB');if(!b)return;b.hidden=true; // no button of its own: new messages show in the inbox
   const cv=dmConvs(),u=cv.reduce((a,c)=>a+(c.u===DM.open&&!$('dmW').hidden&&!$('dmW').classList.contains('min')?0:c.n),0),n=$('dmN');
   n.hidden=!u;n.textContent=u>99?'99+':String(u);b.setAttribute('aria-label',u?`Messages, ${u} new`:'Messages');
   if(!$('dmP').hidden){const h=cv.length?cv.map(c=>`<li class="${c.n?'new':''}" data-dmu="${esc(c.u)}" tabindex="0" role="button">${dmAv(c.u,dmOnline(c.u))}<div><p><b>${esc(dmName(c.u))}</b></p><small>${c.last.uid===ME?'You: ':''}${esc(c.last.t.slice(0,60))}</small></div><span>${c.n?`<em>${c.n>9?'9+':c.n}</em>`:`<small>${dmAgo(c.last.ts)}</small>`}</span></li>`).join(''):'<li class="ibe">No chats yet. Type someone\'s username above to start one.</li>';
     const l=$('dmL');if(l.dataset.h!==h){l.dataset.h=h;l.innerHTML=h;}}
-  dmWin();
+  ibUI();dmWin();
 }
 function dmWin(){
   const w=$('dmW'),u=DM.open;if(!u||w.hidden)return;
@@ -5613,7 +5616,7 @@ function lwUI(){if(!LW)return;const first=!lwSeen.size;
     return `<a class="lwr${nw?' new':''}" href="#${href(m.g)}">${art(m)}<span class="lwi">${who(m)}<small>${esc(GN[m.g])}, ${ago(Number(m.ts)||Date.now())}</small></span><i class="lwx${x>=10?' hot':x>=3?' mid':''}">${esc(fx(x))}</i><b ${amt(m)}</b></a>`;}).join(''):'<p class="note">No wins yet. Yours could be the first.</p>';if(first)lwSeen.add('-');}
 function miniBoard(rows){const top=rows.slice(0,5),i=rows.findIndex(r=>r.uid===ME),row=(r,k)=>{const n=Number(r.net)||0,me=r.uid===ME,up=me&&k>0?(Number(rows[k-1].net)||0)-n:0,tt=lbTT(r),b=Number(r.rounds)||0;
     const nx=k>0?Number(rows[k-1].net)||0:0,pg=me&&up>0&&nx>0?Math.max(3,Math.min(100,n/nx*100)):0;
-    return `<div class="mrow${k<3?' m'+(k+1):''}${me?' me':''}"><span class="rk">${k+1}</span><button type="button" class="pfl mav" data-prof="${esc(r.uid)}" title="View profile">${k===0?CROWN:''}${lbAv(r)}${lbLv(r)}</button><span class="mi"><span class="mn"><button type="button" class="pfl lnm ${nsOf(r)}" data-prof="${esc(r.uid)}" title="View profile">${esc(me?'You':nm(r.uid,r.un))}</button>${tt?`<span class="ltt">${tt}</span>`:''}</span><span class="gap">${esc(fmt(b))} bet${b===1?'':'s'}${up>0?` · ${esc(abN(up))} to pass #${k}`:''}</span>${pg?`<span class="mpg"><i style="width:${pg.toFixed(1)}%"></i></span>`:''}</span>${lbAmt(n)}</div>`;};
+    return `<div class="mrow${k<3?' m'+(k+1):''}${me?' me':''}"><span class="rk">${k+1}</span><button type="button" class="pfl mav" data-prof="${esc(r.uid)}" title="View profile">${k===0?CROWN:''}${lbAv(r)}${lbLv(r)}</button><span class="mi"><span class="mn"><button type="button" class="pfl lnm" data-prof="${esc(r.uid)}" title="View profile"><span class="${nsOf(r)}">${esc(me?'You':nm(r.uid,r.un))}</span></button>${tt?`<span class="ltt">${tt}</span>`:''}</span><span class="gap">${esc(fmt(b))} bet${b===1?'':'s'}${up>0?` · ${esc(abN(up))} to pass #${k}`:''}</span>${pg?`<span class="mpg"><i style="width:${pg.toFixed(1)}%"></i></span>`:''}</span>${lbAmt(n)}</div>`;};
   return top.map(row).join('')+(i>=5?row(rows[i],i):'');}
 function lobbyUI(){jumpUI();onUI();if(Date.now()-lwAt>20000)lwLoad();heroGo(heroI);}
 setInterval(()=>{if(view!=='games'||document.hidden)return;onUI();jumpUI();if(Date.now()-lwAt>20000)lwLoad();},3000);
