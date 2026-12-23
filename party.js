@@ -59,7 +59,6 @@
     const bet = Math.floor(Number(o.bet));
     if (!(bet >= 1)) return note('Set a buy-in of at least 1 chip.', 'l');
     if (d.S.bal < bet) return note(`You need ${fmt(bet)} chips for that buy-in. Tap Refill if you're out.`, 'l');
-    if (o.solo && soloOver(bet)) return;
     P.opening = true; d.wake && d.wake();
     let room = null;
     const code = genCode();
@@ -84,7 +83,6 @@
       if (d.S.bal < H.bet) return note(`You need ${fmt(H.bet)} chips to start this buy-in.`, 'l');
       const poor = H.mem.filter(m => !m.bot && m.id !== P.me && !m.ok);
       if (poor.length) return note(`${poor.map(m => m.n).join(', ')} can't cover the ${fmt(H.bet)} chip buy-in yet.`, 'l');
-      if (humans(H) < 2 && !MODES[H.mode].noai && soloOver(H.bet)) return;
     }
     if (MODES[H.mode].noai) { // Pool is people only: no AI seats
       if (solo) return;
@@ -116,7 +114,6 @@
     if (d.S.bal < H.bet) return note(`You need ${fmt(H.bet)} chips to play again.`, 'l');
     const poor = H.mem.filter(m => !m.bot && !m.gone && m.id !== P.me && !m.ok);
     if (poor.length) return note(`${poor.map(m => m.n).join(', ')} can't cover the buy-in.`, 'l');
-    if (humans(H) < 2 && soloOver(H.bet)) return;
     H.mem = H.mem.filter(m => !m.gone); H.mem.forEach((m, k) => { m.c = k; });
     H.gid++; HP = { tg: {} }; H.g = GAMES[H.mode].init(H, now());
     bump();
@@ -214,7 +211,6 @@
   // real players at the table; the luck games return 85% with friends in, 75% when it is just you and AI
   const humans = s => s && Array.isArray(s.mem) ? s.mem.filter(m => m && !m.bot && !m.gone).length : 0;
   const base = s => humans(s) > 1 ? .85 : .75;
-  const soloOver = b => b > D().soloMax() && (note(`Playing against AI only? Buy-ins go up to 20% of your chips, so ${fmt(D().soloMax())} right now. With a real player in there is no limit.`, 'l'), true);
   function stake(key, b, g, extra) {
     if (P.paid[key]) return false; P.paid[key] = 1;
     const d = D(); if (d.S.bal < b) { note(`You need ${fmt(b)} chips to play this one, so you're sitting it out.`, 'l'); return false; }
