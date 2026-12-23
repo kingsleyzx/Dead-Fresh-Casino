@@ -956,21 +956,23 @@
     if (G.om !== 0) return false;
     return G.k < G.ok || (G.k === G.ok && G.first === 'me');
   }
-  // how far the aim line runs: straight ahead until the cup, a warp tube or the first thing in the way
-  function aimLen(dx, dz) {
+  const spd = p => Math.max(.35, VMAX * Math.pow(Math.max(0, Math.min(1, p)), 1.25)); // how fast the ball leaves at a given power
+  const rollLen = p => { const v = spd(p); return v / KD - MU / (KD * KD) * Math.log(1 + KD * v / MU); }; // how far that rolls on flat grass
+  // how far the aim line runs: as far as the shot would roll, but never past the cup, a warp tube or the first thing in the way
+  function aimLen(dx, dz, max) {
     const H = HOLES[G.hole], into = (qx, qz, x, z, r) => { const nx = x - qx, nz = z - qz, d = Math.hypot(nx, nz); return d < r && dx * nx + dz * nz < -.03 * d; };
-    for (let s = .05; s < 80; s += .05) {
+    for (let s = .05; s < max; s += .05) {
       const x = B.x + dx * s, z = B.z + dz * s;
       if (Math.hypot(x - H.cup[0], z - H.cup[1]) < CUP - .06) return s;
       for (const tb of H.tubes || []) if (Math.hypot(x - tb.a[0], z - tb.a[1]) < .3) return s;
       for (const g of CO.segs) { const ax = g[2] - g[0], az = g[3] - g[1], L = ax * ax + az * az, t = L ? Math.max(0, Math.min(1, ((x - g[0]) * ax + (z - g[1]) * az) / L)) : 0; if (into(g[0] + ax * t, g[1] + az * t, x, z, BR)) return s; }
       for (const c of CO.circ) if (into(c[0], c[1], x, z, BR + c[2])) return s;
     }
-    return 80;
+    return max;
   }
   function shoot(dx, dz, p) {
     if (!canShoot()) return;
-    const l = Math.hypot(dx, dz) || 1, sp = Math.max(.35, VMAX * Math.pow(Math.max(0, Math.min(1, p)), 1.25));
+    const l = Math.hypot(dx, dz) || 1, sp = spd(p);
     B.vx = dx / l * sp; B.vz = dz / l * sp; B.lx = B.x; B.lz = B.z; B.st = 'roll'; B.t = 0; B.lip = 0;
     G.strokes++; G.k++; G.turnT = 0; G.hint = false; A.on = false; K.on = false;
     const d = D(); d.tone(520 + p * 200, .04, 'triangle', .07); d.tone(240, .07, 'sine', .05);
@@ -1311,9 +1313,9 @@
     const aiming = ready && ((A.on && A.p > .02) || K.on), p = A.on ? A.p : K.p;
     R.arrow.visible = aiming;
     if (aiming) {
-      const dx = A.on ? A.dx : Math.cos(K.a), dz = A.on ? A.dz : Math.sin(K.a), key = [dx, dz, B.x, B.z, G.hole, COURSE].join();
+      const dx = A.on ? A.dx : Math.cos(K.a), dz = A.on ? A.dz : Math.sin(K.a), key = [dx, dz, p, B.x, B.z, G.hole, COURSE].join();
       if (key !== R.aimKey) {
-        R.aimKey = key; const P = R.arrow.geometry.attributes.position, U = R.arrow.geometry.attributes.uv, s0 = BR + .05, L = Math.max(.3, aimLen(dx, dz) - s0), w = .22;
+        R.aimKey = key; const P = R.arrow.geometry.attributes.position, U = R.arrow.geometry.attributes.uv, s0 = BR + .05, L = Math.max(.3, aimLen(dx, dz, rollLen(p)) - s0), w = .22;
         for (let k = 0; k <= AN; k++) {
           const s = s0 + L * k / AN, x = B.x + dx * s, z = B.z + dz * s, y = H.h(x, z) + .03;
           P.setXYZ(k * 2, x + dz * w, y, z - dx * w); P.setXYZ(k * 2 + 1, x - dz * w, y, z + dx * w); U.setXY(k * 2, s / .5, 1); U.setXY(k * 2 + 1, s / .5, 0);
