@@ -162,6 +162,7 @@
   const G = { state: 'idle', vs: 'bot', level: 'mid', bet: 0, hole: 0, strokes: 0, me: [], op: [], plan: [], opp: 'Bot', tok: 0, done: false, odone: false, oh: -1, on: 0, ob: null, shown: -1, hint: true, msg: '', k: 0, ok: 0, om: 0, first: 'me', host: true, adv: false, turnT: 0, otT: 0, otAt: 0, scPin: false, scAuto: false, wasMine: null };
   const O = { x: 0, z: 0, tx: 0, tz: 0, on: false, t: 0 };   // the other player's ball
   const B = { x: 0, z: 0, vx: 0, vz: 0, st: 'rest', t: 0, lx: 0, lz: 0, lip: 0, y: 0 };
+  const AN = 200; // pieces in the aim line
   const A = { on: false, dx: 0, dz: -1, p: 0 };      // pointer aim
   const K = { on: false, a: 0, p: .4 };              // keyboard aim
   const C = { yaw: 0, pitch: .5, dist: 6, tx: 0, ty: 0, tz: 0, gyaw: 0, gp: .5, gd: 6, gx: 0, gy: 0, gz: 0, mode: 'follow', t: 0, k: 5 };
@@ -364,7 +365,11 @@
     R.ring = new T.Mesh(new T.RingGeometry(BR * 1.7, BR * 2.15, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9, depthWrite: false }));
     R.ring.renderOrder = 3; sc.add(R.ring);
     const chev = tex('chev', chevronCanvas); chev.wrapT = T.ClampToEdgeWrapping;
-    R.arrow = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(.5, 0, 0), new T.MeshBasicMaterial({ map: chev, transparent: true, depthTest: false, depthWrite: false, color: 0x3dffa2 }));
+    // a ribbon that lies on the green, so the aim line follows hills and ramps all the way to the cup
+    const ag = new T.BufferGeometry(), ai = []; for (let k = 0; k < AN; k++) ai.push(k * 2, k * 2 + 1, k * 2 + 2, k * 2 + 1, k * 2 + 3, k * 2 + 2);
+    ag.setAttribute('position', new T.BufferAttribute(new Float32Array((AN + 1) * 6), 3)); ag.setAttribute('uv', new T.BufferAttribute(new Float32Array((AN + 1) * 4), 2)); ag.setIndex(ai);
+    R.arrow = new T.Mesh(ag, new T.MeshBasicMaterial({ map: chev, transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide, color: 0x3dffa2 })); R.arrow.frustumCulled = false; R.aimKey = '';
+    const band = new T.Mesh(ag, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .34, depthTest: false, depthWrite: false, side: T.DoubleSide })); band.renderOrder = 9; band.frustumCulled = false; R.arrow.add(band); // a pale strip under the arrows so they stand out on the grass
     R.arrow.renderOrder = 10; R.arrow.visible = false; sc.add(R.arrow);
     R.ghost = new T.Mesh(new T.SphereGeometry(BR, 40, 28), Mt({ color: 0xffffff, map: tex('ball2', () => ballCanvas('#2d9bff', '#ff4fa3')) }));
     R.ghost.visible = false; R.ghost.castShadow = true; sc.add(R.ghost); inkMesh(R.ghost, .024);
@@ -951,9 +956,18 @@
     if (G.om !== 0) return false;
     return G.k < G.ok || (G.k === G.ok && G.first === 'me');
   }
-  // unsteady hands: the aim swings from side to side, wider on the harder courses and with more power. Let go when it lines up
-  const SWAY = { easy: .06, mid: .1, hard: .14 };
-  function sway(dx, dz, p) { const t = performance.now() / 1000, a = (SWAY[G.level] || .1) * (.3 + .7 * p) * (Math.sin(t * 2.6) * .7 + Math.sin(t * 4.3 + 1) * .3), c = Math.cos(a), s = Math.sin(a); return [dx * c - dz * s, dx * s + dz * c]; }
+  // how far the aim line runs: straight ahead until the cup, a warp tube or the first thing in the way
+  function aimLen(dx, dz) {
+    const H = HOLES[G.hole], into = (qx, qz, x, z, r) => { const nx = x - qx, nz = z - qz, d = Math.hypot(nx, nz); return d < r && dx * nx + dz * nz < -.03 * d; };
+    for (let s = .05; s < 80; s += .05) {
+      const x = B.x + dx * s, z = B.z + dz * s;
+      if (Math.hypot(x - H.cup[0], z - H.cup[1]) < CUP - .06) return s;
+      for (const tb of H.tubes || []) if (Math.hypot(x - tb.a[0], z - tb.a[1]) < .3) return s;
+      for (const g of CO.segs) { const ax = g[2] - g[0], az = g[3] - g[1], L = ax * ax + az * az, t = L ? Math.max(0, Math.min(1, ((x - g[0]) * ax + (z - g[1]) * az) / L)) : 0; if (into(g[0] + ax * t, g[1] + az * t, x, z, BR)) return s; }
+      for (const c of CO.circ) if (into(c[0], c[1], x, z, BR + c[2])) return s;
+    }
+    return 80;
+  }
   function shoot(dx, dz, p) {
     if (!canShoot()) return;
     const l = Math.hypot(dx, dz) || 1, sp = Math.max(.35, VMAX * Math.pow(Math.max(0, Math.min(1, p)), 1.25));
@@ -1232,7 +1246,7 @@
     });
     const up = e => {
       ptr.delete(e.pointerId);
-      if (mode === 'aim' && e.type === 'pointerup' && A.on && A.p > .04) shoot(...sway(A.dx, A.dz, A.p), A.p);
+      if (mode === 'aim' && e.type === 'pointerup' && A.on && A.p > .04) shoot(A.dx, A.dz, A.p);
       if (mode === 'aim') A.on = false;
       if (!ptr.size) mode = null; else if (mode === 'pinch') mode = 'orbit';
     };
@@ -1249,7 +1263,7 @@
       if (k === 'ArrowLeft') K.a -= e.shiftKey ? .01 : .035; if (k === 'ArrowRight') K.a += e.shiftKey ? .01 : .035;
       if (k === 'ArrowUp') K.p = Math.min(1, K.p + .03); if (k === 'ArrowDown') K.p = Math.max(.02, K.p - .03);
       C.gyaw = Math.atan2(-Math.cos(K.a), -Math.sin(K.a)); C.mode = 'follow';
-    } else if ((k === ' ' || k === 'Enter') && K.on && canShoot() && (!t || t === document.body || t === R.cv)) { e.preventDefault(); e.stopImmediatePropagation(); shoot(...sway(Math.cos(K.a), Math.sin(K.a), K.p), K.p); }
+    } else if ((k === ' ' || k === 'Enter') && K.on && canShoot() && (!t || t === document.body || t === R.cv)) { e.preventDefault(); e.stopImmediatePropagation(); shoot(Math.cos(K.a), Math.sin(K.a), K.p); }
   }, true);
 
   /* ================= frame ================= */
@@ -1297,10 +1311,17 @@
     const aiming = ready && ((A.on && A.p > .02) || K.on), p = A.on ? A.p : K.p;
     R.arrow.visible = aiming;
     if (aiming) {
-      const [dx, dz] = A.on ? sway(A.dx, A.dz, p) : sway(Math.cos(K.a), Math.sin(K.a), p), L = .45 + p * (G.level === 'easy' ? 3 : G.level === 'mid' ? 2.1 : 1.4); // a shorter aim arrow on the harder courses
-      R.arrow.position.set(B.x + dx * (BR + .05), by - BR + .03, B.z + dz * (BR + .05)); R.arrow.rotation.y = Math.atan2(-dz, dx); R.arrow.scale.set(L, 1, .5);
-      R.arrow.material.map.repeat.set(L / .3, 1); R.arrow.material.map.offset.x = rm ? 0 : -(performance.now() / 600 % 1);
-      R.arrow.material.color.setHSL(.33 - p * .33, 1, .55);
+      const dx = A.on ? A.dx : Math.cos(K.a), dz = A.on ? A.dz : Math.sin(K.a), key = [dx, dz, B.x, B.z, G.hole, COURSE].join();
+      if (key !== R.aimKey) {
+        R.aimKey = key; const P = R.arrow.geometry.attributes.position, U = R.arrow.geometry.attributes.uv, s0 = BR + .05, L = Math.max(.3, aimLen(dx, dz) - s0), w = .22;
+        for (let k = 0; k <= AN; k++) {
+          const s = s0 + L * k / AN, x = B.x + dx * s, z = B.z + dz * s, y = H.h(x, z) + .03;
+          P.setXYZ(k * 2, x + dz * w, y, z - dx * w); P.setXYZ(k * 2 + 1, x - dz * w, y, z + dx * w); U.setXY(k * 2, s / .5, 1); U.setXY(k * 2 + 1, s / .5, 0);
+        }
+        P.needsUpdate = U.needsUpdate = true; R.aimL = L;
+      }
+      R.arrow.material.map.offset.x = rm ? 0 : -(performance.now() / 600 % 1);
+      R.arrow.material.color.setHSL(.15 - p * .15, 1, .58);
     }
     const pw = $('gfPow'); if (pw) { pw.hidden = !aiming; if (aiming) pw.firstChild.style.width = Math.round(p * 100) + '%'; }
     // flag lifts out when the ball gets close, and waves
@@ -1375,7 +1396,7 @@
       else if (G.me[G.hole]) t = `You're in! Watching ${n} finish the hole`;
       else t = `${n}'s turn. Watch their putt`;
       cls = cls || 'wt';
-    } else if (canShoot() && G.hint && !A.on) t = 'Drag back from the ball and let go when the arrow lines up';
+    } else if (canShoot() && G.hint && !A.on) t = 'Drag back from the ball, aim the arrow and let go';
     if (hint.textContent !== t) hint.textContent = t;
     if (hint.hidden !== !t) hint.hidden = !t;
     if (hint.dataset.k !== cls) { hint.dataset.k = cls; hint.className = 'ghint ' + cls; }
